@@ -1,0 +1,8 @@
+node_modules
+dist
+.env.local
+*.log
+
+# Cookie sesi SINTA — JANGAN dibagikan / di-commit
+.sinta-cookie.txt
+sinta-cookie.txt

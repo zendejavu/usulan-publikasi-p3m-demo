@@ -1,0 +1,49 @@
+import { useState } from 'react'
+import StatusBadge from '../components/StatusBadge.jsx'
+import { formatTanggalId } from '../utils/format.js'
+
+// Halaman Ketua P3M: persetujuan akhir atas usulan yang sudah
+// dinyatakan Diterima oleh Admin P3M. Usulan yang disetujui Ketua
+// siap diproses ke penerbitan SK Direktur.
+function BarisPersetujuan({ u, onSetujui, onTolak }) {
+  const [catatan, setCatatan] = useState('')
+  return (
+    <div className="usulan-item">
+      <h3>{u.judul}</h3>
+      <div className="usulan-meta">
+        <span>No. {u.nomor}</span>
+        <span>{u.nama} ({u.email})</span>
+        <span>{u.kategori || '-'}</span>
+        <span>Masuk {formatTanggalId(String(u.dibuat).slice(0, 10))}</span>
+      </div>
+      <StatusBadge status={u.status} disetujuiKetua={u.disetujuiKetua} tanggalKetua={u.tanggalKetua} />
+      {!u.disetujuiKetua && (
+        <div className="verif-kontrol" style={{ marginTop: 10 }}>
+          <button type="button" className="btn primer kecil" onClick={() => onSetujui(u.id)}>Setujui</button>
+          <input type="text" placeholder="Alasan penolakan (bila ditolak)"
+            value={catatan} onChange={(e) => setCatatan(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+          <button type="button" className="btn sekunder kecil" onClick={() => onTolak(u.id, catatan)}>Tolak</button>
+        </div>
+      )}
+      {u.disetujuiKetua && (
+        <p className="petunjuk" style={{ marginTop: 8 }}>
+          Disetujui Ketua P3M pada {formatTanggalId(u.tanggalKetua)} - siap diproses ke penerbitan SK Direktur.
+        </p>
+      )}
+    </div>
+  )
+}
+
+export default function PersetujuanPage({ usulan, onSetujui, onTolak }) {
+  return (
+    <div className="card">
+      <h1>Persetujuan Usulan</h1>
+      <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Admin P3M dan menunggu persetujuan akhir Ketua P3M.</p>
+      {usulan.length === 0 ? (
+        <p className="petunjuk">Belum ada usulan berstatus Diterima.</p>
+      ) : (
+        usulan.map((u) => <BarisPersetujuan key={u.id} u={u} onSetujui={onSetujui} onTolak={onTolak} />)
+      )}
+    </div>
+  )
+}

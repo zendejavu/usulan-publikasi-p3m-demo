@@ -1,0 +1,22 @@
+{
+  "name": "usulan-publikasi-p3m-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "UI Web SPA ringan - Form Usulan Bantuan Publikasi Ilmiah P3M POLNES (Vite + React)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "jspdf": "^3.0.1",
+    "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  }
+}

@@ -1,0 +1,55 @@
+// Definisi hak akses (peran), menu sidebar per peran, dan status usulan.
+// Tiga hak akses: 'pengusul' (dosen pengusul), 'admin' (Admin P3M),
+// 'ketua' (Ketua P3M). Setiap peran memiliki menu sidebar berbeda.
+
+export const PERAN_LABEL = {
+  pengusul: 'Pengusul',
+  admin: 'Admin P3M',
+  ketua: 'Ketua P3M',
+}
+
+export const MENU_SIDEBAR = {
+  pengusul: [
+    { id: 'beranda', label: 'Beranda' },
+    { id: 'baru', label: 'Buat Usulan Baru' },
+    { id: 'saya', label: 'Usulan Saya' },
+    { id: 'draft', label: 'Draft Usulan', badgeKey: 'draftSaya' },
+    { id: 'perbaiki', label: 'Perbaiki Usulan', badgeKey: 'perbaikiSaya' },
+  ],
+  admin: [
+    { id: 'beranda', label: 'Dashboard Overview' },
+    { id: 'semua', label: 'Semua Usulan', badgeKey: 'verifikasi' },
+    { id: 'verifikasi', label: 'Antrean Verifikasi', badgeKey: 'verifikasi' },
+    { id: 'sk', label: 'Penerbitan SK Direktur', badgeKey: 'siapSk' },
+    {
+      id: 'master', label: 'Pengaturan Master',
+      anak: [
+        { id: 'master-users', label: 'Users & Verifikator' },
+        { id: 'master-jurusan', label: 'Jurusan' },
+        { id: 'master-prodi', label: 'Prodi' },
+      ],
+    },
+    { id: 'waktu', label: 'Atur Waktu Submisi' },
+    { id: 'rekap', label: 'Rekap & Laporan' },
+  ],
+  ketua: [
+    { id: 'beranda', label: 'Dashboard Overview' },
+    { id: 'semua', label: 'Semua Usulan', badgeKey: 'verifikasi' },
+    { id: 'persetujuan', label: 'Persetujuan', badgeKey: 'persetujuan' },
+    { id: 'rekap', label: 'Rekap & Laporan' },
+  ],
+}
+
+// Status usulan yang tampil pada Beranda dan daftar usulan.
+// 'terkirim' = sudah dikirim pengusul, menunggu verifikasi Admin P3M.
+export const STATUS_USULAN = [
+  { id: 'draft', label: 'Draft', kelas: 'draft' },
+  { id: 'terkirim', label: 'Menunggu Verifikasi', kelas: 'terkirim' },
+  { id: 'diperbaiki', label: 'Usulan Diperbaiki', kelas: 'diperbaiki' },
+  { id: 'diterima', label: 'Usulan Diterima', kelas: 'diterima' },
+  { id: 'ditolak', label: 'Usulan Ditolak', kelas: 'ditolak' },
+]
+
+export function statusInfo(id) {
+  return STATUS_USULAN.find((s) => s.id === id) || STATUS_USULAN[1]
+}

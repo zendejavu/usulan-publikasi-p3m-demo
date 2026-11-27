@@ -1,0 +1,317 @@
+import { useMemo, useState } from 'react'
+import { KATEGORI } from '../data/skema.js'
+import { formatTanggalId } from '../utils/format.js'
+import { terbitkanSk } from '../services/usulanService.js'
+import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
+import { toastSukses, toastGagal } from '../utils/toast.js'
+
+// Menu Penerbitan SK Direktur (Admin P3M): memilih usulan yang telah
+// DITERIMA dan DISETUJUI Ketua P3M untuk diterbitkan SK Penunjukan
+// Penerima Bantuan Publikasi — per jenis publikasi ilmiah dan per
+// batch. Nominal terisi awal dari estimasi plafon terverifikasi
+// SK 046/2026 dan dapat diubah Admin sebelum SK ditandai terbit.
+// Rekap batch siap dicetak sebagai lampiran/tabel rekap SK.
+
+const HURUF = ['A', 'B', 'C', 'D', 'E', 'F']
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+function keterangan(u) {
+  const d = u.data || {}
+  switch (u.kategoriId) {
+    case 'jurnal': return [d.namaJurnal, d.peringkatJurnal].filter(Boolean).join(' — ')
+    case 'ojs': return [d.namaJurnalOjs, d.volumeNomorTahunOjs, d.akreditasiOjs].filter(Boolean).join(' — ')
+    case 'seminar': return [d.namaSeminar, d.tingkatSeminar].filter(Boolean).join(' — ')
+    case 'buku': return [d.jenisBuku, d.penerbitBuku].filter(Boolean).join(' — ')
+    default: return ''
+  }
+}
+
+function cetakHtml(html) {
+  const ifr = document.createElement('iframe')
+  ifr.style.display = 'none'
+  ifr.srcdoc = html
+  ifr.onload = () => setTimeout(() => {
+    try { ifr.contentWindow.focus(); ifr.contentWindow.print() } catch (e) { /* abaikan */ }
+  }, 350)
+  document.body.appendChild(ifr)
+  setTimeout(() => ifr.remove(), 60000)
+}
+
+function bangunHtmlRekap(records, info) {
+  const grup = KATEGORI
+    .map((k) => ({ kategori: k, baris: records.filter((u) => u.kategoriId === k.id) }))
+    .filter((g) => g.baris.length > 0)
+  const total = records.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0)
+  const bagian = grup.map((g, gi) => {
+    const subtotal = g.baris.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0)
+    const baris = g.baris.map((u, i) => `
+      <tr>
+        <td style="text-align:center">${i + 1}</td>
+        <td>${esc(u.nama)}</td>
+        <td>${esc(u.judul)}</td>
+        <td>${esc(keterangan(u))}</td>
+        <td style="text-align:right">${esc(formatRp(Number(u.sk?.nominal) || 0))}</td>
+      </tr>`).join('')
+    return `
+      <h3>${HURUF[gi]}. ${esc(g.kategori.label)}</h3>
+      <table>
+        <thead><tr>
+          <th style="width:36px">No</th><th>Nama Penerima</th><th>Judul Publikasi</th>
+          <th>Keterangan</th><th style="width:130px">Nominal Bantuan</th>
+        </tr></thead>
+        <tbody>${baris}
+          <tr><td colspan="4" style="text-align:right"><strong>Subtotal ${esc(g.kategori.label)}</strong></td>
+          <td style="text-align:right"><strong>${esc(formatRp(subtotal))}</strong></td></tr>
+        </tbody>
+      </table>`
+  }).join('')
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rekap SK Penunjukan Penerima Bantuan Publikasi</title>
+  <style>
+    body { font-family: 'Times New Roman', serif; color: #000; margin: 24px 28px; font-size: 12.5px; }
+    .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; }
+    .kop .inst { font-size: 15px; font-weight: bold; letter-spacing: .4px; }
+    .kop .unit { font-size: 13px; font-weight: bold; }
+    h2 { text-align: center; font-size: 14.5px; margin: 10px 0 2px; text-transform: uppercase; }
+    .sub { text-align: center; margin: 0 0 12px; }
+    .meta { margin: 0 auto 8px; border-collapse: collapse; }
+    .meta td { padding: 1.5px 6px; }
+    h3 { font-size: 12.5px; margin: 16px 0 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #444; padding: 5px 7px; vertical-align: top; }
+    th { background: #eee; }
+    .total { margin-top: 14px; text-align: right; font-size: 13.5px; }
+    .ttd { display: flex; justify-content: space-between; margin-top: 42px; }
+    .ttd .kolom { width: 46%; }
+    .ttd .nama { margin-top: 64px; font-weight: bold; text-decoration: underline; }
+    .catatan { margin-top: 26px; font-size: 11px; color: #333; }
+    @page { size: A4; margin: 16mm; }
+  </style></head><body>
+  <div class="kop">
+    <div class="inst">POLITEKNIK NEGERI SAMARINDA</div>
+    <div class="unit">Pusat Penelitian dan Pengabdian kepada Masyarakat (P3M)</div>
+  </div>
+  <h2>Rekap SK Penunjukan Penerima Bantuan Publikasi Ilmiah</h2>
+  <p class="sub">Program Bantuan Publikasi Ilmiah Tahun 2026</p>
+  <table class="meta">
+    <tr><td>Nomor SK</td><td>:</td><td><strong>${esc(info.nomor || '-')}</strong></td></tr>
+    <tr><td>Tanggal SK</td><td>:</td><td>${esc(info.tanggal ? formatTanggalId(info.tanggal) : '-')}</td></tr>
+    <tr><td>Batch Usulan</td><td>:</td><td>${esc(info.batch || '-')}</td></tr>
+  </table>
+  ${bagian}
+  <p class="total">TOTAL KESELURUHAN: <strong>${esc(formatRp(total))}</strong></p>
+  <div class="ttd">
+    <div class="kolom">
+      Mengetahui,<br>Ketua P3M POLNES
+      <div class="nama">Ketua P3M (Demo)</div>
+      NIP 11111111 111111 1 111
+    </div>
+    <div class="kolom">
+      Samarinda, ${esc(info.tanggal ? formatTanggalId(info.tanggal) : '-')}<br>Direktur Politeknik Negeri Samarinda
+      <div class="nama">( ________________________ )</div>
+    </div>
+  </div>
+  <p class="catatan">Rekap ini dicetak dari Sistem Usulan Bantuan Publikasi Ilmiah P3M POLNES dan merupakan lampiran SK Penunjukan Penerima Bantuan Publikasi Ilmiah.</p>
+  </body></html>`
+}
+
+export default function PenerbitanSkPage({ usulan, user, onSegar }) {
+  const kandidat = useMemo(
+    () => usulan.filter((u) => u.status === 'diterima' && u.disetujuiKetua && !u.sk),
+    [usulan])
+  const batchList = useMemo(() => {
+    const peta = new Map()
+    for (const u of usulan.filter((x) => x.sk)) {
+      const kunci = (u.sk.batch || '') + '|' + (u.sk.nomor || '')
+      if (!peta.has(kunci)) {
+        peta.set(kunci, { kunci, batch: u.sk.batch || '-', nomor: u.sk.nomor || '-', tanggal: u.sk.tanggal || '', records: [] })
+      }
+      peta.get(kunci).records.push(u)
+    }
+    return [...peta.values()].sort((a, b) =>
+      String(b.records[0]?.sk?.waktu || '').localeCompare(String(a.records[0]?.sk?.waktu || '')))
+  }, [usulan])
+
+  const [terpilih, setTerpilih] = useState({})
+  const [nominal, setNominal] = useState({})
+  const [nomorSk, setNomorSk] = useState('')
+  const [tanggalSk, setTanggalSk] = useState(() => new Date().toISOString().slice(0, 10))
+  const [namaBatch, setNamaBatch] = useState(() => 'Batch ' + (batchList.length + 1))
+  const [filterKategori, setFilterKategori] = useState('semua')
+
+  const nilaiNominal = (u) => {
+    if (nominal[u.id] !== undefined) return nominal[u.id]
+    const est = estimasiNominal(u)
+    return est != null ? String(est) : ''
+  }
+  const nominalAngka = (u) => {
+    const n = parseInt(String(nilaiNominal(u)).replace(/\D/g, ''), 10)
+    return Number.isFinite(n) ? n : 0
+  }
+  const grupKandidat = KATEGORI
+    .map((k) => ({ kategori: k, baris: kandidat.filter((u) => u.kategoriId === k.id) }))
+    .filter((g) => g.baris.length > 0 && (filterKategori === 'semua' || g.kategori.id === filterKategori))
+  const idsTerpilih = kandidat.filter((u) => terpilih[u.id]).map((u) => u.id)
+  const totalTerpilih = kandidat.filter((u) => terpilih[u.id]).reduce((s, u) => s + nominalAngka(u), 0)
+
+  function alihkan(id) { setTerpilih((t) => ({ ...t, [id]: !t[id] })) }
+  function alihkanGrup(baris) {
+    const semua = baris.every((u) => terpilih[u.id])
+    setTerpilih((t) => {
+      const n = { ...t }
+      for (const u of baris) n[u.id] = !semua
+      return n
+    })
+  }
+
+  function terbitkan() {
+    if (idsTerpilih.length === 0) { toastGagal('Pilih minimal satu usulan yang akan diterbitkan SK-nya.'); return }
+    if (!nomorSk.trim() || !tanggalSk || !namaBatch.trim()) {
+      toastGagal('Nomor SK, tanggal SK, dan nama batch wajib diisi terlebih dahulu.'); return
+    }
+    const nominalMap = {}
+    for (const u of kandidat.filter((x) => terpilih[x.id])) {
+      const n = nominalAngka(u)
+      if (!(n > 0)) { toastGagal('Usulan "' + u.judul + '" belum memiliki nominal bantuan. Isi kolom Nominal terlebih dahulu.'); return }
+      nominalMap[u.id] = n
+    }
+    const jml = terbitkanSk(idsTerpilih,
+      { nomor: nomorSk.trim(), tanggal: tanggalSk, batch: namaBatch.trim(), nominal: nominalMap },
+      user?.nama || 'Admin P3M')
+    if (jml > 0) {
+      toastSukses(jml + ' usulan ditandai telah terbit SK (' + namaBatch.trim() + '). Rekap dapat dicetak pada daftar batch di bawah.')
+      setTerpilih({})
+      onSegar && onSegar()
+    } else {
+      toastGagal('Tidak ada usulan yang dapat diterbitkan SK-nya.')
+    }
+  }
+
+  function cetakDraf() {
+    if (idsTerpilih.length === 0) { toastGagal('Pilih minimal satu usulan untuk mencetak draf rekap.'); return }
+    const records = kandidat.filter((u) => terpilih[u.id])
+      .map((u) => ({ ...u, sk: { nominal: nominalAngka(u) } }))
+    cetakHtml(bangunHtmlRekap(records, { nomor: nomorSk.trim(), tanggal: tanggalSk, batch: namaBatch.trim() }))
+  }
+
+  return (
+    <div className="card">
+      <h1>Penerbitan SK Direktur</h1>
+      <p className="lead">
+        Pilih usulan yang telah diterima dan disetujui Ketua P3M untuk diterbitkan SK Penunjukan
+        Penerima Bantuan Publikasi Ilmiah — terkelompok per jenis publikasi dan per batch.
+        Rekap batch yang terbit siap dicetak sebagai tabel lampiran SK.
+      </p>
+
+      <h2>Siap Terbit SK</h2>
+      {kandidat.length === 0 ? (
+        <p className="petunjuk">Belum ada usulan yang siap diterbitkan SK-nya. Usulan muncul di sini setelah diterima Admin dan disetujui Ketua P3M.</p>
+      ) : (
+        <>
+          <div className="sk-form">
+            <div className="field">
+              <label htmlFor="sk-nomor">Nomor SK Direktur</label>
+              <input id="sk-nomor" type="text" value={nomorSk} onChange={(e) => setNomorSk(e.target.value)}
+                placeholder="Contoh: 123/PL7/PI/2026" />
+            </div>
+            <div className="field">
+              <label htmlFor="sk-tanggal">Tanggal SK</label>
+              <input id="sk-tanggal" type="date" value={tanggalSk} onChange={(e) => setTanggalSk(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="sk-batch">Nama Batch Usulan</label>
+              <input id="sk-batch" type="text" value={namaBatch} onChange={(e) => setNamaBatch(e.target.value)}
+                placeholder="Contoh: Batch 1" />
+            </div>
+            <div className="field">
+              <label htmlFor="sk-filter">Tampilkan Kategori</label>
+              <select id="sk-filter" value={filterKategori} onChange={(e) => setFilterKategori(e.target.value)}>
+                <option value="semua">Semua Kategori</option>
+                {KATEGORI.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          {grupKandidat.map((g) => (
+            <div key={g.kategori.id}>
+              <div className="sk-grup-judul">
+                <h3>{g.kategori.label} ({g.baris.length} usulan)</h3>
+                <button type="button" className="btn sekunder kecil" onClick={() => alihkanGrup(g.baris)}>
+                  {g.baris.every((u) => terpilih[u.id]) ? 'Batal Pilih Semua' : 'Pilih Semua'}
+                </button>
+              </div>
+              <div className="tabel-wrap">
+                <table className="tabel tabel-kartu">
+                  <thead>
+                    <tr>
+                      <th>Pilih</th><th>No. Registrasi</th><th>Judul &amp; Keterangan</th>
+                      <th>Nama Pengusul</th><th>Disetujui Ketua</th><th>Nominal Bantuan (Rp)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {g.baris.map((u) => (
+                      <tr key={u.id}>
+                        <td data-label="Pilih">
+                          <input type="checkbox" checked={!!terpilih[u.id]} onChange={() => alihkan(u.id)}
+                            aria-label={'Pilih usulan ' + u.judul} />
+                        </td>
+                        <td data-label="No. Registrasi">{u.nomor}</td>
+                        <td data-label="Judul">
+                          <strong>{u.judul}</strong>
+                          {keterangan(u) && <div className="usulan-meta"><span>{keterangan(u)}</span></div>}
+                        </td>
+                        <td data-label="Nama Pengusul">{u.nama}</td>
+                        <td data-label="Disetujui Ketua">{u.tanggalKetua ? formatTanggalId(u.tanggalKetua) : '—'}</td>
+                        <td data-label="Nominal (Rp)">
+                          <input type="number" className="sk-nominal" value={nilaiNominal(u)} min="0"
+                            onChange={(e) => setNominal((n) => ({ ...n, [u.id]: e.target.value }))}
+                            aria-label={'Nominal bantuan ' + u.judul} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+
+          <div className="aksi-row">
+            <button type="button" className="btn primer" onClick={terbitkan}>
+              Tandai Terbit SK ({idsTerpilih.length} usulan)
+            </button>
+            <button type="button" className="btn sekunder" onClick={cetakDraf}>Cetak Draf Rekap Pilihan</button>
+            <span className="petunjuk" style={{ margin: 0 }}>
+              Total terpilih: <strong>{formatRp(totalTerpilih)}</strong>
+            </span>
+          </div>
+          <p className="petunjuk">
+            Nominal terisi awal dari estimasi plafon terverifikasi SK 046/2026 (klaim Q4, Sinta 1,
+            Sinta 6, dan Pengelola OJS tidak memiliki estimasi — isi nominalnya secara manual).
+            Setelah ditandai terbit, usulan berpindah ke daftar Batch SK Sudah Terbit di bawah.
+          </p>
+        </>
+      )}
+
+      <h2>Batch SK Sudah Terbit</h2>
+      {batchList.length === 0 ? (
+        <p className="petunjuk">Belum ada batch SK yang diterbitkan.</p>
+      ) : (
+        batchList.map((b) => (
+          <div key={b.kunci} className="sk-batch-item">
+            <div>
+              <strong>{b.batch}</strong> — Nomor SK {b.nomor}
+              <div className="usulan-meta">
+                <span>Tanggal SK {b.tanggal ? formatTanggalId(b.tanggal) : '-'}</span>
+                <span>{b.records.length} usulan</span>
+                <span>Total {formatRp(b.records.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0))}</span>
+              </div>
+            </div>
+            <button type="button" className="btn primer kecil"
+              onClick={() => cetakHtml(bangunHtmlRekap(b.records, b))}>
+              Cetak Rekap SK
+            </button>
+          </div>
+        ))
+      )}
+    </div>
+  )
+}
