@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { KATEGORI } from '../data/skema.js'
 import { formatTanggalId } from '../utils/format.js'
+import { usePaginasi } from '../utils/paginasi.js'
+import Paginasi from '../components/Paginasi.jsx'
+import TombolIkon from '../components/TombolIkon.jsx'
 
 // Daftar usulan milik pengusul yang sedang login, lengkap dengan
 // status dan catatan Admin. Daftar dapat ditampilkan sebagai kartu
@@ -60,6 +63,8 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
       arah * String(a.dibuat || a.diubah || '').localeCompare(String(b.dibuat || b.diubah || '')))
   }, [daftarDasar, cari, jenis, tahun, urut])
 
+  const pg = usePaginasi(hasil, { awal: 10, kunciReset: [cari, jenis, tahun, urut, statusTetap || ''].join('|') })
+
   const adaFilter = cari.trim() !== '' || jenis !== 'semua' || tahun !== 'semua'
   function resetFilter() { setCari(''); setJenis('semua'); setTahun('semua') }
 
@@ -76,24 +81,49 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
     setTimeout(() => URL.revokeObjectURL(url), 4000)
   }
 
-  const aksiUntuk = (u) => (
-    <>
-      <button type="button" className="btn sekunder kecil" onClick={() => onDetail(u)}>Lihat Detail</button>
-      {u.status === 'draft' && (
-        <>
-          <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Lanjutkan Draft</button>
-          <button type="button" className="btn sekunder kecil"
-            onClick={() => { if (window.confirm('Hapus draft ini?')) onHapus(u.id) }}>Hapus</button>
-        </>
-      )}
-      {u.status === 'diperbaiki' && (
-        <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Perbaiki &amp; Kirim Ulang</button>
-      )}
-      {u.status !== 'draft' && (
-        <button type="button" className="btn sekunder kecil" onClick={() => unduhPdf(u)}>Unduh Surat Pernyataan (PDF)</button>
-      )}
-    </>
-  )
+  // pakaiIkon=true dipakai kolom Aksi pada tampilan tabel: tombol
+  // menjadi ikon dengan label tooltip saat hover. Tampilan kartu
+  // tetap memakai tombol teks agar konteksnya langsung terbaca.
+  const aksiUntuk = (u, pakaiIkon = false) => {
+    if (pakaiIkon) {
+      return (
+        <span className="aksi-ikon">
+          <TombolIkon ikon="detail" label="Lihat Detail" onClick={() => onDetail(u)} />
+          {u.status === 'draft' && (
+            <>
+              <TombolIkon ikon="edit" label="Lanjutkan Draft" varian="primer" onClick={() => onEdit(u)} />
+              <TombolIkon ikon="hapus" label="Hapus Draft" varian="bahaya"
+                onClick={() => { if (window.confirm('Hapus draft ini?')) onHapus(u.id) }} />
+            </>
+          )}
+          {u.status === 'diperbaiki' && (
+            <TombolIkon ikon="kirim" label="Perbaiki &amp; Kirim Ulang" varian="primer" onClick={() => onEdit(u)} />
+          )}
+          {u.status !== 'draft' && (
+            <TombolIkon ikon="unduh" label="Unduh Surat Pernyataan (PDF)" onClick={() => unduhPdf(u)} />
+          )}
+        </span>
+      )
+    }
+    return (
+      <>
+        <button type="button" className="btn sekunder kecil" onClick={() => onDetail(u)}>Lihat Detail</button>
+        {u.status === 'draft' && (
+          <>
+            <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Lanjutkan Draft</button>
+            <button type="button" className="btn sekunder kecil"
+              onClick={() => { if (window.confirm('Hapus draft ini?')) onHapus(u.id) }}>Hapus</button>
+          </>
+        )}
+        {u.status === 'diperbaiki' && (
+          <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Perbaiki &amp; Kirim Ulang</button>
+        )}
+        {u.status !== 'draft' && (
+          <button type="button" className="btn sekunder kecil" onClick={() => unduhPdf(u)}>Unduh Surat Pernyataan (PDF)</button>
+        )}
+      </>
+    )
+  }
 
   return (
     <div className="card">
@@ -135,7 +165,7 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
           {hasil.length === 0 ? (
             <p className="petunjuk">Tidak ada usulan yang cocok dengan pencarian/filter saat ini. Coba ubah kata kunci atau reset filter.</p>
           ) : tampilan === 'kartu' ? (
-            hasil.map((u) => (
+            pg.potong.map((u) => (
               <div key={u.id} className="usulan-item">
                 <h3>{u.judul}</h3>
                 <div className="usulan-meta">
@@ -156,11 +186,11 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
                 <thead>
                   <tr>
                     <th>Judul</th><th>No. Registrasi</th><th>Kategori</th>
-                    <th>Tahun</th><th>Status</th><th>Terakhir Diubah</th><th>Aksi</th>
+                    <th>Tahun</th><th>Status</th><th>Terakhir Diubah</th><th className="kolom-aksi">Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {hasil.map((u) => (
+                  {pg.potong.map((u) => (
                     <tr key={u.id}>
                       <td data-label="Judul">
                         <strong>{u.judul}</strong>
@@ -173,13 +203,14 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
                         <StatusBadge status={u.status} disetujuiKetua={u.disetujuiKetua} tanggalKetua={u.tanggalKetua} />
                       </td>
                       <td data-label="Terakhir Diubah">{formatTanggalId(String(u.diubah).slice(0, 10))}</td>
-                      <td data-label="Aksi"><span className="us-aksi">{aksiUntuk(u)}</span></td>
+                      <td data-label="Aksi" className="kolom-aksi">{aksiUntuk(u, true)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
+          <Paginasi pg={pg} satuan="usulan" />
         </>
       )}
     </div>

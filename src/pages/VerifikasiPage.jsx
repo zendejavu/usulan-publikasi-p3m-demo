@@ -4,6 +4,8 @@ import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { statusInfo } from '../data/akses.js'
 import { buatPesanVerifikasi, buatTautanWa } from '../utils/whatsapp.js'
+import { usePaginasi } from '../utils/paginasi.js'
+import Paginasi from '../components/Paginasi.jsx'
 
 // Halaman Admin P3M: verifikasi usulan yang masuk. Admin menetapkan
 // status Diterima / Diperbaiki / Ditolak beserta catatan untuk
@@ -61,6 +63,7 @@ function BarisVerifikasi({ u, onUbahStatus, namaAdmin, onPeriksa }) {
 export default function VerifikasiPage({ usulan, onUbahStatus, namaAdmin, onPeriksa }) {
   const [filter, setFilter] = useState('semua')
   const tampil = filter === 'semua' ? usulan : usulan.filter((u) => u.status === filter)
+  const pg = usePaginasi(tampil, { awal: 5, kunciReset: filter })
   return (
     <div className="card">
       <h1>Verifikasi Usulan</h1>
@@ -76,7 +79,10 @@ export default function VerifikasiPage({ usulan, onUbahStatus, namaAdmin, onPeri
       {tampil.length === 0 ? (
         <p className="petunjuk">Tidak ada usulan pada status ini.</p>
       ) : (
-        tampil.map((u) => <BarisVerifikasi key={u.id} u={u} onUbahStatus={onUbahStatus} namaAdmin={namaAdmin} onPeriksa={onPeriksa} />)
+        <>
+          {pg.potong.map((u) => <BarisVerifikasi key={u.id} u={u} onUbahStatus={onUbahStatus} namaAdmin={namaAdmin} onPeriksa={onPeriksa} />)}
+          <Paginasi pg={pg} satuan="usulan" />
+        </>
       )}
     </div>
   )

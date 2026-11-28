@@ -4,6 +4,8 @@ import { formatTanggalId } from '../utils/format.js'
 import { terbitkanSk } from '../services/usulanService.js'
 import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastSukses, toastGagal } from '../utils/toast.js'
+import { usePaginasi } from '../utils/paginasi.js'
+import Paginasi from '../components/Paginasi.jsx'
 
 // Menu Penerbitan SK Direktur (Admin P3M): memilih usulan yang telah
 // DITERIMA dan DISETUJUI Ketua P3M untuk diterbitkan SK Penunjukan
@@ -114,6 +116,53 @@ function bangunHtmlRekap(records, info) {
   </body></html>`
 }
 
+function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNominal }) {
+  const pg = usePaginasi(g.baris, { awal: 10, kunciReset: g.kategori.id })
+  return (
+    <div>
+      <div className="sk-grup-judul">
+        <h3>{g.kategori.label} ({g.baris.length} usulan)</h3>
+        <button type="button" className="btn sekunder kecil" onClick={() => alihkanGrup(g.baris)}>
+          {g.baris.every((u) => terpilih[u.id]) ? 'Batal Pilih Semua' : 'Pilih Semua'}
+        </button>
+      </div>
+      <div className="tabel-wrap">
+        <table className="tabel tabel-kartu">
+          <thead>
+            <tr>
+              <th className="kolom-cek">Pilih</th><th>No. Registrasi</th><th>Judul &amp; Keterangan</th>
+              <th>Nama Pengusul</th><th>Disetujui Ketua</th><th>Nominal Bantuan (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pg.potong.map((u) => (
+              <tr key={u.id}>
+                <td data-label="Pilih" className="kolom-cek">
+                  <input type="checkbox" checked={!!terpilih[u.id]} onChange={() => alihkan(u.id)}
+                    aria-label={'Pilih usulan ' + u.judul} />
+                </td>
+                <td data-label="No. Registrasi">{u.nomor}</td>
+                <td data-label="Judul">
+                  <strong>{u.judul}</strong>
+                  {keterangan(u) && <div className="usulan-meta"><span>{keterangan(u)}</span></div>}
+                </td>
+                <td data-label="Nama Pengusul">{u.nama}</td>
+                <td data-label="Disetujui Ketua">{u.tanggalKetua ? formatTanggalId(u.tanggalKetua) : '—'}</td>
+                <td data-label="Nominal (Rp)">
+                  <input type="number" className="sk-nominal" value={nilaiNominal(u)} min="0"
+                    onChange={(e) => setNominal((n) => ({ ...n, [u.id]: e.target.value }))}
+                    aria-label={'Nominal bantuan ' + u.judul} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Paginasi pg={pg} satuan="usulan" />
+    </div>
+  )
+}
+
 export default function PenerbitanSkPage({ usulan, user, onSegar }) {
   const kandidat = useMemo(
     () => usulan.filter((u) => u.status === 'diterima' && u.disetujuiKetua && !u.sk),
@@ -130,6 +179,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     return [...peta.values()].sort((a, b) =>
       String(b.records[0]?.sk?.waktu || '').localeCompare(String(a.records[0]?.sk?.waktu || '')))
   }, [usulan])
+  const pgBatch = usePaginasi(batchList, { awal: 10 })
 
   const [terpilih, setTerpilih] = useState({})
   const [nominal, setNominal] = useState({})
@@ -232,46 +282,8 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
           </div>
 
           {grupKandidat.map((g) => (
-            <div key={g.kategori.id}>
-              <div className="sk-grup-judul">
-                <h3>{g.kategori.label} ({g.baris.length} usulan)</h3>
-                <button type="button" className="btn sekunder kecil" onClick={() => alihkanGrup(g.baris)}>
-                  {g.baris.every((u) => terpilih[u.id]) ? 'Batal Pilih Semua' : 'Pilih Semua'}
-                </button>
-              </div>
-              <div className="tabel-wrap">
-                <table className="tabel tabel-kartu">
-                  <thead>
-                    <tr>
-                      <th>Pilih</th><th>No. Registrasi</th><th>Judul &amp; Keterangan</th>
-                      <th>Nama Pengusul</th><th>Disetujui Ketua</th><th>Nominal Bantuan (Rp)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.baris.map((u) => (
-                      <tr key={u.id}>
-                        <td data-label="Pilih">
-                          <input type="checkbox" checked={!!terpilih[u.id]} onChange={() => alihkan(u.id)}
-                            aria-label={'Pilih usulan ' + u.judul} />
-                        </td>
-                        <td data-label="No. Registrasi">{u.nomor}</td>
-                        <td data-label="Judul">
-                          <strong>{u.judul}</strong>
-                          {keterangan(u) && <div className="usulan-meta"><span>{keterangan(u)}</span></div>}
-                        </td>
-                        <td data-label="Nama Pengusul">{u.nama}</td>
-                        <td data-label="Disetujui Ketua">{u.tanggalKetua ? formatTanggalId(u.tanggalKetua) : '—'}</td>
-                        <td data-label="Nominal (Rp)">
-                          <input type="number" className="sk-nominal" value={nilaiNominal(u)} min="0"
-                            onChange={(e) => setNominal((n) => ({ ...n, [u.id]: e.target.value }))}
-                            aria-label={'Nominal bantuan ' + u.judul} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <GrupKandidatSk key={g.kategori.id} g={g} terpilih={terpilih} alihkan={alihkan}
+              alihkanGrup={alihkanGrup} nilaiNominal={nilaiNominal} setNominal={setNominal} />
           ))}
 
           <div className="aksi-row">
@@ -295,7 +307,8 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
       {batchList.length === 0 ? (
         <p className="petunjuk">Belum ada batch SK yang diterbitkan.</p>
       ) : (
-        batchList.map((b) => (
+        <>
+        {pgBatch.potong.map((b) => (
           <div key={b.kunci} className="sk-batch-item">
             <div>
               <strong>{b.batch}</strong> — Nomor SK {b.nomor}
@@ -310,7 +323,9 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
               Cetak Rekap SK
             </button>
           </div>
-        ))
+        ))}
+          <Paginasi pg={pgBatch} satuan="batch" />
+        </>
       )}
     </div>
   )

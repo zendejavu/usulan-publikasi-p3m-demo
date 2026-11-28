@@ -1,6 +1,8 @@
 import { STATUS_USULAN } from '../data/akses.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
+import { usePaginasi } from '../utils/paginasi.js'
+import Paginasi from '../components/Paginasi.jsx'
 
 // Rekapitulasi untuk Admin P3M dan Ketua P3M: jumlah usulan per
 // status dan per kategori, serta tabel seluruh usulan (tanpa draft).
@@ -9,6 +11,7 @@ export default function RekapPage({ usulan }) {
     ...s, jumlah: usulan.filter((u) => u.status === s.id).length,
   }))
   const kategoriUnik = [...new Set(usulan.map((u) => u.kategori || '-'))]
+  const pg = usePaginasi(usulan, { awal: 10 })
   return (
     <div className="card">
       <h1>Rekapitulasi Usulan</h1>
@@ -38,7 +41,7 @@ export default function RekapPage({ usulan }) {
         <table className="tabel tabel-kartu">
           <thead><tr><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>Terakhir Diubah</th></tr></thead>
           <tbody>
-            {usulan.map((u) => (
+            {pg.potong.map((u) => (
               <tr key={u.id}>
                 <td data-label="No. Registrasi">{u.nomor}</td>
                 <td data-label="Pengusul">{u.nama}</td>
@@ -51,6 +54,7 @@ export default function RekapPage({ usulan }) {
           </tbody>
         </table>
       </div>
+      <Paginasi pg={pg} satuan="usulan" />
     </div>
   )
 }

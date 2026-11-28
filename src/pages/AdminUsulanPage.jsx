@@ -3,6 +3,9 @@ import { statusInfo } from '../data/akses.js'
 import { ubahStatusUsulan, tandaiDiperiksa } from '../services/usulanService.js'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { formatTanggalId } from '../utils/format.js'
+import { usePaginasi } from '../utils/paginasi.js'
+import Paginasi from '../components/Paginasi.jsx'
+import TombolIkon from '../components/TombolIkon.jsx'
 
 // =============================================================
 // PORTAL ADMIN — Halaman 1: Dashboard & Daftar Usulan
@@ -133,6 +136,8 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
     })
   }, [usulan, tab, tahun, unit, indeksasi, cari])
 
+  const pg = usePaginasi(tampil, { awal: 10, kunciReset: [tab, cari, tahun, unit, indeksasi].join('|') })
+
   const semuaTerpilih = tampil.length > 0 && tampil.every((u) => pilihan.has(u.id))
   function toggle(id) {
     setPilihan((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
@@ -240,11 +245,11 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
               <th>Kategori & Klaim Indeksasi</th>
               <th>Tanggal Masuk</th>
               <th>Status</th>
-              <th aria-label="Aksi"></th>
+              <th className="pa-aksi">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            {tampil.map((u) => (
+            {pg.potong.map((u) => (
               <tr key={u.id} className={pilihan.has(u.id) ? 'terpilih' : ''}>
                 <td className="pa-cek tanpa-label"><input type="checkbox" checked={pilihan.has(u.id)} onChange={() => toggle(u.id)} aria-label={'Pilih usulan ' + u.nomor} /></td>
                 <td data-label="Judul & DOI">
@@ -255,7 +260,7 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
                 <td data-label="Kategori"><strong>{u.kategori}</strong><small>Klaim: {klaimIndeksasi(u)}</small></td>
                 <td data-label="Tanggal Masuk">{formatTanggalId(String(u.dibuat || '').slice(0, 10))}</td>
                 <td data-label="Status"><PillStatus u={u} /></td>
-                <td className="tanpa-label"><button type="button" className="btn primer kecil" onClick={() => onPeriksa && onPeriksa(u.id)}>Periksa / Verifikasi</button></td>
+                <td className="pa-aksi tanpa-label"><TombolIkon ikon="periksa" label="Periksa / Verifikasi" varian="primer" onClick={() => onPeriksa && onPeriksa(u.id)} /></td>
               </tr>
             ))}
             {tampil.length === 0 && (
@@ -264,7 +269,8 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
           </tbody>
         </table>
       </div>
-      <p className="pa-ringkasan">Menampilkan {tampil.length} dari {usulan.length} usulan{pilihan.size > 0 ? ' · ' + pilihan.size + ' dipilih' : ''}</p>
+      <p className="pa-ringkasan">Hasil filter: {tampil.length} dari {usulan.length} usulan{pilihan.size > 0 ? ' · ' + pilihan.size + ' dipilih' : ''}</p>
+      <Paginasi pg={pg} satuan="usulan" />
 
       {pilihan.size > 0 && (
         <div className="pa-bulk" role="region" aria-label="Aksi massal usulan terpilih">

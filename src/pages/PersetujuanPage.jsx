@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
+import { usePaginasi } from '../utils/paginasi.js'
+import Paginasi from '../components/Paginasi.jsx'
 
 // Halaman Ketua P3M: persetujuan akhir atas usulan yang sudah
 // dinyatakan Diterima oleh Admin P3M. Usulan yang disetujui Ketua
@@ -35,6 +37,7 @@ function BarisPersetujuan({ u, onSetujui, onTolak }) {
 }
 
 export default function PersetujuanPage({ usulan, onSetujui, onTolak }) {
+  const pg = usePaginasi(usulan, { awal: 5 })
   return (
     <div className="card">
       <h1>Persetujuan Usulan</h1>
@@ -42,7 +45,10 @@ export default function PersetujuanPage({ usulan, onSetujui, onTolak }) {
       {usulan.length === 0 ? (
         <p className="petunjuk">Belum ada usulan berstatus Diterima.</p>
       ) : (
-        usulan.map((u) => <BarisPersetujuan key={u.id} u={u} onSetujui={onSetujui} onTolak={onTolak} />)
+        <>
+          {pg.potong.map((u) => <BarisPersetujuan key={u.id} u={u} onSetujui={onSetujui} onTolak={onTolak} />)}
+          <Paginasi pg={pg} satuan="usulan" />
+        </>
       )}
     </div>
   )

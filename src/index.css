@@ -501,7 +501,7 @@ table.tabel th { color: var(--navy); font-size: 12.5px; text-transform: uppercas
 .pa-tabel td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
 .pa-tabel td small { display: block; color: #64748b; margin-top: 2px; }
 .pa-tabel tr.terpilih td { background: #eef2ff; }
-.pa-tabel .pa-cek { width: 36px; }
+.pa-tabel .pa-cek { width: 44px; text-align: center; padding-left: 8px; padding-right: 8px; }
 .pa-judul { color: #0f172a; }
 .pa-kosong { text-align: center; color: #64748b; padding: 26px 12px !important; }
 .pa-pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -798,3 +798,37 @@ h1 { text-align: center; }
 .fu-head .petunjuk { margin: 10px auto 4px; }
 .fu-page > .lead { margin-left: auto; margin-right: auto; }
 .lansia .fu-head .petunjuk, .lansia .fu-page > .lead { font-size: 16.5px; }
+
+/* ===== Paginasi DataTables (komponen Paginasi.jsx) ===== */
+.pgn-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 16px; }
+.pgn-info { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.pgn-per { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.pgn-per select { height: 40px; }
+.pgn-nav { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pgn-btn { min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--border); background: #fff; color: var(--teks); border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.pgn-btn:hover:not(:disabled) { border-color: var(--teal); color: var(--navy); }
+.pgn-btn.aktif { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pgn-btn:disabled { opacity: .45; cursor: default; }
+.pgn-elipsis { padding: 0 2px; color: var(--muted); }
+.lansia .pgn-btn { min-width: 52px; height: 52px; }
+.lansia .pgn-per select { height: 54px; }
+@media (max-width: 700px) { .pgn-bar { justify-content: center; } }
+
+/* ===== Tombol aksi ikon + tooltip (komponen TombolIkon.jsx) ===== */
+.tombol-ikon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--border); background: #fff; color: var(--navy); border-radius: 8px; cursor: pointer; }
+.tombol-ikon:hover { border-color: var(--teal); background: #ECFDF5; }
+.tombol-ikon.primer { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tombol-ikon.primer:hover { background: var(--teal); border-color: var(--teal); }
+.tombol-ikon.bahaya { color: var(--error); }
+.tombol-ikon.bahaya:hover { border-color: var(--error); background: #FEF2F2; }
+.tombol-ikon .tip { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%) translateX(3px); background: #0F172A; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; padding: 5px 9px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 70; }
+.tombol-ikon:hover .tip, .tombol-ikon:focus-visible .tip { opacity: 1; transform: translateY(-50%) translateX(0); }
+.aksi-ikon { display: inline-flex; gap: 6px; align-items: center; }
+.lansia .tombol-ikon { width: 52px; height: 52px; }
+/* Kolom sempit tabel data: lebar header mengikuti isi kolomnya */
+table.tabel th.kolom-cek, table.tabel td.kolom-cek { width: 44px; text-align: center; padding-left: 6px; padding-right: 6px; }
+table.tabel th.kolom-aksi, table.tabel td.kolom-aksi { width: 148px; }
+.pa-tabel .pa-aksi { width: 64px; text-align: center; }
+@media (max-width: 700px) {
+  table.tabel th.kolom-aksi, table.tabel td.kolom-aksi, table.tabel th.kolom-cek, table.tabel td.kolom-cek { width: auto; }
+}
