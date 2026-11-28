@@ -57,10 +57,10 @@ export default function Header({ user, onLogout, onUpdateProfil, onUpdatePasswor
           </button>
         )}
         <div className="brand">
-          <div className="brand-badge">P3M</div>
+          <div className="brand-badge">TERBIT</div>
           <div>
-            <strong>POLNES</strong>
-            <span>Politeknik Negeri Samarinda</span>
+            <strong>P3M POLNES</strong>
+            <span>Sistem Terpadu Bantuan Publikasi Ilmiah</span>
           </div>
         </div>
         <div className="header-kanan">

@@ -1,4 +1,4 @@
-# Form Usulan Publikasi — P3M POLNES (VERSI DEMO PUBLIK)
+# TERBIT — Form Usulan Publikasi P3M POLNES (VERSI DEMO PUBLIK)
 
 > **Repositori demo publik.** Seluruh akun dan data pada versi ini adalah
 > CONTOH fiktif untuk keperluan demonstrasi dan pengujian tampilan.

@@ -24,7 +24,7 @@
 export const NOTIF_AKTIF = true
 
 /** Nama tampilan pengirim pada semua notifikasi. */
-export const NOTIF_NAMA_SISTEM = 'P3M POLNES — Bantuan Publikasi Ilmiah'
+export const NOTIF_NAMA_SISTEM = 'TERBIT — P3M POLNES (Bantuan Publikasi Ilmiah)'
 
 // ---------------------------------------------------------------------
 // EMAIL (SMTP) — akun resmi P3M POLNES

@@ -29,12 +29,12 @@ export default function LoginPage({ onLogin }) {
     <div className="login-wrap">
       <div className="login-split">
         <aside className="login-panel" style={{ backgroundImage: `linear-gradient(102deg, rgba(6, 78, 59, .95) 22%, rgba(6, 95, 70, .78) 58%, rgba(5, 150, 105, .45) 100%), url(${GEDUNG_POLNES})` }}>
-          <div className="brand-badge">P3M</div>
+          <div className="brand-badge">TERBIT</div>
           <div className="login-panel-brand">
-            <strong>POLNES</strong>
+            <strong>P3M POLNES</strong>
             <span>Politeknik Negeri Samarinda</span>
           </div>
-          <h2>Sistem Usulan Bantuan Publikasi Ilmiah</h2>
+          <h2>Sistem Terpadu Bantuan Publikasi Ilmiah</h2>
           <p>
             Pusat Penelitian dan Pengabdian kepada Masyarakat (P3M) —
             pengajuan Bantuan Publikasi Tahun 2026 berdasarkan
@@ -46,7 +46,7 @@ export default function LoginPage({ onLogin }) {
             <li>Surat Pernyataan terbit otomatis sebagai PDF ber-ID Dokumen & kode QR</li>
           </ul>
           <small className="login-panel-kaki">
-            Sistem resmi P3M POLNES. Gunakan akun institusi Anda dan jaga
+            Sistem resmi TERBIT — P3M POLNES. Gunakan akun institusi Anda dan jaga
             kerahasiaan kata sandi Anda.
           </small>
         </aside>
