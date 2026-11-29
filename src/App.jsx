@@ -140,6 +140,7 @@ export default function App() {
         <main className="container layout">
           {menuBuka && <div className="sidebar-latar" onClick={() => setMenuBuka(false)} aria-hidden="true" />}
           <Sidebar user={user} aktif={hasil ? '' : halaman} buka={menuBuka}
+            onTutup={() => setMenuBuka(false)}
             onPilih={(id) => { pilih(id); setMenuBuka(false) }} lencana={lencana} />
           <div className="konten">
             {recDetail ? (
@@ -198,7 +199,8 @@ export default function App() {
         </main>
       )}
       <footer className="app-footer">
-        Pusat Penelitian dan Pengabdian kepada Masyarakat (P3M) - Politeknik Negeri Samarinda
+        <strong>TERBIT — Sistem Terpadu Bantuan Publikasi Ilmiah</strong>
+        <span>Pusat Penelitian dan Pengabdian kepada Masyarakat (P3M) - Politeknik Negeri Samarinda</span>
       </footer>
     </div>
   )

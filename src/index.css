@@ -27,7 +27,7 @@ body { margin: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, Arial
     linear-gradient(180deg, #F8FAF9 0%, #EEF7F1 52%, #E7F4EC 100%);
   background-size: auto, auto, 22px 22px, auto;
   background-repeat: no-repeat, no-repeat, repeat, no-repeat; -webkit-font-smoothing: antialiased; font-size: clamp(14.5px, 0.25vw + 13.8px, 15.5px); line-height: 1.55; }
-.app-header { background: #fff; color: var(--teks); border-bottom: 1px solid var(--border); }
+.app-header { background: #fff; color: var(--teks); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 150; box-shadow: 0 1px 10px rgba(15, 23, 42, .05); }
 .header-inner { max-width: var(--lebar); margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-badge { background: var(--navy); color: #fff; font-weight: 800; padding: 10px 12px; border-radius: 8px; letter-spacing: 1px; }
@@ -99,7 +99,9 @@ h3 { font-size: 16px; margin: 20px 0 10px; }
 .ringkasan th { text-align: left; padding: 6px 18px 6px 0; color: var(--muted); font-weight: 600; }
 .ringkasan td { padding: 6px 0; }
 .langkah-list { line-height: 1.6; padding-left: 20px; }
-.app-footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 12px 30px; }
+.app-footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 16px 16px 22px; background: #fff; border-top: 1px solid var(--border); }
+.app-footer strong { display: block; color: var(--navy); font-size: 13px; letter-spacing: .02em; }
+.app-footer span { display: block; margin-top: 3px; }
 
 .unduh-card { border: 1.5px dashed var(--teal); background: rgba(5,150,105,.05); border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
 .unduh-card strong { color: var(--navy); }
@@ -140,7 +142,7 @@ h3 { font-size: 16px; margin: 20px 0 10px; }
 .btn-keluar { font: inherit; font-size: 12.5px; font-weight: 600; background: #fff; color: var(--navy); border: 0; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
 
 .layout { display: flex; gap: 22px; align-items: flex-start; }
-.sidebar { width: 232px; flex: 0 0 232px; background: linear-gradient(180deg, #064E3B 0%, #065F46 58%, #047857 100%); border: 1px solid #064E3B; border-radius: 14px; padding: 16px; position: sticky; top: 16px; box-shadow: 0 10px 24px rgba(6, 78, 59, .28); color: #E9F7EF; }
+.sidebar { width: 232px; flex: 0 0 232px; background: linear-gradient(180deg, #064E3B 0%, #065F46 58%, #047857 100%); border: 1px solid #064E3B; border-radius: 14px; padding: 16px; position: sticky; top: 88px; box-shadow: 0 10px 24px rgba(6, 78, 59, .28); color: #E9F7EF; }
 .side-head { border-bottom: 1px solid rgba(255, 255, 255, .16); padding-bottom: 12px; margin-bottom: 12px; }
 .side-head strong { display: block; color: #fff; }
 .side-head span { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .72); word-break: break-all; }
@@ -831,4 +833,27 @@ table.tabel th.kolom-aksi, table.tabel td.kolom-aksi { width: 148px; }
 .pa-tabel .pa-aksi { width: 64px; text-align: center; }
 @media (max-width: 700px) {
   table.tabel th.kolom-aksi, table.tabel td.kolom-aksi, table.tabel th.kolom-cek, table.tabel td.kolom-cek { width: auto; }
+}
+
+/* ===== Audit Layout Header/Sidebar/Content/Footer (29 Nov 2026) ===== */
+/* Footer selalu menempel di dasar viewport pada halaman pendek */
+.app { display: flex; flex-direction: column; min-height: 100dvh; }
+.app > main { flex: 1 0 auto; width: 100%; }
+.app-footer { margin-top: auto; }
+/* Tombol tutup drawer sidebar (hanya tampil pada mode drawer) */
+.side-head { position: relative; }
+.side-tutup { display: none; position: absolute; top: -4px; right: -4px; width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .08); color: #fff; border-radius: 9px; font-size: 19px; line-height: 1; cursor: pointer; align-items: center; justify-content: center; }
+@media (max-width: 900px) {
+  /* Header melekat yang ramping: judul tengah disembunyikan */
+  .header-title { display: none; }
+  .header-inner { padding: 10px 16px; row-gap: 8px; }
+  .side-tutup { display: inline-flex; }
+  .sidebar .side-item { min-height: 46px; }
+}
+@media (max-width: 480px) {
+  /* Brand ringkas agar sejajar dengan tombol menu & chip pengguna */
+  .brand span { display: none; }
+  .brand strong { font-size: 16px; }
+  .brand-badge { padding: 8px 10px; }
+  .app-footer { font-size: 12px; padding: 14px 14px 20px; }
 }

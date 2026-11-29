@@ -5,7 +5,7 @@ import { MENU_SIDEBAR, PERAN_LABEL } from '../data/akses.js'
 // (Pengusul, Admin P3M, Ketua P3M). Item menu dapat berupa grup
 // dengan submenu (mis. Master pada Admin P3M: Users, Jurusan, Prodi)
 // dan dapat menampilkan lencana jumlah pekerjaan yang menunggu.
-export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = false }) {
+export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = false, onTutup }) {
   const peran = user?.peran || 'pengusul'
   const menu = MENU_SIDEBAR[peran] || MENU_SIDEBAR.pengusul
   const [grupBuka, setGrupBuka] = useState({})
@@ -26,6 +26,8 @@ export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = fal
   return (
     <aside className={"sidebar" + (buka ? " buka" : "")} aria-label="Menu navigasi utama">
       <div className="side-head">
+        <button type="button" className="side-tutup" onClick={() => onTutup && onTutup()}
+          aria-label="Tutup menu navigasi">×</button>
         <strong>{user?.nama || '-'}</strong>
         <span>{user?.email || ''}</span>
         <span className="side-peran">{PERAN_LABEL[peran] || peran}</span>
