@@ -445,7 +445,7 @@ function ModalTambah({ onTutup, onBerhasil }) {
         <h3>Add User — Tambah Pengguna</h3>
         <div className="field"><label>Nama Lengkap</label>
           <input type="text" value={form.nama} onChange={(e) => ubah('nama', e.target.value)} /></div>
-        <div className="field"><label>Email POLNES (@polnes.ac.id)</label>
+        <div className="field"><label>Email (utamanya @polnes.ac.id)</label>
           <input type="text" value={form.email} onChange={(e) => ubah('email', e.target.value)} placeholder="nama@polnes.ac.id" /></div>
         <div className="field"><label>NIDN (10 digit — menjadi password awal)</label>
           <input type="text" value={form.nidn} onChange={(e) => ubah('nidn', e.target.value)} /></div>

@@ -6,7 +6,7 @@ import { GEDUNG_POLNES } from '../assets/gedungPolnes.js'
 // Halaman Login SPA P3M POLNES — Design System v2: split-panel.
 // Panel kiri = identitas institusi (POLNES → P3M → nama sistem +
 // ringkasan layanan); panel kanan = formulir masuk.
-// Username = email POLNES, Password = NIDN (data pengguna diambil dari
+// Username = email terdaftar, Password = NIDN (data pengguna diambil dari
 // hasil scraping SINTA Author Verification - lihat src/data/users.js).
 export default function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('')
@@ -53,11 +53,12 @@ export default function LoginPage({ onLogin }) {
         <form className="login-form" onSubmit={masuk}>
           <h1>Masuk ke Akun Anda</h1>
           <p className="lead">
-            Gunakan akun institusi Anda. Username adalah <strong>email POLNES</strong> dan
-            password adalah <strong>NIDN</strong> Anda.
+            Gunakan akun Anda yang terdaftar. Username adalah <strong>email
+            terdaftar</strong> (umumnya email POLNES) dan password adalah{' '}
+            <strong>NIDN</strong> Anda.
           </p>
           <div className="field">
-            <label htmlFor="login-email">Username (Email POLNES)</label>
+            <label htmlFor="login-email">Username (Email terdaftar)</label>
             <input id="login-email" type="text" autoComplete="username"
               placeholder="nama@polnes.ac.id" value={email}
               onChange={(e) => setEmail(e.target.value)} />
@@ -65,7 +66,7 @@ export default function LoginPage({ onLogin }) {
           <div className="field">
             <label htmlFor="login-password">Password (NIDN)</label>
             <input id="login-password" type="password" autoComplete="current-password"
-              placeholder="10 digit NIDN, tanpa spasi" value={password}
+              placeholder="NIDN Anda, tanpa spasi" value={password}
               onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && <p className="error-text">{error}</p>}

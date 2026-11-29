@@ -1,5 +1,7 @@
 // Dataset pengguna untuk Login SPA P3M POLNES.
-// Username login  = field `email`  (email institusi @polnes.ac.id)
+// Username login  = field `email`  (email terdaftar; utamanya
+//                   email institusi @polnes.ac.id, namun pengusul hasil
+//                   impor Google Form dapat memakai email lain)
 // Password login  = field `nidn`   (NIDN dosen, sesuai ketentuan P3M)
 // Hak akses       = field `peran`  ('pengusul' | 'admin' | 'ketua';
 //                   bila kosong dianggap 'pengusul')

@@ -1,6 +1,8 @@
 // Layanan autentikasi SPA P3M POLNES (sisi klien, untuk UI & pengujian).
 // Ketentuan login:
-//   Username = email institusi POLNES (@polnes.ac.id)
+//   Username = email terdaftar pada dataset (utamanya @polnes.ac.id;
+//              pengusul yang mendaftar lewat Google Form dengan email
+//              lain, mis. Gmail, tetap masuk dengan email itu).
 //   Password = NIDN pengguna (sesuai dataset src/data/users.js),
 //              atau password baru bila pengguna sudah menggantinya
 //              melalui halaman Update Password.
@@ -103,7 +105,7 @@ export function tambahUserBaru(data) {
   const nidn = String(data?.nidn || '').replace(/\s+/g, '')
   const peran = PERAN_VALID.includes(data?.peran) ? data.peran : 'pengusul'
   if (!nama) return { ok: false, pesan: 'Nama lengkap wajib diisi.' }
-  if (!/.+@polnes\.ac\.id$/.test(email)) return { ok: false, pesan: 'Email harus memakai domain @polnes.ac.id.' }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, pesan: 'Email tidak valid. Gunakan alamat email yang terdaftar.' }
   if (!/^\d{10}$/.test(nidn)) return { ok: false, pesan: 'NIDN harus tepat 10 digit angka.' }
   if (semuaUserMentah().some((u) => u.email.toLowerCase() === email) && !bacaPeta(KUNCI_HAPUS)[email]) {
     return { ok: false, pesan: 'Email sudah terdaftar.' }
@@ -151,8 +153,8 @@ export function kataSandiEfektif(user) {
 export function verifikasiLogin(email, password) {
   const e = String(email || '').trim().toLowerCase()
   const p = String(password || '').replace(/\s+/g, '')
-  if (!/.+@polnes\.ac\.id$/.test(e)) {
-    return { ok: false, pesan: 'Username harus berupa email institusi dengan akhiran @polnes.ac.id.' }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
+    return { ok: false, pesan: 'Username harus berupa alamat email yang valid.' }
   }
   const user = cariUser(e)
   if (!user) {
