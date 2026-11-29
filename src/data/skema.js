@@ -46,6 +46,16 @@ export const FIELD_IDENTITAS = [
   { name: 'nomorHp', label: 'Nomor Telepon / HP (WhatsApp)', type: 'number', required: true, help: 'Hasil verifikasi Admin P3M akan diberitahukan ke nomor WhatsApp ini (kode negara +62). Contoh: 081234567890' },
 ]
 
+// Kebijakan mode bukti dukung per field berkas (atribut opsional
+// modeBukti pada definisi field di bawah ini):
+//   'keduanya' (bawaan) — pengusul bebas memilih Unggah Berkas atau
+//     Tautan/URL pada FieldInput.
+//   'file' — field hanya menerima unggahan berkas.
+//   'link' — field hanya menerima tautan/URL.
+// Tambahkan modeBukti bila kebijakan P3M mewajibkan format tertentu
+// untuk dokumen tertentu (mis. bukti bayar wajib unggahan). Nilai
+// tersimpan tetap string pada data[namaField], ditambah penanda
+// data[namaField + '_mode'] = 'file' | 'link' (kompatibel mundur).
 export const FIELD_PER_KATEGORI = {
   jurnal: [
     { name: 'judulArtikel', label: 'Judul Artikel', type: 'text', required: true },

@@ -11,3 +11,7 @@ export function catatBerkas(namaField, file) {
 export function ambilBerkas(namaField) {
   return cache.get(namaField) || null
 }
+
+export function hapusBerkas(namaField) {
+  cache.delete(namaField)
+}

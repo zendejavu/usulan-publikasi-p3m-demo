@@ -1,7 +1,9 @@
 // Merender satu field formulir berdasarkan definisinya di src/data/skema.js.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ambilSemuaUser } from '../services/authService.js'
-import { catatBerkas } from '../utils/berkasCache.js'
+import { ambilBerkas, catatBerkas, hapusBerkas } from '../utils/berkasCache.js'
+import { adalahTautanBukti, formatUkuran, galatBerkas, kebijakanModeBukti } from '../utils/buktiDukung.js'
+import { toastGagal } from '../utils/toast.js'
 
 // Pisahkan string daftar penulis menjadi nama-nama individual.
 // Gelar (S.T., M.Kom., Ph.D., dst.) mengandung koma, jadi fragmen yang
@@ -96,7 +98,103 @@ function ModalPilihPenulis({ nilaiAwal, onSimpan, onTutup }) {
   )
 }
 
-export default function FieldInput({ field, value, onChange, error }) {
+// Kontrol bukti dukung dual-mode untuk field bertipe 'file':
+// pengusul memilih Unggah Berkas (validasi format + maks. 10 MB,
+// info ukuran, tombol Hapus) atau Tautan Bukti (input URL + tombol
+// Uji Buka Tautan + pesan izin publik). Kebijakan per field dari
+// skema (modeBukti): 'keduanya' menampilkan pemilih mode; 'file' /
+// 'link' mengunci ke satu mode. Nilai tersimpan tetap string pada
+// data[field.name] + penanda data[field.name + '_mode'].
+function KontrolBukti({ field, value, nilaiMode, onChange, id }) {
+  const kebijakan = kebijakanModeBukti(field)
+  const kunciMode = field.name + '_mode'
+  const [mode, setMode] = useState(() => {
+    if (kebijakan === 'file') return 'file'
+    if (kebijakan === 'link') return 'link'
+    if (nilaiMode === 'link' || nilaiMode === 'file') return nilaiMode
+    return adalahTautanBukti(value) ? 'link' : 'file'
+  })
+  // Nilai sementara per mode agar berpindah mode tidak mencampur
+  // nama berkas ke kolom URL atau sebaliknya.
+  const simpanan = useRef(null)
+  if (simpanan.current === null) {
+    simpanan.current = { file: '', link: '' }
+    if (value) simpanan.current[adalahTautanBukti(value, nilaiMode) ? 'link' : 'file'] = value
+  }
+  const [berkasFile, setBerkasFile] = useState(() => ambilBerkas(field.name))
+  const gantiMode = (m) => {
+    if (m === mode) return
+    simpanan.current[mode] = value || ''
+    setMode(m)
+    onChange(field.name, simpanan.current[m] || '')
+    onChange(kunciMode, m)
+  }
+  const pilihBerkas = (e) => {
+    const berkas = e.target.files?.[0]
+    e.target.value = ''
+    if (!berkas) return
+    const galat = galatBerkas(berkas)
+    if (galat) { toastGagal(galat); return }
+    catatBerkas(field.name, berkas)
+    setBerkasFile(berkas)
+    simpanan.current.file = berkas.name
+    onChange(field.name, berkas.name)
+    onChange(kunciMode, 'file')
+  }
+  const hapusBerkasTerpilih = () => {
+    hapusBerkas(field.name)
+    setBerkasFile(null)
+    simpanan.current.file = ''
+    onChange(field.name, '')
+    onChange(kunciMode, 'file')
+  }
+  const isiTautan = (v) => {
+    simpanan.current.link = v
+    onChange(field.name, v)
+    onChange(kunciMode, 'link')
+  }
+  return (
+    <div className="bukti">
+      {kebijakan === 'keduanya' && (
+        <div className="bukti-mode" role="group" aria-label="Mode bukti dukung">
+          <button type="button" className={mode === 'file' ? 'aktif' : ''} aria-pressed={mode === 'file'}
+            onClick={() => gantiMode('file')}>Unggah Berkas</button>
+          <button type="button" className={mode === 'link' ? 'aktif' : ''} aria-pressed={mode === 'link'}
+            onClick={() => gantiMode('link')}>Tautan / Link</button>
+        </div>
+      )}
+      {mode === 'file' ? (
+        <div className="file-input">
+          <input id={id} type="file" accept=".pdf,image/*,.doc,.docx" onChange={pilihBerkas} />
+          {value
+            ? <span className="file-name">{value}{berkasFile ? ' · ' + formatUkuran(berkasFile.size) : ''}</span>
+            : <span className="file-name kosong">Belum ada berkas dipilih (PDF/gambar/Word, maks. 10 MB)</span>}
+          {value && (
+            <button type="button" className="btn sekunder kecil" onClick={hapusBerkasTerpilih}>Hapus Berkas</button>
+          )}
+        </div>
+      ) : (
+        <div className="bukti-link">
+          <input id={id} type="url" inputMode="url" placeholder="https://drive.google.com/..."
+            value={value || ''} onChange={(e) => isiTautan(e.target.value)} />
+          <div className="bukti-link-aksi">
+            <button type="button" className="btn sekunder kecil" disabled={!value}
+              onClick={() => window.open(value, '_blank', 'noopener')}>Uji Buka Tautan ↗</button>
+            {value && (
+              <button type="button" className="btn sekunder kecil" onClick={() => isiTautan('')}>Hapus Tautan</button>
+            )}
+          </div>
+          <small className="help">
+            Pastikan izin tautan (Google Drive / OneDrive) disetel publik / "anyone with the link
+            can view" agar Admin P3M dapat memverifikasi.
+          </small>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function FieldInput({ field, value, onChange, error, nilaiMode }) {
   const id = 'f-' + field.name
   const ubah = (v) => onChange(field.name, v)
   const [modal, setModal] = useState(false)
@@ -127,13 +225,7 @@ export default function FieldInput({ field, value, onChange, error }) {
       </>
     )
   } else if (field.type === 'file') {
-    kontrol = (
-      <div className="file-input">
-        <input id={id} type="file" accept=".pdf,image/*,.doc,.docx"
-          onChange={(e) => { const berkas = e.target.files?.[0]; if (berkas) catatBerkas(field.name, berkas); ubah(berkas?.name || '') }} />
-        {value ? <span className="file-name">{value}</span> : <span className="file-name kosong">Belum ada berkas dipilih (PDF, maks. 10 MB)</span>}
-      </div>
-    )
+    kontrol = <KontrolBukti field={field} value={value} nilaiMode={nilaiMode} onChange={onChange} id={id} />
   } else {
     kontrol = (
       <input id={id} type={field.type === 'date' ? 'date' : 'text'} value={value || ''}

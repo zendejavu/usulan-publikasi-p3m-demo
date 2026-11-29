@@ -74,7 +74,7 @@ export default function ModalKategori({ onPilih, onTutup }) {
           </div>
         </div>
         <div className="modal-kategori-kaki">
-          <p className="petunjuk">Siapkan berkas wajib sebelum mengisi agar usulan dapat langsung dikirim.</p>
+          <p className="petunjuk">Siapkan berkas wajib sebelum mengisi agar usulan dapat langsung dikirim. Untuk setiap bukti dukung, pilih Unggah Berkas (PDF/gambar, maks. 10 MB) atau masukkan Tautan Bukti Dukung (mis. Google Drive) yang dapat diakses.</p>
           <button type="button" className="btn sekunder" onClick={onTutup}>Lewati — Isi Formulir Dulu</button>
         </div>
       </div>

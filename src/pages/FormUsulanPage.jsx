@@ -3,6 +3,7 @@ import { toastSukses, toastGagal } from '../utils/toast.js'
 import ProgressSteps from '../components/ProgressSteps.jsx'
 import ModalKategori from '../components/ModalKategori.jsx'
 import FieldInput from '../components/FieldInput.jsx'
+import { adalahTautanBukti, tautanValid, urlPratinjauDrive } from '../utils/buktiDukung.js'
 import { KATEGORI, FIELD_IDENTITAS, FIELD_PER_KATEGORI, FIELD_UMUM, LANGKAH } from '../data/skema.js'
 import { PERAN_LABEL } from '../data/akses.js'
 import { kirimUsulan } from '../services/usulanService.js'
@@ -140,6 +141,10 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
     if (wajibKategori && !kategori) e._kategori = 'Pilih salah satu kategori bantuan terlebih dahulu.'
     for (const f of fields) {
       if (f.required && !String(data[f.name] || '').trim()) e[f.name] = 'Wajib diisi.'
+      if (f.type === 'file' && String(data[f.name] || '').trim()
+        && adalahTautanBukti(data[f.name], data[f.name + '_mode']) && !tautanValid(data[f.name])) {
+        e[f.name] = 'Tautan bukti tidak valid — gunakan URL lengkap diawali https:// (contoh: https://drive.google.com/...).'
+      }
     }
     setErrors(e)
     return Object.keys(e).length === 0
@@ -202,7 +207,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
   }
 
   const renderFields = (fields) => fields.map((f) => (
-    <FieldInput key={f.name} field={f} value={data[f.name]} onChange={ubah} error={errors[f.name]} />
+    <FieldInput key={f.name} field={f} value={data[f.name]} nilaiMode={data[f.name + '_mode']} onChange={ubah} error={errors[f.name]} />
   ))
   const berkasTerisi = fieldsBerkas.filter((f) => String(data[f.name] || '').trim()).length
   const berkasTotal = fieldsBerkas.length
@@ -331,7 +336,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
               {fieldsBerkas.length > 0 && (
                 <div className="fu-seksi">
                   <h3 className="fu-seksi-judul"><span className="fu-seksi-no">3</span> Berkas Pendukung ({infoKategori.label})</h3>
-                  <p className="petunjuk">Unggah berkas PDF (maks. 10 MB per berkas). Berkas bertanda * wajib dilengkapi sebelum usulan dapat dikirim.</p>
+                  <p className="petunjuk">Untuk setiap bukti dukung, pilih Unggah Berkas (PDF/gambar, maks. 10 MB) atau masukkan Tautan Bukti Dukung (mis. Google Drive) yang dapat diakses. Berkas bertanda * wajib dilengkapi sebelum usulan dapat dikirim.</p>
                   <div className="fu-berkas">{renderFields(fieldsBerkas)}</div>
                 </div>
               )}
@@ -379,16 +384,17 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
             <ul className="pv-cek">
               {fieldsBerkas.map((f) => {
                 const terisi = String(data[f.name] || '').trim()
+                const tautan = !!terisi && adalahTautanBukti(terisi, data[f.name + '_mode'])
                 return (
                   <li key={f.name} className={lihat === f.name ? 'aktif' : ''}>
                     <span className={'pv-cek-ikon' + (terisi ? ' isi' : '')} aria-hidden="true">{terisi ? '✓' : '○'}</span>
                     <span className="pv-cek-teks">
-                      <strong>{tanpaPrefiks(f.label)}</strong>
-                      <small>{terisi || 'Belum diunggah'}</small>
+                      <strong>{tanpaPrefiks(f.label)}{tautan && <span className="pv-lencana">Tautan Bukti</span>}</strong>
+                      <small>{terisi || 'Belum dilengkapi'}</small>
                     </span>
                     <button type="button" className="btn sekunder kecil" disabled={!terisi}
                       onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
-                      {lihat === f.name ? 'Tutup Pratinjau' : 'Lihat Bukti Dukung'}
+                      {lihat === f.name ? 'Tutup Pratinjau' : tautan ? 'Pratinjau Tautan' : 'Lihat Bukti Dukung'}
                     </button>
                   </li>
                 )
@@ -400,7 +406,15 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
                   <strong>Pratinjau: {fieldLihat ? tanpaPrefiks(fieldLihat.label) : lihat}</strong>
                   <button type="button" className="btn sekunder kecil" onClick={() => setLihat('')}>Tutup</button>
                 </div>
-                {muatLihat ? (
+                {fieldLihat && adalahTautanBukti(data[lihat], data[lihat + '_mode']) ? (
+                  <div className="pv-link">
+                    <p className="petunjuk">Bukti dukung ini berbentuk tautan: <strong>{data[lihat]}</strong></p>
+                    <p><a className="btn primer kecil" href={data[lihat]} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a></p>
+                    {urlPratinjauDrive(data[lihat])
+                      ? <iframe title={'Pratinjau tautan ' + (data[lihat] || '')} src={urlPratinjauDrive(data[lihat])} className="pv-frame" />
+                      : <p className="petunjuk">Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan di atas. Pastikan izin tautan disetel publik agar Admin P3M dapat memverifikasi.</p>}
+                  </div>
+                ) : muatLihat ? (
                   <p className="petunjuk">Memuat berkas…</p>
                 ) : fileLihat ? (
                   fileLihat.type === 'application/pdf'

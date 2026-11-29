@@ -7,6 +7,7 @@ import { formatTanggalId } from '../utils/format.js'
 import { formatRp } from './AdminUsulanPage.jsx'
 import { ambilBerkas } from '../utils/berkasCache.js'
 import { ambilBerkasRecord, daftarFieldTersimpan } from '../utils/berkasStore.js'
+import { adalahTautanBukti, urlPratinjauDrive } from '../utils/buktiDukung.js'
 
 // Halaman Detail Usulan (hanya-baca) — dibuka dari menu Usulan Saya
 // untuk SEMUA status, termasuk "Menunggu Verifikasi" yang tidak dapat
@@ -164,35 +165,45 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
       <div className="fu-seksi">
         <h3 className="fu-seksi-judul"><span className="fu-seksi-no">4</span> Bukti Dukung ({infoKategori?.label || 'Kategori'})</h3>
         <p className="petunjuk">
-          Setiap dokumen dapat dilihat (pratinjau di halaman ini), dicetak, atau diunduh.
-          Isi berkas tersimpan pada penyimpanan peramban ini sejak berkas diunggah dan
-          usulan disimpan/dikirim; usulan yang dibuat sebelum penyimpanan berkas tersedia
-          hanya tercatat nama berkasnya.
+          Dokumen berbentuk berkas dapat dilihat (pratinjau di halaman ini), dicetak, atau
+          diunduh bila isinya tersimpan pada peramban ini. Dokumen berbentuk tautan dibuka
+          melalui tombol Buka Tautan atau dipratinjau sematan bila penyedianya mengizinkan.
         </p>
         <ul className="pv-cek">
           {fieldsBerkas.map((f) => {
             const nama = String(data[f.name] || '').trim()
+            const tautan = !!nama && adalahTautanBukti(nama, data[f.name + '_mode'])
             const ada = !!nama && tersedia(f.name)
             return (
               <li key={f.name} className={lihat === f.name ? 'aktif' : ''}>
                 <span className={'pv-cek-ikon' + (nama ? ' isi' : '')} aria-hidden="true">{nama ? '✓' : '○'}</span>
                 <span className="pv-cek-teks">
-                  <strong>{tanpaPrefiks(f.label)}</strong>
-                  <small>{nama || 'Tidak ada berkas terlampir'}{nama && !ada ? ' — isi berkas tidak tersimpan di peramban ini' : ''}</small>
+                  <strong>{tanpaPrefiks(f.label)}{tautan && <span className="pv-lencana">Tautan Bukti</span>}</strong>
+                  <small>{nama || 'Tidak ada berkas terlampir'}{nama && !tautan && !ada ? ' — isi berkas tidak tersimpan di peramban ini' : ''}</small>
                 </span>
-                <span className="dt-aksi-dok">
-                  <button type="button" className="btn sekunder kecil" disabled={!ada}
-                    title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
-                    onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
-                    {lihat === f.name ? 'Tutup' : 'Lihat'}
-                  </button>
-                  <button type="button" className="btn sekunder kecil" disabled={!ada}
-                    title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
-                    onClick={() => cetakDokumen(f.name)}>Cetak</button>
-                  <button type="button" className="btn sekunder kecil" disabled={!ada}
-                    title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
-                    onClick={() => unduhDokumen(f.name)}>Unduh</button>
-                </span>
+                {tautan ? (
+                  <span className="dt-aksi-dok">
+                    <a className="btn sekunder kecil" href={nama} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>
+                    <button type="button" className="btn sekunder kecil"
+                      onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
+                      {lihat === f.name ? 'Tutup' : 'Pratinjau'}
+                    </button>
+                  </span>
+                ) : (
+                  <span className="dt-aksi-dok">
+                    <button type="button" className="btn sekunder kecil" disabled={!ada}
+                      title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
+                      onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
+                      {lihat === f.name ? 'Tutup' : 'Lihat'}
+                    </button>
+                    <button type="button" className="btn sekunder kecil" disabled={!ada}
+                      title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
+                      onClick={() => cetakDokumen(f.name)}>Cetak</button>
+                    <button type="button" className="btn sekunder kecil" disabled={!ada}
+                      title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
+                      onClick={() => unduhDokumen(f.name)}>Unduh</button>
+                  </span>
+                )}
               </li>
             )
           })}
@@ -203,7 +214,15 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
               <strong>Pratinjau: {fieldLihat ? tanpaPrefiks(fieldLihat.label) : lihat}</strong>
               <button type="button" className="btn sekunder kecil" onClick={() => setLihat('')}>Tutup</button>
             </div>
-            {muatPanel ? (
+            {fieldLihat && adalahTautanBukti(data[lihat], data[lihat + '_mode']) ? (
+              <div className="pv-link">
+                <p className="petunjuk">Bukti dukung ini berbentuk tautan: <strong>{data[lihat]}</strong></p>
+                <p><a className="btn primer kecil" href={data[lihat]} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a></p>
+                {urlPratinjauDrive(data[lihat])
+                  ? <iframe title={'Pratinjau tautan ' + (data[lihat] || '')} src={urlPratinjauDrive(data[lihat])} className="pv-frame" />
+                  : <p className="petunjuk">Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan di atas.</p>}
+              </div>
+            ) : muatPanel ? (
               <p className="petunjuk">Memuat berkas…</p>
             ) : filePanel ? (
               filePanel.type === 'application/pdf'

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FIELD_PER_KATEGORI } from '../data/skema.js'
 import { ambilBerkas } from '../utils/berkasCache.js'
+import { adalahTautanBukti } from '../utils/buktiDukung.js'
 
 const tanpaPrefiks = (label) => String(label || '').replace(/^\[[^\]]+\]\s*/, '')
 
@@ -110,23 +111,28 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
         </li>
         {fieldsBerkas.map((f) => {
           const nama = String(data[f.name] || '').trim()
+          const tautan = !!nama && adalahTautanBukti(nama, data[f.name + '_mode'])
           const siapCetak = !!ambilBerkas(f.name)
           return (
             <li key={f.name}>
               <span className={'pv-cek-ikon' + (nama ? ' isi' : '')} aria-hidden="true">{nama ? '✓' : '○'}</span>
               <span className="pv-cek-teks">
-                <strong>{tanpaPrefiks(f.label)}</strong>
+                <strong>{tanpaPrefiks(f.label)}{tautan && <span className="pv-lencana">Tautan Bukti</span>}</strong>
                 <small>{nama || 'Tidak ada berkas terlampir'}</small>
               </span>
-              <button type="button" className="btn sekunder kecil" disabled={!nama || !siapCetak}
-                title={!nama ? 'Dokumen ini tidak dilampirkan pada usulan' : !siapCetak ? 'Berkas diunggah pada sesi sebelumnya sehingga tidak tersimpan untuk dicetak dari halaman ini' : ''}
-                onClick={() => cetakBerkas(f.name)}>Cetak</button>
+              {tautan ? (
+                <a className="btn sekunder kecil" href={nama} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>
+              ) : (
+                <button type="button" className="btn sekunder kecil" disabled={!nama || !siapCetak}
+                  title={!nama ? 'Dokumen ini tidak dilampirkan pada usulan' : !siapCetak ? 'Berkas diunggah pada sesi sebelumnya sehingga tidak tersimpan untuk dicetak dari halaman ini' : ''}
+                  onClick={() => cetakBerkas(f.name)}>Cetak</button>
+              )}
             </li>
           )
         })}
       </ul>
       <p className="petunjuk">
-        Tombol Cetak aktif untuk berkas yang diunggah pada sesi ini. Bila sebuah tombol tidak aktif
+        Tombol Cetak aktif untuk berkas yang diunggah pada sesi ini; dokumen berbentuk tautan dibuka melalui tombol Buka Tautan. Bila sebuah tombol tidak aktif
         karena berkas diunggah pada sesi sebelumnya, cetak berkas tersebut dari salinan yang tersimpan
         di perangkat Anda — nama berkasnya tercantum pada daftar di atas.
       </p>

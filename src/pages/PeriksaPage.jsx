@@ -4,6 +4,8 @@ import { ubahStatusUsulan, setujuiUsulanKetua, tolakUsulanKetua, tandaiDiperiksa
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { formatTanggalId } from '../utils/format.js'
 import { PillStatus } from './AdminUsulanPage.jsx'
+import { ambilBerkasRecord } from '../utils/berkasStore.js'
+import { adalahTautanBukti, urlPratinjauDrive } from '../utils/buktiDukung.js'
 
 // =============================================================
 // PORTAL ADMIN — Halaman 2: Workspace Verifikasi Split-Screen
@@ -12,16 +14,17 @@ import { PillStatus } from './AdminUsulanPage.jsx'
 // Kanan 55%: penampil dokumen bertab per berkas lampiran.
 // Lebar panel dapat digeser (32%-68%). Navigasi antrean berurutan
 // (Sebelumnya / Berikutnya) dan keputusan Setujui otomatis lanjut
-// ke antrean berikutnya. Catatan jujur mode lokal: aplikasi hanya
-// menyimpan NAMA berkas (bukan isi berkas), jadi panel kanan
-// menampilkan identitas berkas + toolbar pratinjau nonaktif sampai
-// penyimpanan berkas backend terhubung.
+// ke antrean berikutnya. Panel kanan menampilkan isi berkas dari
+// penyimpanan peramban (berkasStore) bila berkas diunggah pada
+// peramban yang sama, dan menampilkan tautan bukti (tombol buka +
+// pratinjau sematan Drive) bila pengusul memilih mode tautan.
 // =============================================================
 
 const CHIP_CATATAN = [
   'Lampiran LoA tidak terbaca', 'Link DOI tidak valid',
   'Urutan penulis tidak sesuai naskah', 'Bukti indeksasi belum terlampir',
   'Surat permohonan belum ditandatangani',
+  'Tautan bukti dukung tidak dapat diakses / masih terkunci',
 ]
 const CEK_DASAR = [
   'Kesesuaian nama penulis & afiliasi pada naskah',
@@ -77,6 +80,29 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
     ...FIELD_UMUM.filter((f) => f.type === 'file'),
   ]
   const berkasAktif = fieldsBerkas[Math.min(tabBerkas, Math.max(fieldsBerkas.length - 1, 0))]
+  const nilaiAktif = berkasAktif ? String(d[berkasAktif.name] || '').trim() : ''
+  const tautanAktif = !!nilaiAktif && adalahTautanBukti(nilaiAktif, d[berkasAktif.name + '_mode'])
+  const urlSematan = tautanAktif ? urlPratinjauDrive(nilaiAktif) : null
+  const [blobDok, setBlobDok] = useState(null)
+  const [muatDok, setMuatDok] = useState(false)
+  const [zoom, setZoom] = useState(100)
+  useEffect(() => {
+    let hidup = true
+    setZoom(100)
+    if (!berkasAktif || !nilaiAktif || tautanAktif) { setBlobDok(null); setMuatDok(false); return }
+    setMuatDok(true)
+    ambilBerkasRecord(u.id, berkasAktif.name).then((b) => { if (hidup) { setBlobDok(b); setMuatDok(false) } })
+    return () => { hidup = false }
+  }, [berkasAktif?.name, nilaiAktif, tautanAktif, u.id])
+  const urlBlobDok = useMemo(() => (blobDok ? URL.createObjectURL(blobDok) : ''), [blobDok])
+  useEffect(() => () => { if (urlBlobDok) URL.revokeObjectURL(urlBlobDok) }, [urlBlobDok])
+  const unduhDokumenAktif = () => {
+    if (!blobDok || !urlBlobDok) return
+    const a = document.createElement('a')
+    a.href = urlBlobDok
+    a.download = nilaiAktif || 'dokumen'
+    a.click()
+  }
   const daftarCek = [...CEK_DASAR, ...(CEK_PER_KATEGORI[u.kategoriId] || [])]
   const cekRecord = cek[u.id] || {}
 
@@ -226,27 +252,79 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
             ))}
           </div>
           <div className="pa-doc-toolbar" aria-label="Perkakas penampil dokumen">
-            <button type="button" disabled title="Aktif setelah penyimpanan berkas terhubung">−</button>
-            <span>100%</span>
-            <button type="button" disabled title="Aktif setelah penyimpanan berkas terhubung">+</button>
-            <button type="button" disabled title="Aktif setelah penyimpanan berkas terhubung">Putar</button>
-            <span className="pa-doc-halaman">Halaman <input type="text" value="1" disabled aria-label="Nomor halaman" /> / –</span>
-            <button type="button" disabled title="Aktif setelah penyimpanan berkas terhubung">Unduh</button>
+            {tautanAktif ? (
+              <>
+                <span className="pv-lencana">Tautan Bukti</span>
+                <a className="btn primer kecil" href={nilaiAktif} target="_blank" rel="noopener noreferrer">Buka Tautan Bukti ↗</a>
+              </>
+            ) : blobDok ? (
+              <>
+                <button type="button" onClick={() => setZoom((z) => Math.max(50, z - 10))} aria-label="Perkecil">−</button>
+                <span>{zoom}%</span>
+                <button type="button" onClick={() => setZoom((z) => Math.min(200, z + 10))} aria-label="Perbesar">+</button>
+                <button type="button" onClick={unduhDokumenAktif}>Unduh</button>
+                <span className="pa-doc-halaman">{nilaiAktif}</span>
+              </>
+            ) : (
+              <>
+                <button type="button" disabled title="Isi berkas tidak tersimpan di peramban ini">−</button>
+                <span>100%</span>
+                <button type="button" disabled title="Isi berkas tidak tersimpan di peramban ini">+</button>
+                <button type="button" disabled title="Isi berkas tidak tersimpan di peramban ini">Unduh</button>
+              </>
+            )}
           </div>
           <div className="pa-doc-view">
-            {berkasAktif ? (
+            {!berkasAktif ? (
+              <p>Tidak ada berkas lampiran pada kategori ini.</p>
+            ) : !nilaiAktif ? (
               <>
                 <div className="pa-doc-ikon" aria-hidden="true">PDF</div>
-                <strong>{d[berkasAktif.name] || 'Berkas belum diunggah pengusul'}</strong>
+                <strong>Berkas belum diunggah pengusul</strong>
+                <span>{labelSingkat(berkasAktif.label)}{berkasAktif.required ? ' · Wajib' : ''}</span>
+              </>
+            ) : tautanAktif ? (
+              <div className="pa-doc-link">
+                <strong>{labelSingkat(berkasAktif.label)}{berkasAktif.required ? ' · Wajib' : ''} — Tautan Bukti</strong>
+                <span className="pa-doc-url">{nilaiAktif}</span>
+                <a className="btn primer" href={nilaiAktif} target="_blank" rel="noopener noreferrer">Buka Tautan Bukti ↗</a>
+                {urlSematan
+                  ? <iframe title={'Pratinjau ' + nilaiAktif} src={urlSematan} className="pa-doc-frame" />
+                  : <p>Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan Bukti. Bila tautan tidak dapat diakses atau masih terkunci, beri catatan dengan chip "Tautan bukti dukung tidak dapat diakses / masih terkunci".</p>}
+              </div>
+            ) : muatDok ? (
+              <p>Memuat berkas…</p>
+            ) : blobDok ? (
+              blobDok.type === 'application/pdf' ? (
+                <div className="pa-doc-zoomwrap">
+                  <iframe title={'Pratinjau ' + nilaiAktif} src={urlBlobDok} className="pa-doc-frame"
+                    style={{ width: zoom + '%', height: Math.round(520 * zoom / 100) + 'px' }} />
+                </div>
+              ) : blobDok.type.startsWith('image/') ? (
+                <div className="pa-doc-zoomwrap">
+                  <img src={urlBlobDok} alt={'Pratinjau ' + nilaiAktif} className="pa-doc-img" style={{ width: zoom + '%' }} />
+                </div>
+              ) : (
+                <>
+                  <div className="pa-doc-ikon" aria-hidden="true">DOC</div>
+                  <strong>{nilaiAktif}</strong>
+                  <span>{labelSingkat(berkasAktif.label)}{berkasAktif.required ? ' · Wajib' : ''}</span>
+                  <p>Pratinjau tidak tersedia untuk jenis berkas ini — gunakan tombol Unduh pada perkakas di atas untuk membuka berkasnya.</p>
+                </>
+              )
+            ) : (
+              <>
+                <div className="pa-doc-ikon" aria-hidden="true">PDF</div>
+                <strong>{nilaiAktif}</strong>
                 <span>{labelSingkat(berkasAktif.label)}{berkasAktif.required ? ' · Wajib' : ''}</span>
                 <p>
-                  Mode lokal aplikasi menyimpan nama berkas sebagai bukti unggahan; isi berkas
-                  belum tersimpan di aplikasi. Pratinjau dokumen di panel ini aktif setelah
-                  penyimpanan berkas (backend) terhubung — sampai saat itu, cocokkan metadata
-                  di panel kiri dengan berkas pada folder pengusul.
+                  Isi berkas tersimpan pada peramban yang dipakai pengusul saat mengunggah
+                  (penyimpanan lokal per peramban). Pada peramban lain hanya nama berkas yang
+                  tercatat — cocokkan metadata di panel kiri dengan berkas pada folder pengusul,
+                  atau minta pengusul memakai mode Tautan Bukti agar dapat diverifikasi dari sini.
                 </p>
               </>
-            ) : <p>Tidak ada berkas lampiran pada kategori ini.</p>}
+            )}
           </div>
         </div>
       </div>
