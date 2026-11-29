@@ -40,7 +40,7 @@ function BarisVerifikasi({ u, onUbahStatus, namaAdmin, onPeriksa }) {
           <option value="terkirim">Menunggu Verifikasi</option>
         </select>
         <input type="text" placeholder="Catatan untuk pengusul (wajib bila Diperbaiki/Ditolak)"
-          value={catatan} onChange={(e) => setCatatan(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+          value={catatan} onChange={(e) => setCatatan(e.target.value)} aria-label="Catatan verifikasi untuk pengusul" style={{ flex: 1, minWidth: 220 }} />
         <button type="button" className="btn primer kecil" onClick={simpanVerifikasi}>Simpan Verifikasi</button>
         {onPeriksa && <button type="button" className="btn sekunder kecil" onClick={() => onPeriksa(u.id)}>Periksa / Verifikasi (Split-Screen)</button>}
       </div>
@@ -61,7 +61,7 @@ function BarisVerifikasi({ u, onUbahStatus, namaAdmin, onPeriksa }) {
 }
 
 export default function VerifikasiPage({ usulan, onUbahStatus, namaAdmin, onPeriksa }) {
-  const [filter, setFilter] = useState('semua')
+  const [filter, setFilter] = useState('terkirim')
   const tampil = filter === 'semua' ? usulan : usulan.filter((u) => u.status === filter)
   const pg = usePaginasi(tampil, { awal: 5, kunciReset: filter })
   return (

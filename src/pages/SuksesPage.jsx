@@ -56,7 +56,7 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
 
   return (
     <div className="card sukses">
-      <div className="sukses-badge">{'\\u2713'}</div>
+      <div className="sukses-badge">{'✓'}</div>
       <h1>Usulan Terkirim</h1>
       <p>Terima kasih. Usulan Bantuan Publikasi Ilmiah Anda telah diterima P3M POLNES.</p>
       <table className="ringkasan">
@@ -82,6 +82,7 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
       ) : urlPdf ? (
         <>
           <iframe className="pdf-preview" src={urlPdf} title="Pratinjau PDF Surat Pernyataan" />
+          <p className="petunjuk">Bila pratinjau di atas tampil kosong atau hitam, peramban/perangkat Anda tidak memiliki penampil PDF bawaan — gunakan tombol <strong>Unduh PDF Surat Pernyataan</strong> di bawah untuk membuka berkasnya.</p>
           <div className="surat-actions">
             <a className="btn primer" href={urlPdf} download={namaFile}>
               Unduh PDF Surat Pernyataan

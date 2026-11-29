@@ -7,7 +7,7 @@ import { ambilPengaturanSubmisi, statusJendelaSubmisi } from '../services/master
 // Verifikasi, Usulan Diperbaiki, Usulan Diterima, Usulan Ditolak -
 // serta daftar usulan terbaru. Untuk Pengusul yang tampil usulannya
 // sendiri; untuk Admin/Ketua seluruh usulan (selain draft orang lain).
-export default function BerandaPage({ user, usulan, onPilih }) {
+export default function BerandaPage({ user, usulan, onPilih, onDetail }) {
   const peran = user?.peran || 'pengusul'
   const tujuan = peran === 'pengusul' ? 'saya' : peran === 'admin' ? 'verifikasi' : 'persetujuan'
   const tujuanStatus = (id) => peran !== 'pengusul' ? tujuan
@@ -17,7 +17,7 @@ export default function BerandaPage({ user, usulan, onPilih }) {
   const jendela = statusJendelaSubmisi(pengaturan)
   return (
     <div className="card">
-      <h1>Beranda</h1>
+      <h1>{peran === 'pengusul' ? 'Beranda' : 'Dashboard Overview'}</h1>
       <p className="lead">
         Selamat datang, <strong>{user?.nama}</strong> ({PERAN_LABEL[peran]}).
         {peran === 'pengusul'
@@ -34,7 +34,7 @@ export default function BerandaPage({ user, usulan, onPilih }) {
         </div>
       )}
       <div className="stat-grid">
-        {STATUS_USULAN.map((s) => (
+        {STATUS_USULAN.filter((s) => peran === 'pengusul' || s.id !== 'draft').map((s) => (
           <button key={s.id} type="button" className={'stat-card ' + s.kelas}
             onClick={() => onPilih(tujuanStatus(s.id))}>
             <span className="angka">{hitung(s.id)}</span>
@@ -47,7 +47,7 @@ export default function BerandaPage({ user, usulan, onPilih }) {
         <p className="petunjuk">Belum ada usulan.</p>
       ) : (
         usulan.slice(0, 5).map((u) => (
-          <div key={u.id} className="usulan-item">
+          <div key={u.id} className="usulan-item klik" onClick={() => onDetail && onDetail(u)} title="Klik untuk melihat detail usulan">
             <h3>{u.judul}</h3>
             <div className="usulan-meta">
               <span>{u.kategori || '-'}</span>

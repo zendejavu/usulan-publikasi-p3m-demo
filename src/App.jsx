@@ -54,6 +54,17 @@ export default function App() {
   const [menuBuka, setMenuBuka] = useState(false)
   const [asalPeriksa, setAsalPeriksa] = useState('semua')
   const [dataTerkirim, setDataTerkirim] = useState(null)
+  // Setiap berganti tampilan, mulai dari atas halaman agar judul tidak
+  // tertutup header yang melekat (sticky).
+  const kunciTampilan = periksaId ? 'periksa' : detailId ? 'detail' : hasil ? 'sukses' : halaman
+  useEffect(() => { window.scrollTo(0, 0) }, [kunciTampilan])
+  // Drawer navigasi dapat ditutup dengan tombol Escape.
+  useEffect(() => {
+    if (!menuBuka) return
+    const tutup = (e) => { if (e.key === 'Escape') setMenuBuka(false) }
+    document.addEventListener('keydown', tutup)
+    return () => document.removeEventListener('keydown', tutup)
+  }, [menuBuka])
 
   const segar = useCallback(() => setUsulan(ambilSemuaUsulan()), [])
   useEffect(() => { if (user) segar() }, [user, segar])
@@ -124,8 +135,8 @@ export default function App() {
         onToggleMenu={() => setMenuBuka((b) => !b)}
         onToggleLansia={() => { const v = !modeLansia; setModeLansia(v); simpanModeLansia(v); toastSukses(v ? 'Mode Ramah Lansia aktif: teks dan tombol diperbesar.' : 'Mode Ramah Lansia dimatikan.') }}
         onGantiPeran={gantiPeran}
-        onUpdateProfil={() => { setHasil(null); setHalaman('profil') }}
-        onUpdatePassword={() => { setHasil(null); setHalaman('password') }} />
+        onUpdateProfil={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('profil') }}
+        onUpdatePassword={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('password') }} />
       {!user ? (
         <main className="container">
           <LoginPage onLogin={(u) => { setUser({ ...u, peran: u.peran || 'pengusul' }); setHalaman('beranda') }} />
@@ -150,7 +161,7 @@ export default function App() {
                 onBaru={() => { setHasil(null); setEdit(null); setHalaman('baru') }}
                 onBeranda={() => { setHasil(null); setHalaman('beranda') }} />
             ) : halaman === 'beranda' ? (
-              <BerandaPage user={user} usulan={daftar} onPilih={pilih} />
+              <BerandaPage user={user} usulan={daftar} onPilih={pilih} onDetail={(u) => setDetailId(u.id)} />
             ) : halaman === 'baru' ? (
               <FormUsulanPage key={edit?.id || 'baru'} user={user}
                 dataAwal={edit?.data} idUsulan={edit?.id}
@@ -176,6 +187,7 @@ export default function App() {
                 onUbahStatus={(id, s, c) => { ubahStatusUsulan(id, s, c, user.nama); segar(); toastSukses('Hasil verifikasi berhasil disimpan.') }} />
             ) : halaman === 'persetujuan' ? (
               <PersetujuanPage usulan={daftar.filter((u) => u.status === 'diterima')}
+                onDetail={(u) => setDetailId(u.id)}
                 onSetujui={(id) => { setujuiUsulanKetua(id, user.nama); segar(); toastSukses('Usulan disetujui Ketua P3M.') }}
                 onTolak={(id, c) => { tolakUsulanKetua(id, c, user.nama); segar(); toastSukses('Usulan ditolak Ketua P3M dan dikembalikan dengan catatan.') }} />
             ) : halaman === 'profil' ? (
@@ -193,7 +205,7 @@ export default function App() {
             ) : halaman === 'rekap' ? (
               <RekapPage usulan={daftar} />
             ) : (
-              <BerandaPage user={user} usulan={daftar} onPilih={pilih} />
+              <BerandaPage user={user} usulan={daftar} onPilih={pilih} onDetail={(u) => setDetailId(u.id)} />
             )}
           </div>
         </main>

@@ -7,6 +7,14 @@ import { KATEGORI, FIELD_IDENTITAS, FIELD_PER_KATEGORI, FIELD_UMUM, LANGKAH } fr
 import { PERAN_LABEL } from '../data/akses.js'
 import { kirimUsulan } from '../services/usulanService.js'
 import { buatIdDokumen } from '../utils/idDokumen.js'
+
+const KODE_KATEGORI = { jurnal: 'JURNAL', ojs: 'OJS', buku: 'BUKU', seminar: 'SEMINAR' }
+// ID dokumen dipertahankan selama prefiks kategorinya masih sesuai;
+// bila kategori draft diganti, ID dibuat ulang agar prefiksnya benar.
+function idDokumenSesuai(idAda, kategori) {
+  if (idAda && idAda.split('-')[3] === (KODE_KATEGORI[kategori] || 'UMUM')) return idAda
+  return buatIdDokumen(kategori)
+}
 import { ambilPengaturanSubmisi, statusJendelaSubmisi, ambilMasterJurusanProdi, prodiDariMaster } from '../services/masterService.js'
 import { normalisasiNomorWa } from '../utils/whatsapp.js'
 import { ambilBerkasRecord, simpanBerkasRecord } from '../utils/berkasStore.js'
@@ -176,7 +184,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
     if (!setuju) { setGagal('Centang pernyataan kebenaran data terlebih dahulu.'); toastGagal('Centang pernyataan kebenaran data terlebih dahulu.'); return }
     setMengirim(true); setGagal('')
     try {
-      const payload = { ...bersihPayload(data), kategori: infoKategori?.label || kategori, kategoriId: kategori, idDokumen: data.idDokumen || buatIdDokumen(kategori) }
+      const payload = { ...bersihPayload(data), kategori: infoKategori?.label || kategori, kategoriId: kategori, idDokumen: idDokumenSesuai(data.idDokumen, kategori) }
       const hasil = await kirimUsulan(payload, idUsulan || null)
       await simpanBerkasRecord(payload.idDokumen, payload)
       toastSukses('Usulan berhasil dikirim dan menunggu verifikasi Admin P3M.')
@@ -188,7 +196,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
   }
 
   function simpanDraft() {
-    const payload = { ...bersihPayload(data), kategori: infoKategori?.label || data.kategori || '', kategoriId: kategori, idDokumen: data.idDokumen || buatIdDokumen(kategori) }
+    const payload = { ...bersihPayload(data), kategori: infoKategori?.label || data.kategori || '', kategoriId: kategori, idDokumen: idDokumenSesuai(data.idDokumen, kategori) }
     onSimpanDraft && onSimpanDraft(payload, idUsulan || null)
     simpanBerkasRecord(payload.idDokumen, payload)
   }

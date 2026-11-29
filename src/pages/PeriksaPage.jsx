@@ -198,10 +198,11 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
                 </button>
               ))}
             </div>
-            <textarea rows={3} value={catatan} onChange={(e) => setCatatan(e.target.value)}
+            <textarea rows={3} aria-label="Catatan keputusan verifikasi" value={catatan} onChange={(e) => setCatatan(e.target.value)}
               placeholder="Catatan / komentar verifikator untuk pengusul (wajib bila dikembalikan atau ditolak)..." />
             <div className="pa-tombol-keputusan">
-              <button type="button" className="btn pa-btn-tolak" onClick={() => setModal('tolak')}>Tolak Usulan</button>
+              <button type="button" className="btn pa-btn-tolak"
+                onClick={() => { if (!catatan.trim()) { toastGagal('Isi catatan terlebih dahulu — penolakan wajib disertai alasan untuk pengusul.'); return } setModal('tolak') }}>Tolak Usulan</button>
               {user.peran !== 'ketua' && (
                 <button type="button" className="btn pa-btn-revisi" onClick={() => keputusan('diperbaiki')}>Kembalikan untuk Revisi</button>
               )}
@@ -251,7 +252,7 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
       </div>
 
       {modal && (
-        <div className="ud-modal-bungkus" role="dialog" aria-modal="true">
+        <div className="ud-overlay" role="dialog" aria-modal="true">
           <div className="ud-modal">
             <h3>{modal === 'tolak' ? 'Tolak usulan ini?' : 'Setujui usulan ini?'}</h3>
             <p>
@@ -259,7 +260,7 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
                 ? 'Usulan ' + u.nomor + ' akan ditolak' + (catatan.trim() ? ' dengan catatan: "' + catatan.trim() + '"' : ' — catatan masih kosong; penolakan wajib disertai alasan.') + ' Pengusul menerima keputusan ini beserta riwayatnya.'
                 : 'Usulan ' + u.nomor + ' akan dinyatakan ' + (user.peran === 'ketua' ? 'disetujui Ketua P3M' : 'diterima & terverifikasi') + ', lalu workspace otomatis lanjut ke antrean berikutnya.'}
             </p>
-            <div className="ud-modal-aksi">
+            <div className="aksi-row">
               <button type="button" className="btn sekunder" onClick={() => setModal(null)}>Batal</button>
               <button type="button" className={'btn ' + (modal === 'tolak' ? 'bahaya' : 'primer')}
                 onClick={() => keputusan(modal === 'tolak' ? 'ditolak' : 'diterima')}>

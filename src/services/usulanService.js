@@ -225,10 +225,12 @@ export async function kirimUsulan(payload, idAda = null) {
   if (idAda) {
     const rec = records.find((r) => r.id === idAda)
     if (rec) {
+      const kirimPertama = !rec.nomor || rec.nomor === '-'
+      if (kirimPertama) rec.nomor = buatNomor(records)
       Object.assign(rec, ringkasanDari(payload), {
         data: payload, status: 'terkirim', catatan: '', diubah: now,
       })
-      tambahRiwayat(rec, 'terkirim', payload.namaLengkap || payload.email, 'Usulan dikirim' + (rec.nomor !== '-' ? ' ulang setelah perbaikan.' : '.'))
+      tambahRiwayat(rec, 'terkirim', payload.namaLengkap || payload.email, 'Usulan dikirim' + (kirimPertama ? '.' : ' ulang setelah perbaikan.'))
       tulisSemua(records)
       void kirimNotifikasi('terkirim', rec)
       return { nomorRegistrasi: rec.nomor, status: 'Menunggu Verifikasi Administrasi' }

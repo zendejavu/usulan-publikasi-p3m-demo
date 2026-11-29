@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PERAN_LABEL } from '../data/akses.js'
 
 // Top bar aplikasi. Di sisi kanan terdapat:
@@ -42,6 +42,12 @@ function IkonPeran({ peran }) {
 export default function Header({ user, onLogout, onUpdateProfil, onUpdatePassword, onGantiPeran, modeLansia, onToggleLansia, menuBuka, onToggleMenu }) {
   const [buka, setBuka] = useState(false)
   const [bukaPeran, setBukaPeran] = useState(false)
+  useEffect(() => {
+    if (!buka && !bukaPeran) return
+    const tutup = (e) => { if (e.key === 'Escape') { setBuka(false); setBukaPeran(false) } }
+    document.addEventListener('keydown', tutup)
+    return () => document.removeEventListener('keydown', tutup)
+  }, [buka, bukaPeran])
   function pilih(fn) {
     setBuka(false)
     if (fn) fn()

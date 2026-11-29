@@ -173,7 +173,7 @@ export default function MasterUsersPage() {
           <p className="lead">Direktori dan manajemen data pengguna aplikasi Usulan Bantuan Publikasi Ilmiah.
             Hanya Admin P3M yang dapat mengakses laman ini.</p>
         </div>
-        <button type="button" className="btn primer" onClick={() => setTambahBuka(true)}>+ Add User</button>
+        <button type="button" className="btn primer" onClick={() => setTambahBuka(true)}>+ Tambah Pengguna</button>
       </div>
 
       <div className="ud-toolbar">
@@ -202,11 +202,11 @@ export default function MasterUsersPage() {
         <div className="ud-seg" role="group" aria-label="Pilih tampilan">
           <button type="button" className={tampilan === 'cards' ? 'aktif' : ''} aria-pressed={tampilan === 'cards'} onClick={() => setTampilan('cards')}>
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" /></svg>
-            Cards
+            Kartu
           </button>
           <button type="button" className={tampilan === 'tabel' ? 'aktif' : ''} aria-pressed={tampilan === 'tabel'} onClick={() => setTampilan('tabel')}>
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-            Table
+            Tabel
           </button>
         </div>
       </div>
@@ -218,7 +218,7 @@ export default function MasterUsersPage() {
               <button type="button" onClick={c.hapus} aria-label={'Hapus filter ' + c.label}>×</button>
             </span>
           ))}
-          <button type="button" className="ud-clear" onClick={resetFilter}>Clear all</button>
+          <button type="button" className="ud-clear" onClick={resetFilter}>Hapus Semua</button>
         </div>
       )}
 
@@ -234,7 +234,7 @@ export default function MasterUsersPage() {
           <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="1.6" /><path d="M8.5 11h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
           <h3>Tidak ada pengguna yang cocok</h3>
           <p>Coba ubah kata kunci pencarian atau longgarkan filter yang aktif.</p>
-          <button type="button" className="btn sekunder kecil" onClick={resetFilter}>Reset Filters</button>
+          <button type="button" className="btn sekunder kecil" onClick={resetFilter}>Atur Ulang Filter</button>
         </div>
       ) : tampilan === 'cards' ? (
         <div className="ud-grid">
@@ -260,7 +260,7 @@ export default function MasterUsersPage() {
               <p className="ud-meta">{[u.jurusan, u.programStudi].filter(Boolean).join(' · ') || 'Jurusan/Prodi belum diisi'}</p>
               <div className="ud-card-foot">
                 <span>Password: {sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN)'}</span>
-                <button type="button" className="ud-link" onClick={() => setEditUser(u)}>View Details</button>
+                <button type="button" className="ud-link" onClick={() => setEditUser(u)}>Lihat Detail</button>
               </div>
             </article>
           ))}

@@ -196,7 +196,7 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
                         <strong>{u.judul}</strong>
                         {u.catatan && <div className="catatan-box"><strong>Catatan P3M:</strong> {u.catatan}</div>}
                       </td>
-                      <td data-label="No. Registrasi">{u.nomor}</td>
+                      <td data-label="No. Registrasi"><span className="nowrap">{u.nomor}</span></td>
                       <td data-label="Kategori">{u.kategori || '—'}</td>
                       <td data-label="Tahun">{tahunDari(u) || '—'}</td>
                       <td data-label="Status">

@@ -34,7 +34,7 @@ export const MENU_SIDEBAR = {
   ],
   ketua: [
     { id: 'beranda', label: 'Dashboard Overview' },
-    { id: 'semua', label: 'Semua Usulan', badgeKey: 'verifikasi' },
+    { id: 'semua', label: 'Semua Usulan' },
     { id: 'persetujuan', label: 'Persetujuan', badgeKey: 'persetujuan' },
     { id: 'rekap', label: 'Rekap & Laporan' },
   ],

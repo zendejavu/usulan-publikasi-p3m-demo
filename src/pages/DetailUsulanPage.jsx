@@ -231,7 +231,7 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
         {rec.status !== 'draft' && (
           <button type="button" className="btn sekunder kecil" onClick={unduhPdf}>Unduh Surat Pernyataan (PDF)</button>
         )}
-        <button type="button" className="btn ghost kecil" onClick={onKembali}>Kembali</button>
+        <button type="button" className="btn sekunder kecil" onClick={onKembali}>Kembali</button>
       </div>
     </div>
   )
