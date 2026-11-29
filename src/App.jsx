@@ -17,6 +17,8 @@ import UpdatePasswordPage from './pages/UpdatePasswordPage.jsx'
 import SuksesPage from './pages/SuksesPage.jsx'
 import DetailUsulanPage from './pages/DetailUsulanPage.jsx'
 import PenerbitanSkPage from './pages/PenerbitanSkPage.jsx'
+import AnggaranPage from './pages/AnggaranPage.jsx'
+import BesaranPage from './pages/BesaranPage.jsx'
 import { hapusBerkasRecord } from './utils/berkasStore.js'
 import AdminUsulanPage from './pages/AdminUsulanPage.jsx'
 import PeriksaPage from './pages/PeriksaPage.jsx'
@@ -32,7 +34,7 @@ import {
 
 // SPA ringan: pergantian halaman memakai state, tanpa library router.
 // Setelah login, tampilan memakai Sidebar dengan menu sesuai hak akses
-// (Pengusul / Admin P3M / Ketua P3M).
+// (Pengusul / Tim Publikasi Ilmiah / Ketua P3M).
 export default function App() {
   const [user, setUser] = useState(() => {
     const u = userAktif()
@@ -178,6 +180,10 @@ export default function App() {
                 onHapus={(id) => { hapusUsulan(id); hapusBerkasRecord(id); segar() }} />
             ) : halaman === 'sk' ? (
               <PenerbitanSkPage usulan={daftar} user={user} onSegar={segar} />
+            ) : halaman === 'anggaran' ? (
+              <AnggaranPage usulan={daftar} />
+            ) : halaman === 'besaran' ? (
+              <BesaranPage />
             ) : halaman === 'semua' ? (
               <AdminUsulanPage usulan={daftar} user={user} onSegar={segar}
                 onPeriksa={(id) => { setAsalPeriksa('semua'); setPeriksaId(id) }} />

@@ -1,10 +1,10 @@
 // Definisi hak akses (peran), menu sidebar per peran, dan status usulan.
-// Tiga hak akses: 'pengusul' (dosen pengusul), 'admin' (Admin P3M),
+// Tiga hak akses: 'pengusul' (dosen pengusul), 'admin' (Tim Publikasi Ilmiah),
 // 'ketua' (Ketua P3M). Setiap peran memiliki menu sidebar berbeda.
 
 export const PERAN_LABEL = {
   pengusul: 'Pengusul',
-  admin: 'Admin P3M',
+  admin: 'Tim Publikasi Ilmiah',
   ketua: 'Ketua P3M',
 }
 
@@ -21,6 +21,8 @@ export const MENU_SIDEBAR = {
     { id: 'semua', label: 'Semua Usulan', badgeKey: 'verifikasi' },
     { id: 'verifikasi', label: 'Antrean Verifikasi', badgeKey: 'verifikasi' },
     { id: 'sk', label: 'Penerbitan SK Direktur', badgeKey: 'siapSk' },
+    { id: 'anggaran', label: 'Anggaran Publikasi' },
+    { id: 'besaran', label: 'Besaran Nilai Bantuan' },
     {
       id: 'master', label: 'Pengaturan Master',
       anak: [
@@ -41,7 +43,7 @@ export const MENU_SIDEBAR = {
 }
 
 // Status usulan yang tampil pada Beranda dan daftar usulan.
-// 'terkirim' = sudah dikirim pengusul, menunggu verifikasi Admin P3M.
+// 'terkirim' = sudah dikirim pengusul, menunggu verifikasi Tim Publikasi Ilmiah.
 export const STATUS_USULAN = [
   { id: 'draft', label: 'Draft', kelas: 'draft' },
   { id: 'terkirim', label: 'Menunggu Verifikasi', kelas: 'terkirim' },

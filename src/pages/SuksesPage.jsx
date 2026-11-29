@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { FIELD_PER_KATEGORI } from '../data/skema.js'
 import { ambilBerkas } from '../utils/berkasCache.js'
 import { adalahTautanBukti } from '../utils/buktiDukung.js'
+import TombolIkon from '../components/TombolIkon.jsx'
 
 const tanpaPrefiks = (label) => String(label || '').replace(/^\[[^\]]+\]\s*/, '')
 
@@ -79,7 +80,7 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
         Unduh, cetak, tandatangani di atas materai 10.000, lalu sampaikan ke P3M POLNES.
       </p>
       {gagalPdf ? (
-        <p className="error-text">PDF Surat Pernyataan gagal dibuat di peramban ini. Hubungi Admin P3M dengan ID Dokumen di atas.</p>
+        <p className="error-text">PDF Surat Pernyataan gagal dibuat di peramban ini. Hubungi Tim Publikasi Ilmiah dengan ID Dokumen di atas.</p>
       ) : urlPdf ? (
         <>
           <iframe className="pdf-preview" src={urlPdf} title="Pratinjau PDF Surat Pernyataan" />
@@ -121,11 +122,10 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
                 <small>{nama || 'Tidak ada berkas terlampir'}</small>
               </span>
               {tautan ? (
-                <a className="btn sekunder kecil" href={nama} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>
+                <TombolIkon ikon="tautan" varian="primer" label="Buka Tautan" href={nama} />
               ) : (
-                <button type="button" className="btn sekunder kecil" disabled={!nama || !siapCetak}
-                  title={!nama ? 'Dokumen ini tidak dilampirkan pada usulan' : !siapCetak ? 'Berkas diunggah pada sesi sebelumnya sehingga tidak tersimpan untuk dicetak dari halaman ini' : ''}
-                  onClick={() => cetakBerkas(f.name)}>Cetak</button>
+                <TombolIkon ikon="cetak" label="Cetak" disabled={!nama || !siapCetak}
+                  onClick={() => cetakBerkas(f.name)} />
               )}
             </li>
           )
@@ -140,7 +140,7 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
       <h2>Langkah Berikutnya</h2>
       <p className="lead">
         Usulan Anda kini masuk antrean proses P3M POLNES dengan status <strong>Menunggu Verifikasi</strong>.
-        Proses selanjutnya berjalan bertahap: Admin P3M memeriksa kelengkapan administrasi dan bukti
+        Proses selanjutnya berjalan bertahap: Tim Publikasi Ilmiah memeriksa kelengkapan administrasi dan bukti
         dukung Anda; bila ditemukan kekurangan, usulan dikembalikan dengan status <strong>Usulan
         Diperbaiki</strong> dan Anda menerima pemberitahuan melalui WhatsApp untuk melengkapinya.
         Usulan yang memenuhi syarat diteruskan kepada Ketua P3M untuk persetujuan, kemudian diterbitkan
@@ -150,8 +150,8 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
       </p>
       <ol className="langkah-list">
         <li>Pengajuan usulan — selesai, usulan Anda telah terkirim dan teregistrasi.</li>
-        <li>Verifikasi Admin P3M — pemeriksaan kelengkapan administrasi dan bukti dukung.</li>
-        <li>Perbaikan oleh pengusul — hanya bila Admin P3M meminta perbaikan berkas.</li>
+        <li>Verifikasi Tim Publikasi Ilmiah — pemeriksaan kelengkapan administrasi dan bukti dukung.</li>
+        <li>Perbaikan oleh pengusul — hanya bila Tim Publikasi Ilmiah meminta perbaikan berkas.</li>
         <li>Persetujuan Ketua P3M.</li>
         <li>Penerbitan SK Direktur (per batch).</li>
         <li>Pencairan dana bantuan melalui Bagian Keuangan.</li>

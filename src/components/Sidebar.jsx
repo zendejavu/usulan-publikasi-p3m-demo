@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { MENU_SIDEBAR, PERAN_LABEL } from '../data/akses.js'
 
 // Sidebar dengan menu yang berbeda untuk tiap hak akses
-// (Pengusul, Admin P3M, Ketua P3M). Item menu dapat berupa grup
-// dengan submenu (mis. Master pada Admin P3M: Users, Jurusan, Prodi)
+// (Pengusul, Tim Publikasi Ilmiah, Ketua P3M). Item menu dapat berupa grup
+// dengan submenu (mis. Master pada Tim Publikasi Ilmiah: Users, Jurusan, Prodi)
 // dan dapat menampilkan lencana jumlah pekerjaan yang menunggu.
 export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = false, onTutup }) {
   const peran = user?.peran || 'pengusul'

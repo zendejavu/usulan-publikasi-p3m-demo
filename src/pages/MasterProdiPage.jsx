@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { ambilMasterJurusanProdi, ubahNamaProdi } from '../services/masterService.js'
 
-// Master > Prodi (Admin P3M): hanya mengubah nama program studi
+// Master > Prodi (Tim Publikasi Ilmiah): hanya mengubah nama program studi
 // pada jurusannya masing-masing.
 export default function MasterProdiPage() {
   const [data, setData] = useState(() => ambilMasterJurusanProdi())

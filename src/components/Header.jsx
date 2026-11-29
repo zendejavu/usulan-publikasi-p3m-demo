@@ -77,7 +77,7 @@ export default function Header({ user, onLogout, onUpdateProfil, onUpdatePasswor
                 <div className="peran-wrap">
                   <button type="button" className={'peran-btn peran-' + user.peran} aria-haspopup="menu" aria-expanded={bukaPeran}
                     onClick={() => { setBukaPeran((b) => !b); setBuka(false) }}
-                    title="Ubah hak akses aktif">
+                    title="Ubah hak akses aktif" aria-label={'Hak akses aktif: ' + (PERAN_LABEL[user.peran] || user.peran)}>
                     <span className="peran-ikon"><IkonPeran peran={user.peran} /></span>
                     <span className="peran-teks">
                       <small>Hak Akses</small>
@@ -116,7 +116,10 @@ export default function Header({ user, onLogout, onUpdateProfil, onUpdatePasswor
               )}
               <div className="user-menu-wrap">
                 <button type="button" className="user-chip-btn" onClick={() => { setBuka((b) => !b); setBukaPeran(false) }}
-                  aria-haspopup="menu" aria-expanded={buka}>
+                  aria-haspopup="menu" aria-expanded={buka} title={user.nama} aria-label={'Menu pengguna ' + user.nama}>
+                  <span className="user-chip-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                  </span>
                   <span className="user-chip">{user.nama}</span>
                   <span className="panah">{buka ? '▴' : '▾'}</span>
                 </button>

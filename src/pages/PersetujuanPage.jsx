@@ -7,7 +7,7 @@ import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastGagal } from '../utils/toast.js'
 
 // Halaman Ketua P3M: persetujuan akhir atas usulan yang sudah
-// dinyatakan Diterima oleh Admin P3M. Usulan yang disetujui Ketua
+// dinyatakan Diterima oleh Tim Publikasi Ilmiah. Usulan yang disetujui Ketua
 // siap diproses ke penerbitan SK Direktur.
 function BarisPersetujuan({ u, onSetujui, onTolak, onDetail }) {
   const [catatan, setCatatan] = useState('')
@@ -47,7 +47,7 @@ export default function PersetujuanPage({ usulan, onSetujui, onTolak, onDetail }
   return (
     <div className="card">
       <h1>Persetujuan Usulan</h1>
-      <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Admin P3M dan menunggu persetujuan akhir Ketua P3M.</p>
+      <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Tim Publikasi Ilmiah dan menunggu persetujuan akhir Ketua P3M.</p>
       {usulan.length === 0 ? (
         <p className="petunjuk">Belum ada usulan berstatus Diterima.</p>
       ) : (

@@ -25,7 +25,7 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
   const leadHalaman = statusTetap === 'draft'
     ? 'Daftar usulan Anda yang masih berupa draft dan belum dikirim. Lanjutkan pengisiannya lalu kirim, atau hapus bila tidak diperlukan.'
     : statusTetap === 'diperbaiki'
-      ? 'Daftar usulan Anda yang dikembalikan Admin P3M untuk diperbaiki. Perhatikan catatan P3M pada tiap usulan, perbaiki, lalu kirim ulang.'
+      ? 'Daftar usulan Anda yang dikembalikan Tim Publikasi Ilmiah untuk diperbaiki. Perhatikan catatan P3M pada tiap usulan, perbaiki, lalu kirim ulang.'
       : 'Seluruh usulan Bantuan Publikasi Ilmiah yang pernah Anda buat, beserta status terakhirnya.'
   const teksKosong = statusTetap === 'draft'
     ? 'Tidak ada draft usulan. Draft akan muncul di sini setelah Anda menekan "Simpan sebagai Draft" pada formulir usulan.'

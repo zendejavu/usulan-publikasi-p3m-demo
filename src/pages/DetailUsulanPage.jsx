@@ -8,6 +8,7 @@ import { formatRp } from './AdminUsulanPage.jsx'
 import { ambilBerkas } from '../utils/berkasCache.js'
 import { ambilBerkasRecord, daftarFieldTersimpan } from '../utils/berkasStore.js'
 import { adalahTautanBukti, urlPratinjauDrive } from '../utils/buktiDukung.js'
+import TombolIkon from '../components/TombolIkon.jsx'
 
 // Halaman Detail Usulan (hanya-baca) — dibuka dari menu Usulan Saya
 // untuk SEMUA status, termasuk "Menunggu Verifikasi" yang tidak dapat
@@ -183,25 +184,16 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
                 </span>
                 {tautan ? (
                   <span className="dt-aksi-dok">
-                    <a className="btn sekunder kecil" href={nama} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>
-                    <button type="button" className="btn sekunder kecil"
-                      onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
-                      {lihat === f.name ? 'Tutup' : 'Pratinjau'}
-                    </button>
+                    <TombolIkon ikon="tautan" varian="primer" label="Buka Tautan" href={nama} />
+                    <TombolIkon ikon="detail" label={lihat === f.name ? 'Tutup Pratinjau' : 'Pratinjau Tautan'}
+                      onClick={() => setLihat(lihat === f.name ? '' : f.name)} />
                   </span>
                 ) : (
                   <span className="dt-aksi-dok">
-                    <button type="button" className="btn sekunder kecil" disabled={!ada}
-                      title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
-                      onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
-                      {lihat === f.name ? 'Tutup' : 'Lihat'}
-                    </button>
-                    <button type="button" className="btn sekunder kecil" disabled={!ada}
-                      title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
-                      onClick={() => cetakDokumen(f.name)}>Cetak</button>
-                    <button type="button" className="btn sekunder kecil" disabled={!ada}
-                      title={!ada ? 'Isi berkas tidak tersimpan di peramban ini' : ''}
-                      onClick={() => unduhDokumen(f.name)}>Unduh</button>
+                    <TombolIkon ikon="detail" label={lihat === f.name ? 'Tutup' : 'Lihat'} disabled={!ada}
+                      onClick={() => setLihat(lihat === f.name ? '' : f.name)} />
+                    <TombolIkon ikon="cetak" label="Cetak" disabled={!ada} onClick={() => cetakDokumen(f.name)} />
+                    <TombolIkon ikon="unduh" label="Unduh" disabled={!ada} onClick={() => unduhDokumen(f.name)} />
                   </span>
                 )}
               </li>

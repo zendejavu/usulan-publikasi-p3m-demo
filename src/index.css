@@ -50,11 +50,11 @@ h3 { font-size: 16px; margin: 20px 0 10px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
 @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
 .field label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 6px; }
-.field input[type='text'], .field input[type='password'], .field input[type='number'], .field input[type='date'], .field select, .field textarea {
+.field input[type='text'], .field input[type='password'], .field input[type='number'], .field input[type='date'], .field input[type='url'], .field input[type='email'], .field select, .field textarea {
   width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px; background: #fff;
 }
 .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid rgba(5,150,105,.35); border-color: var(--teal); }
-.field input[type='text'], .field input[type='password'], .field input[type='number'], .field input[type='date'], .field select { height: 44px; }
+.field input[type='text'], .field input[type='password'], .field input[type='number'], .field input[type='date'], .field input[type='url'], .field input[type='email'], .field select { height: 44px; }
 .field select {
   appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -346,7 +346,7 @@ table.tabel th { color: var(--navy); font-size: 12.5px; text-transform: uppercas
 .timeline-item { display: flex; gap: 12px; padding: 8px 0 8px 2px; border-left: 2px solid var(--border); padding-left: 16px; position: relative; }
 .timeline-titik { position: absolute; left: -6px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
 
-/* ===== Users Directory (Master > Users, khusus Admin P3M) =====
+/* ===== Users Directory (Master > Users, khusus Tim Publikasi Ilmiah) =====
    Design token: navy #065F46 (primer), teal #059669 (aksen),
    radius 10–12px, spasi kelipatan 4/8, badge semantik lembut. */
 .btn.bahaya { background: #DC2626; color: #fff; }
@@ -908,3 +908,32 @@ table.tabel th.kolom-aksi, table.tabel td.kolom-aksi { width: 148px; }
 .pa-doc-img { max-width: none; border: 1px solid #e2e8f0; background: #fff; }
 .pa-doc-link { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left; }
 .pa-doc-url { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ===== Anggaran, Besaran, Input Rupiah & header smartphone (29 Nov 2026) ===== */
+.rp-kontrol { width: 200px; height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-kontrol); font: inherit; background: #fff; color: var(--teks); text-align: right; font-variant-numeric: tabular-nums; }
+.rp-kontrol:focus { outline: 2px solid rgba(5,150,105,.35); border-color: var(--teal); }
+.lansia .rp-kontrol { height: 54px; }
+.tabel .rp-kontrol { width: 190px; height: 42px; }
+.sk-nominal { text-align: right; font-variant-numeric: tabular-nums; }
+.besaran-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+.besaran-baris label { font-weight: 600; font-size: 14px; }
+.baris-total td { background: #F1F5F9; }
+.rp-negatif { color: #B91C1C; font-weight: 700; }
+a.tombol-ikon { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.user-chip-ikon { display: none; }
+@media (max-width: 700px) {
+  /* Tombol Hak Akses & Username menjadi ikon pada smartphone */
+  .peran-btn { padding: 4px; border-radius: 50%; }
+  .peran-btn .peran-teks, .peran-btn .peran-panah { display: none; }
+  .user-chip-btn { background: #F1F5F9; border: 1px solid var(--border); border-radius: 50%; width: 38px; height: 38px; justify-content: center; padding: 0; }
+  .user-chip-btn .user-chip, .user-chip-btn .panah { display: none; }
+  .user-chip-ikon { display: inline-flex; color: var(--navy); }
+  .lansia .user-chip-btn { width: 48px; height: 48px; }
+  /* Section Bukti Dukung responsif: aksi membungkus di bawah teks */
+  .pv-cek li { flex-wrap: wrap; row-gap: 8px; }
+  .pv-cek-teks { flex: 1 1 170px; min-width: 0; }
+  .pv-cek .dt-aksi-dok { margin-left: auto; }
+  .pa-doc-frame { height: 320px; }
+  .besaran-baris { flex-direction: column; align-items: stretch; gap: 6px; }
+  .besaran-baris .rp-kontrol, .tabel .rp-kontrol { width: 100%; }
+}

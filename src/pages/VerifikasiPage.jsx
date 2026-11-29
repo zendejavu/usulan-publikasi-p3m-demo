@@ -7,7 +7,7 @@ import { buatPesanVerifikasi, buatTautanWa } from '../utils/whatsapp.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 
-// Halaman Admin P3M: verifikasi usulan yang masuk. Admin menetapkan
+// Halaman Tim Publikasi Ilmiah: verifikasi usulan yang masuk. Admin menetapkan
 // status Diterima / Diperbaiki / Ditolak beserta catatan untuk
 // pengusul. Draft milik pengusul tidak tampil di halaman ini.
 function BarisVerifikasi({ u, onUbahStatus, namaAdmin, onPeriksa }) {

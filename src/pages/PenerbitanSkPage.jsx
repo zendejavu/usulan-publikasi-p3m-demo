@@ -6,8 +6,9 @@ import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import InputRupiah from '../components/InputRupiah.jsx'
 
-// Menu Penerbitan SK Direktur (Admin P3M): memilih usulan yang telah
+// Menu Penerbitan SK Direktur (Tim Publikasi Ilmiah): memilih usulan yang telah
 // DITERIMA dan DISETUJUI Ketua P3M untuk diterbitkan SK Penunjukan
 // Penerima Bantuan Publikasi — per jenis publikasi ilmiah dan per
 // batch. Nominal terisi awal dari estimasi plafon terverifikasi
@@ -149,9 +150,9 @@ function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNo
                 <td data-label="Nama Pengusul">{u.nama}</td>
                 <td data-label="Disetujui Ketua">{u.tanggalKetua ? formatTanggalId(u.tanggalKetua) : '—'}</td>
                 <td data-label="Nominal (Rp)">
-                  <input type="number" className="sk-nominal" value={nilaiNominal(u)} min="0"
-                    onChange={(e) => setNominal((n) => ({ ...n, [u.id]: e.target.value }))}
-                    aria-label={'Nominal bantuan ' + u.judul} />
+                  <InputRupiah className="sk-nominal" value={nominalAngka(u)}
+                    onChange={(n) => setNominal((s) => ({ ...s, [u.id]: n }))}
+                    ariaLabel={'Nominal bantuan ' + u.judul} />
                 </td>
               </tr>
             ))}
@@ -226,7 +227,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     }
     const jml = terbitkanSk(idsTerpilih,
       { nomor: nomorSk.trim(), tanggal: tanggalSk, batch: namaBatch.trim(), nominal: nominalMap },
-      user?.nama || 'Admin P3M')
+      user?.nama || 'Tim Publikasi Ilmiah')
     if (jml > 0) {
       toastSukses(jml + ' usulan ditandai telah terbit SK (' + namaBatch.trim() + '). Rekap dapat dicetak pada daftar batch di bawah.')
       setTerpilih({})

@@ -158,10 +158,10 @@ export function verifikasiLogin(email, password) {
   }
   const user = cariUser(e)
   if (!user) {
-    return { ok: false, pesan: 'Email tidak terdaftar pada data pengguna. Pastikan email sesuai data SINTA / hubungi Admin P3M untuk pendaftaran akun.' }
+    return { ok: false, pesan: 'Email tidak terdaftar pada data pengguna. Pastikan email sesuai data SINTA / hubungi Tim Publikasi Ilmiah untuk pendaftaran akun.' }
   }
   if (user.statusAkun === 'nonaktif') {
-    return { ok: false, pesan: 'Akun Anda sedang dinonaktifkan oleh Admin P3M. Silakan hubungi Admin P3M POLNES untuk pengaktifan kembali.' }
+    return { ok: false, pesan: 'Akun Anda sedang dinonaktifkan oleh Tim Publikasi Ilmiah. Silakan hubungi Tim Publikasi Ilmiah POLNES untuk pengaktifan kembali.' }
   }
   if (kataSandiEfektif(user).replace(/\s+/g, '') !== p) {
     return { ok: false, pesan: 'Password salah. Password bawaan adalah NIDN Anda (10 digit, tanpa spasi), atau password baru bila sudah pernah diganti.' }

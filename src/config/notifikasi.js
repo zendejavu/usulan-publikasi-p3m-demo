@@ -84,7 +84,7 @@ export const NOTIF_KEJADIAN = {
     isiEmail: [
       SALAM,
       '',
-      'Usulan Bantuan Publikasi Ilmiah Anda telah kami terima dan masuk antrean verifikasi Admin P3M.',
+      'Usulan Bantuan Publikasi Ilmiah Anda telah kami terima dan masuk antrean verifikasi Tim Publikasi Ilmiah.',
       '',
       'Nomor Registrasi: {nomor}',
       'Kategori: {kategori}',
@@ -93,9 +93,9 @@ export const NOTIF_KEJADIAN = {
       'Anda akan menerima pemberitahuan berikutnya setelah verifikasi selesai. Status usulan juga dapat dipantau melalui menu Usulan Saya pada sistem.',
       '',
       'Salam,',
-      'Admin P3M POLNES',
+      'Tim Publikasi Ilmiah POLNES',
     ].join('\n'),
-    isiWa: '*USULAN DITERIMA SISTEM*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Bantuan Publikasi Ilmiah Anda telah diterima dan masuk antrean verifikasi Admin P3M.\n\nNomor Registrasi: {nomor}\nKategori: {kategori}\nJudul: {judul}\n\nStatus usulan dapat dipantau melalui menu Usulan Saya pada sistem.',
+    isiWa: '*USULAN DITERIMA SISTEM*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Bantuan Publikasi Ilmiah Anda telah diterima dan masuk antrean verifikasi Tim Publikasi Ilmiah.\n\nNomor Registrasi: {nomor}\nKategori: {kategori}\nJudul: {judul}\n\nStatus usulan dapat dipantau melalui menu Usulan Saya pada sistem.',
   },
 
   // Hasil verifikasi Admin: usulan diterima.
@@ -106,7 +106,7 @@ export const NOTIF_KEJADIAN = {
     isiEmail: [
       SALAM,
       '',
-      'Selamat, usulan Bantuan Publikasi Ilmiah Anda dinyatakan DITERIMA pada tahap verifikasi Admin P3M dan akan diteruskan untuk persetujuan Ketua P3M.',
+      'Selamat, usulan Bantuan Publikasi Ilmiah Anda dinyatakan DITERIMA pada tahap verifikasi Tim Publikasi Ilmiah dan akan diteruskan untuk persetujuan Ketua P3M.',
       '',
       'Nomor Registrasi: {nomor}',
       'Kategori: {kategori}',
@@ -114,9 +114,9 @@ export const NOTIF_KEJADIAN = {
       'Catatan Admin: {catatan}',
       '',
       'Salam,',
-      'Admin P3M POLNES',
+      'Tim Publikasi Ilmiah POLNES',
     ].join('\n'),
-    isiWa: '*USULAN DITERIMA*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Anda dinyatakan *DITERIMA* pada verifikasi Admin P3M dan diteruskan untuk persetujuan Ketua P3M.\n\nNomor Registrasi: {nomor}\nJudul: {judul}\nCatatan Admin: {catatan}',
+    isiWa: '*USULAN DITERIMA*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Anda dinyatakan *DITERIMA* pada verifikasi Tim Publikasi Ilmiah dan diteruskan untuk persetujuan Ketua P3M.\n\nNomor Registrasi: {nomor}\nJudul: {judul}\nCatatan Admin: {catatan}',
   },
 
   // Hasil verifikasi Admin: usulan harus diperbaiki.
@@ -127,7 +127,7 @@ export const NOTIF_KEJADIAN = {
     isiEmail: [
       SALAM,
       '',
-      'Usulan Bantuan Publikasi Ilmiah Anda perlu DIPERBAIKI terlebih dahulu berdasarkan hasil verifikasi Admin P3M.',
+      'Usulan Bantuan Publikasi Ilmiah Anda perlu DIPERBAIKI terlebih dahulu berdasarkan hasil verifikasi Tim Publikasi Ilmiah.',
       '',
       'Nomor Registrasi: {nomor}',
       'Kategori: {kategori}',
@@ -137,9 +137,9 @@ export const NOTIF_KEJADIAN = {
       'Silakan perbaiki melalui menu Perbaiki Usulan pada sistem, lalu kirim ulang dalam batas waktu revisi yang ditetapkan Tim Publikasi Ilmiah.',
       '',
       'Salam,',
-      'Admin P3M POLNES',
+      'Tim Publikasi Ilmiah POLNES',
     ].join('\n'),
-    isiWa: '*USULAN PERLU DIPERBAIKI*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Anda perlu *DIPERBAIKI* berdasarkan verifikasi Admin P3M.\n\nNomor Registrasi: {nomor}\nJudul: {judul}\nCatatan Admin: {catatan}\n\nSilakan perbaiki melalui menu Perbaiki Usulan, lalu kirim ulang.',
+    isiWa: '*USULAN PERLU DIPERBAIKI*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Anda perlu *DIPERBAIKI* berdasarkan verifikasi Tim Publikasi Ilmiah.\n\nNomor Registrasi: {nomor}\nJudul: {judul}\nCatatan Admin: {catatan}\n\nSilakan perbaiki melalui menu Perbaiki Usulan, lalu kirim ulang.',
   },
 
   // Hasil verifikasi/persetujuan: usulan ditolak.
@@ -160,7 +160,7 @@ export const NOTIF_KEJADIAN = {
       'Terima kasih atas partisipasi Bapak/Ibu. Informasi lebih lanjut dapat diperoleh di kantor P3M POLNES.',
       '',
       'Salam,',
-      'Admin P3M POLNES',
+      'Tim Publikasi Ilmiah POLNES',
     ].join('\n'),
     isiWa: '*HASIL VERIFIKASI USULAN*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Anda dinyatakan *TIDAK DAPAT DILANJUTKAN*.\n\nNomor Registrasi: {nomor}\nJudul: {judul}\nCatatan: {catatan}\n\nInformasi lebih lanjut dapat diperoleh di kantor P3M POLNES.',
   },
@@ -182,7 +182,7 @@ export const NOTIF_KEJADIAN = {
       'Anda akan menerima pemberitahuan kembali setelah SK diterbitkan.',
       '',
       'Salam,',
-      'Admin P3M POLNES',
+      'Tim Publikasi Ilmiah POLNES',
     ].join('\n'),
     isiWa: '*USULAN DISETUJUI KETUA P3M*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nUsulan Anda telah *DISETUJUI* Ketua P3M dan akan diterbitkan SK Direktur bersama batch berjalan.\n\nNomor Registrasi: {nomor}\nJudul: {judul}',
   },
@@ -207,7 +207,7 @@ export const NOTIF_KEJADIAN = {
       'Tahap berikutnya adalah proses administrasi keuangan dan pencairan oleh Bagian Keuangan. Surat Pernyataan dan bukti dukung cetak dapat diserahkan ke kantor P3M bila diminta.',
       '',
       'Salam,',
-      'Admin P3M POLNES',
+      'Tim Publikasi Ilmiah POLNES',
     ].join('\n'),
     isiWa: '*SK DIREKTUR TELAH TERBIT*\nP3M POLNES\n\nYth. Bapak/Ibu {nama},\nSK Penunjukan Penerima Bantuan Publikasi Ilmiah untuk usulan Anda telah *DITERBITKAN*.\n\nNomor Registrasi: {nomor}\nJudul: {judul}\nNomor SK: {nomorSk}\nBatch: {batch}\nNominal Bantuan: {nominal}\n\nTahap berikutnya: proses keuangan dan pencairan oleh Bagian Keuangan.',
   },

@@ -10,7 +10,7 @@ import { PERAN_LABEL } from '../data/akses.js'
 // POLNES pada polnes.ac.id (10 jurusan, 28 program studi); pilihan
 // Prodi menyesuaikan Jurusan yang dipilih. Nomor Telepon/HP berupa
 // input number dan dipakai untuk notifikasi WhatsApp (wa.me/+62)
-// setiap hasil verifikasi Admin P3M.
+// setiap hasil verifikasi Tim Publikasi Ilmiah.
 export default function UpdateProfilePage({ user, onSimpan }) {
   // Daftar jurusan/prodi dibaca dari data master (dapat diubah Admin
   // melalui menu Master) agar selalu mengikuti perubahan nama terbaru.
@@ -86,7 +86,7 @@ export default function UpdateProfilePage({ user, onSimpan }) {
           <input id="pf-nidn" type="text" value={user?.nidn || ''} disabled />
         </div>
         <div className="field">
-          <label htmlFor="pf-peran">Peran / Hak Akses (ditetapkan Admin P3M)</label>
+          <label htmlFor="pf-peran">Peran / Hak Akses (ditetapkan Tim Publikasi Ilmiah)</label>
           <input id="pf-peran" type="text" value={PERAN_LABEL[user?.peran || 'pengusul']} disabled />
         </div>
         <div className="field">
@@ -117,7 +117,7 @@ export default function UpdateProfilePage({ user, onSimpan }) {
           <input id="pf-hp" type="number" inputMode="numeric" value={form.nomorHp}
             onChange={(e) => ubah('nomorHp', e.target.value)} placeholder="081234567890" />
           <small className="bantuan-field">
-            Nomor ini menerima notifikasi WhatsApp setiap hasil verifikasi Admin P3M,
+            Nomor ini menerima notifikasi WhatsApp setiap hasil verifikasi Tim Publikasi Ilmiah,
             sebagai bukti transparansi proses usulan Anda.
             {waTujuan && <> Tujuan notifikasi: <strong>wa.me/{waTujuan}</strong></>}
           </small>

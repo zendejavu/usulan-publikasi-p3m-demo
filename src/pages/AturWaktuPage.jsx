@@ -5,7 +5,7 @@ import {
 } from '../services/masterService.js'
 import { formatTanggalId } from '../utils/format.js'
 
-// Atur Waktu Submisi (Admin P3M): membatasi periode pengusul dapat
+// Atur Waktu Submisi (Tim Publikasi Ilmiah): membatasi periode pengusul dapat
 // mengirim (submit) usulan. Di luar periode, tombol Kirim Usulan pada
 // form pengusul dinonaktifkan - draft tetap dapat disimpan.
 export default function AturWaktuPage() {

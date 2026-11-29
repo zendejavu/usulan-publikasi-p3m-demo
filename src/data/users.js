@@ -35,7 +35,7 @@ export const USERS = [
     demo: true,
   },
   {
-    nama: 'Admin P3M (Demo)',
+    nama: 'Tim Publikasi Ilmiah (Demo)',
     email: 'admin@polnes.ac.id',
     nidn: '0987654321',
     nip: '',

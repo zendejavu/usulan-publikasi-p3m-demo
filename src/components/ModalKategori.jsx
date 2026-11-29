@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { KATEGORI, FIELD_PER_KATEGORI } from '../data/skema.js'
+import { teksPlafon } from '../services/anggaranService.js'
 
 // Modal "Plafon & Syarat per Kategori" — tampil otomatis saat pengusul
 // membuka menu Buat Usulan Baru (formulir baru), sebelum mulai mengisi.
@@ -51,7 +52,7 @@ export default function ModalKategori({ onPilih, onTutup }) {
               <div key={k.id} className="plafon-card">
                 <h3>{k.label}</h3>
                 <p className="plafon-desk">{k.deskripsi}</p>
-                <div className="plafon-nilai">{k.plafon}</div>
+                <div className="plafon-nilai">{teksPlafon(k.id) || k.plafon}</div>
                 <span className="plafon-judul-kecil">Berkas Wajib</span>
                 <ul className="plafon-syarat">
                   {(FIELD_PER_KATEGORI[k.id] || []).filter((f) => f.type === 'file').map((f) => (

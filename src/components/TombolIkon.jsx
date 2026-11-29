@@ -40,17 +40,40 @@ const JALUR = {
       <line x1="12" y1="15" x2="12" y2="3" />
     </>
   ),
+  cetak: (
+    <>
+      <path d="M6 9V2h12v7" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="8" />
+    </>
+  ),
+  tautan: (
+    <>
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      <polyline points="15 3 21 3 21 9" />
+      <line x1="10" y1="14" x2="21" y2="3" />
+    </>
+  ),
 }
 
-export default function TombolIkon({ ikon, label, onClick, varian = '', disabled = false }) {
-  return (
-    <button type="button" className={'tombol-ikon' + (varian ? ' ' + varian : '')}
-      onClick={onClick} disabled={disabled} aria-label={label} title={label}>
+export default function TombolIkon({ ikon, label, onClick, varian = '', disabled = false, href }) {
+  const isi = (
+    <>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {JALUR[ikon]}
       </svg>
       <span className="tip" role="tooltip">{label}</span>
-    </button>
+    </>
+  )
+  if (href) {
+    return (
+      <a className={'tombol-ikon' + (varian ? ' ' + varian : '')} href={href}
+        target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>{isi}</a>
+    )
+  }
+  return (
+    <button type="button" className={'tombol-ikon' + (varian ? ' ' + varian : '')}
+      onClick={onClick} disabled={disabled} aria-label={label} title={label}>{isi}</button>
   )
 }

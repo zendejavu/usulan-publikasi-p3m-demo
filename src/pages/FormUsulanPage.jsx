@@ -4,6 +4,7 @@ import ProgressSteps from '../components/ProgressSteps.jsx'
 import ModalKategori from '../components/ModalKategori.jsx'
 import FieldInput from '../components/FieldInput.jsx'
 import { adalahTautanBukti, tautanValid, urlPratinjauDrive } from '../utils/buktiDukung.js'
+import TombolIkon from '../components/TombolIkon.jsx'
 import { KATEGORI, FIELD_IDENTITAS, FIELD_PER_KATEGORI, FIELD_UMUM, LANGKAH } from '../data/skema.js'
 import { PERAN_LABEL } from '../data/akses.js'
 import { kirimUsulan } from '../services/usulanService.js'
@@ -192,7 +193,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
       const payload = { ...bersihPayload(data), kategori: infoKategori?.label || kategori, kategoriId: kategori, idDokumen: idDokumenSesuai(data.idDokumen, kategori) }
       const hasil = await kirimUsulan(payload, idUsulan || null)
       await simpanBerkasRecord(payload.idDokumen, payload)
-      toastSukses('Usulan berhasil dikirim dan menunggu verifikasi Admin P3M.')
+      toastSukses('Usulan berhasil dikirim dan menunggu verifikasi Tim Publikasi Ilmiah.')
       onSukses(hasil, payload)
     } catch (err) {
       setGagal('Pengiriman gagal: ' + err.message)
@@ -298,7 +299,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
               <input id="id-hp" type="number" inputMode="numeric" value={data.nomorHp || ''}
                 onChange={(e) => ubah('nomorHp', e.target.value)} placeholder="081234567890" />
               <small className="help">
-                Nomor ini menerima notifikasi WhatsApp setiap hasil verifikasi Admin P3M, sebagai bukti transparansi proses usulan Anda.
+                Nomor ini menerima notifikasi WhatsApp setiap hasil verifikasi Tim Publikasi Ilmiah, sebagai bukti transparansi proses usulan Anda.
                 {waTujuan && <> Tujuan notifikasi: <strong>wa.me/{waTujuan}</strong></>}
               </small>
               {errors.nomorHp && <small className="error-text">{errors.nomorHp}</small>}
@@ -392,10 +393,9 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
                       <strong>{tanpaPrefiks(f.label)}{tautan && <span className="pv-lencana">Tautan Bukti</span>}</strong>
                       <small>{terisi || 'Belum dilengkapi'}</small>
                     </span>
-                    <button type="button" className="btn sekunder kecil" disabled={!terisi}
-                      onClick={() => setLihat(lihat === f.name ? '' : f.name)}>
-                      {lihat === f.name ? 'Tutup Pratinjau' : tautan ? 'Pratinjau Tautan' : 'Lihat Bukti Dukung'}
-                    </button>
+                    <TombolIkon ikon="detail" disabled={!terisi}
+                      label={lihat === f.name ? 'Tutup Pratinjau' : tautan ? 'Pratinjau Tautan' : 'Lihat Bukti Dukung'}
+                      onClick={() => setLihat(lihat === f.name ? '' : f.name)} />
                   </li>
                 )
               })}
@@ -412,7 +412,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
                     <p><a className="btn primer kecil" href={data[lihat]} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a></p>
                     {urlPratinjauDrive(data[lihat])
                       ? <iframe title={'Pratinjau tautan ' + (data[lihat] || '')} src={urlPratinjauDrive(data[lihat])} className="pv-frame" />
-                      : <p className="petunjuk">Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan di atas. Pastikan izin tautan disetel publik agar Admin P3M dapat memverifikasi.</p>}
+                      : <p className="petunjuk">Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan di atas. Pastikan izin tautan disetel publik agar Tim Publikasi Ilmiah dapat memverifikasi.</p>}
                   </div>
                 ) : muatLihat ? (
                   <p className="petunjuk">Memuat berkas…</p>

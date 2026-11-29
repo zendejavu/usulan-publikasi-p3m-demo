@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { ambilMasterJurusanProdi, ubahNamaJurusan } from '../services/masterService.js'
 
-// Master > Jurusan (Admin P3M): hanya mengubah nama jurusan.
+// Master > Jurusan (Tim Publikasi Ilmiah): hanya mengubah nama jurusan.
 // Perubahan langsung berlaku pada select Jurusan di Update Profile
 // dan Master Users.
 export default function MasterJurusanPage() {

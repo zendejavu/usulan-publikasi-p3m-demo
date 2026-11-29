@@ -4,7 +4,7 @@ import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 
-// Rekapitulasi untuk Admin P3M dan Ketua P3M: jumlah usulan per
+// Rekapitulasi untuk Tim Publikasi Ilmiah dan Ketua P3M: jumlah usulan per
 // status dan per kategori, serta tabel seluruh usulan (tanpa draft).
 function unduhCsv(usulan) {
   const sel = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"'

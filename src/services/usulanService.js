@@ -11,7 +11,7 @@
 // Status: draft | terkirim | diperbaiki | diterima | ditolak.
 
 const API_URL = import.meta.env?.VITE_API_URL
-const KUNCI = 'usulan-p3m-polnes'
+const KUNCI = 'usulan-p3m-polnes-v2'
 
 import { kirimNotifikasi } from './notifikasiService.js'
 
@@ -71,7 +71,7 @@ const SEED = [
     id: 'SEED-1', nomor: 'USL-2026-1001', status: 'diperbaiki', disetujuiKetua: false, tanggalKetua: '',
     riwayat: [
       { waktu: '2026-11-10T08:00:00.000Z', status: 'terkirim', oleh: 'Pengguna Demo P3M', catatan: 'Usulan dikirim.' },
-      { waktu: '2026-11-12T08:00:00.000Z', status: 'diperbaiki', oleh: 'Admin P3M (Demo)', catatan: 'Tautan DOI belum aktif saat diverifikasi. Mohon perbarui tautan artikel lalu kirim ulang.' },
+      { waktu: '2026-11-12T08:00:00.000Z', status: 'diperbaiki', oleh: 'Tim Publikasi Ilmiah (Demo)', catatan: 'Tautan DOI belum aktif saat diverifikasi. Mohon perbarui tautan artikel lalu kirim ulang.' },
     ],
     catatan: 'Tautan DOI belum aktif saat diverifikasi. Mohon perbarui tautan artikel lalu kirim ulang.',
     dibuat: '2026-11-10T08:00:00.000Z', diubah: '2026-11-12T08:00:00.000Z',
@@ -90,7 +90,7 @@ const SEED = [
     id: 'SEED-2', nomor: 'USL-2026-1002', status: 'diterima', disetujuiKetua: false, tanggalKetua: '',
     riwayat: [
       { waktu: '2026-11-08T08:00:00.000Z', status: 'terkirim', oleh: 'Pengguna Demo P3M', catatan: 'Usulan dikirim.' },
-      { waktu: '2026-11-11T08:00:00.000Z', status: 'diterima', oleh: 'Admin P3M (Demo)', catatan: 'Berkas lengkap dan memenuhi syarat.' },
+      { waktu: '2026-11-11T08:00:00.000Z', status: 'diterima', oleh: 'Tim Publikasi Ilmiah (Demo)', catatan: 'Berkas lengkap dan memenuhi syarat.' },
     ],
     catatan: '', dibuat: '2026-11-08T08:00:00.000Z', diubah: '2026-11-11T08:00:00.000Z',
     data: contohData({
@@ -138,7 +138,7 @@ const SEED = [
     id: 'SEED-5', nomor: 'USL-2026-1004', status: 'diterima', disetujuiKetua: true, tanggalKetua: '2026-11-13',
     riwayat: [
       { waktu: '2026-11-05T08:00:00.000Z', status: 'terkirim', oleh: 'Dosen Contoh Dua', catatan: 'Usulan dikirim.' },
-      { waktu: '2026-11-08T08:00:00.000Z', status: 'diterima', oleh: 'Admin P3M (Demo)', catatan: 'Berkas lengkap dan memenuhi syarat.' },
+      { waktu: '2026-11-08T08:00:00.000Z', status: 'diterima', oleh: 'Tim Publikasi Ilmiah (Demo)', catatan: 'Berkas lengkap dan memenuhi syarat.' },
       { waktu: '2026-11-13T08:00:00.000Z', status: 'disetujui', oleh: 'Ketua P3M (Demo)', catatan: 'Disetujui Ketua P3M.' },
     ],
     catatan: '', dibuat: '2026-11-05T08:00:00.000Z', diubah: '2026-11-13T08:00:00.000Z',
@@ -157,7 +157,7 @@ const SEED = [
     id: 'SEED-6', nomor: 'USL-2026-1005', status: 'ditolak', disetujuiKetua: false, tanggalKetua: '',
     riwayat: [
       { waktu: '2026-11-06T08:00:00.000Z', status: 'terkirim', oleh: 'Dosen Contoh Tiga', catatan: 'Usulan dikirim.' },
-      { waktu: '2026-11-09T08:00:00.000Z', status: 'ditolak', oleh: 'Admin P3M (Demo)', catatan: 'Bukti pembayaran registrasi seminar tidak terlampir.' },
+      { waktu: '2026-11-09T08:00:00.000Z', status: 'ditolak', oleh: 'Tim Publikasi Ilmiah (Demo)', catatan: 'Bukti pembayaran registrasi seminar tidak terlampir.' },
     ],
     catatan: 'Bukti pembayaran registrasi seminar tidak terlampir.',
     dibuat: '2026-11-06T08:00:00.000Z', diubah: '2026-11-09T08:00:00.000Z',
@@ -176,7 +176,7 @@ const SEED = [
     id: 'SEED-7', nomor: 'USL-2026-1006', status: 'diterima', disetujuiKetua: false, tanggalKetua: '',
     riwayat: [
       { waktu: '2026-11-07T08:00:00.000Z', status: 'terkirim', oleh: 'Dosen Contoh Satu', catatan: 'Usulan dikirim.' },
-      { waktu: '2026-11-10T08:00:00.000Z', status: 'diterima', oleh: 'Admin P3M (Demo)', catatan: 'Berkas lengkap dan memenuhi syarat.' },
+      { waktu: '2026-11-10T08:00:00.000Z', status: 'diterima', oleh: 'Tim Publikasi Ilmiah (Demo)', catatan: 'Berkas lengkap dan memenuhi syarat.' },
     ],
     catatan: '', dibuat: '2026-11-07T08:00:00.000Z', diubah: '2026-11-10T08:00:00.000Z',
     data: contohData({
@@ -289,7 +289,7 @@ export function tandaiDiperiksa(id, oleh) {
   const records = bacaSemua()
   const rec = records.find((r) => r.id === id)
   if (!rec) return
-  rec.diperiksa = { oleh: oleh || 'Admin P3M', waktu: new Date().toISOString() }
+  rec.diperiksa = { oleh: oleh || 'Tim Publikasi Ilmiah', waktu: new Date().toISOString() }
   tulisSemua(records)
 }
 
@@ -302,7 +302,7 @@ export function ubahStatusUsulan(id, status, catatan, oleh) {
   rec.catatan = catatan || ''
   if (status !== 'diterima') { rec.disetujuiKetua = false; rec.tanggalKetua = '' }
   rec.diubah = new Date().toISOString()
-  tambahRiwayat(rec, status, oleh || 'Admin P3M', catatan || '')
+  tambahRiwayat(rec, status, oleh || 'Tim Publikasi Ilmiah', catatan || '')
   tulisSemua(records)
   void kirimNotifikasi(status, rec, { catatan: catatan || '' })
 }
@@ -341,11 +341,11 @@ export function terbitkanSk(ids, info, oleh) {
       tanggal: info.tanggal || '',
       batch: info.batch || '',
       nominal: Number(info.nominal?.[rec.id]) || 0,
-      oleh: oleh || 'Admin P3M',
+      oleh: oleh || 'Tim Publikasi Ilmiah',
       waktu: new Date().toISOString(),
     }
     rec.diubah = new Date().toISOString()
-    tambahRiwayat(rec, 'sk', oleh || 'Admin P3M',
+    tambahRiwayat(rec, 'sk', oleh || 'Tim Publikasi Ilmiah',
       'SK Direktur diterbitkan: ' + (info.nomor || '-') + ' (' + (info.batch || '-') + ').')
     tertandai.push(rec)
     n++

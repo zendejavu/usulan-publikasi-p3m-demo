@@ -75,7 +75,7 @@ export default function LoginPage({ onLogin }) {
           </button>
           <p className="login-catatan">
             Data akun bersumber dari SINTA Author Verification Kemdiktisaintek.
-            Bila akun Anda belum terdaftar, hubungi Admin P3M POLNES.
+            Bila akun Anda belum terdaftar, hubungi Tim Publikasi Ilmiah POLNES.
           </p>
         </form>
       </div>

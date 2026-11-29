@@ -43,7 +43,7 @@ export const FIELD_IDENTITAS = [
   { name: 'nip', label: 'NIP', type: 'text', required: true },
   { name: 'jurusan', label: 'Jurusan', type: 'select', required: true },
   { name: 'programStudi', label: 'Program Studi', type: 'select', required: true },
-  { name: 'nomorHp', label: 'Nomor Telepon / HP (WhatsApp)', type: 'number', required: true, help: 'Hasil verifikasi Admin P3M akan diberitahukan ke nomor WhatsApp ini (kode negara +62). Contoh: 081234567890' },
+  { name: 'nomorHp', label: 'Nomor Telepon / HP (WhatsApp)', type: 'number', required: true, help: 'Hasil verifikasi Tim Publikasi Ilmiah akan diberitahukan ke nomor WhatsApp ini (kode negara +62). Contoh: 081234567890' },
 ]
 
 // Kebijakan mode bukti dukung per field berkas (atribut opsional
@@ -114,7 +114,7 @@ export const FIELD_PER_KATEGORI = {
     { name: 'tanggalPelaksanaan', label: 'Tanggal Pelaksanaan', type: 'date', required: true },
     { name: 'kotaNegara', label: 'Kota dan Negara Pelaksanaan', type: 'text', placeholder: 'Makassar, Indonesia' },
     { name: 'statusArtikel', label: 'Status Artikel Saat Pengajuan', type: 'select', required: true, options: ['Draft', 'Final / Sudah Terbit di Prosiding'] },
-    { name: 'biayaPendaftaran', label: 'Biaya Pendaftaran yang Telah Dibayarkan (Rp)', type: 'text', required: true, placeholder: '1500000', help: 'Angka saja, tanpa titik/koma.' },
+    { name: 'biayaPendaftaran', label: 'Biaya Pendaftaran yang Telah Dibayarkan (Rp)', type: 'text', rupiah: true, required: true, help: 'Cukup ketik angkanya — tampilan otomatis berformat Rupiah.' },
     { name: 'isbnProsiding', label: 'ISBN Prosiding (jika ada)', type: 'text' },
     { name: 'urlSeminar', label: 'Alamat URL Seminar / Prosiding', type: 'text', required: true },
     { name: 'penulisPertama', label: 'Nama Penulis Pertama / Corresponding Author', type: 'text', required: true },

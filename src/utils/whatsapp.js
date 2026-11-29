@@ -1,5 +1,5 @@
 // Utilitas notifikasi WhatsApp untuk transparansi proses usulan.
-// Setiap hasil verifikasi Admin P3M dikirim ke WhatsApp pengusul
+// Setiap hasil verifikasi Tim Publikasi Ilmiah dikirim ke WhatsApp pengusul
 // melalui tautan wa.me (kode negara Indonesia +62): Admin menekan
 // tombol kirim pada halaman Verifikasi, WhatsApp terbuka dengan pesan
 // bukti verifikasi yang sudah terisi, lalu Admin menekan Kirim.
@@ -25,7 +25,7 @@ export function buatPesanVerifikasi(record, statusLabel, catatan, namaAdmin) {
     'P3M - Politeknik Negeri Samarinda',
     '',
     'Yth. Bapak/Ibu ' + (record.nama || 'Pengusul') + ',',
-    'Usulan Bantuan Publikasi Ilmiah Anda telah diverifikasi oleh Admin P3M pada ' + tanggal + '.',
+    'Usulan Bantuan Publikasi Ilmiah Anda telah diverifikasi oleh Tim Publikasi Ilmiah pada ' + tanggal + '.',
     '',
     'Nomor Registrasi: ' + (record.nomor || '-'),
     'Kategori: ' + (record.kategori || '-'),
@@ -34,7 +34,7 @@ export function buatPesanVerifikasi(record, statusLabel, catatan, namaAdmin) {
     'Catatan Admin: ' + (catatan && catatan.trim() ? catatan.trim() : '-'),
     '',
     'Pesan ini adalah bukti transparansi proses usulan publikasi ilmiah di P3M POLNES.',
-    'Diverifikasi oleh: ' + (namaAdmin || 'Admin P3M'),
+    'Diverifikasi oleh: ' + (namaAdmin || 'Tim Publikasi Ilmiah'),
   ]
   return baris.join('\n')
 }

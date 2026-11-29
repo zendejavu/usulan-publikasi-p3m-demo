@@ -7,7 +7,7 @@ import { PERAN_LABEL } from '../data/akses.js'
 import { ambilMasterJurusanProdi, prodiDariMaster } from '../services/masterService.js'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 
-// Master > Users (Admin P3M) — Users Directory / Manajemen Data Pengguna.
+// Master > Users (Tim Publikasi Ilmiah) — Users Directory / Manajemen Data Pengguna.
 // Dua tampilan (Cards Grid & Details Table) berbagi state yang sama:
 // pencarian, filter (Peran, Status Akun, Status Password) + filter chips,
 // dan multi-select checklist untuk aksi massal (ubah peran, aktif/nonaktif,
@@ -171,7 +171,7 @@ export default function MasterUsersPage() {
         <div>
           <h1>Users <span className="ud-count">{jumlahAktif} pengguna aktif · {users.length} total</span></h1>
           <p className="lead">Direktori dan manajemen data pengguna aplikasi Usulan Bantuan Publikasi Ilmiah.
-            Hanya Admin P3M yang dapat mengakses laman ini.</p>
+            Hanya Tim Publikasi Ilmiah yang dapat mengakses laman ini.</p>
         </div>
         <button type="button" className="btn primer" onClick={() => setTambahBuka(true)}>+ Tambah Pengguna</button>
       </div>
@@ -186,7 +186,7 @@ export default function MasterUsersPage() {
         <select value={fPeran} onChange={(e) => setFPeran(e.target.value)} aria-label="Filter peran">
           <option value="">Semua Peran</option>
           <option value="pengusul">Pengusul</option>
-          <option value="admin">Admin P3M</option>
+          <option value="admin">Tim Publikasi Ilmiah</option>
           <option value="ketua">Ketua P3M</option>
         </select>
         <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} aria-label="Filter status akun">
@@ -317,7 +317,7 @@ export default function MasterUsersPage() {
           <span className="ud-bulk-sep" />
           <select value={peranMassal} onChange={(e) => setPeranMassal(e.target.value)} aria-label="Peran baru untuk aksi massal">
             <option value="pengusul">Pengusul</option>
-            <option value="admin">Admin P3M</option>
+            <option value="admin">Tim Publikasi Ilmiah</option>
             <option value="ketua">Ketua P3M</option>
           </select>
           <button type="button" className="btn sekunder kecil" onClick={ubahPeranMassal}>Change Role</button>
@@ -410,7 +410,7 @@ function ModalEdit({ u, master, onTutup, onSimpan }) {
           <div className="field"><label>Peran (Hak Akses)</label>
             <select value={form.peran} onChange={(e) => ubah('peran', e.target.value)}>
               <option value="pengusul">Pengusul</option>
-              <option value="admin">Admin P3M</option>
+              <option value="admin">Tim Publikasi Ilmiah</option>
               <option value="ketua">Ketua P3M</option>
             </select></div>
           <div className="field"><label>Status Akun</label>
@@ -452,7 +452,7 @@ function ModalTambah({ onTutup, onBerhasil }) {
         <div className="field"><label>Peran (Hak Akses)</label>
           <select value={form.peran} onChange={(e) => ubah('peran', e.target.value)}>
             <option value="pengusul">Pengusul</option>
-            <option value="admin">Admin P3M</option>
+            <option value="admin">Tim Publikasi Ilmiah</option>
             <option value="ketua">Ketua P3M</option>
           </select></div>
         {error && <p className="error-text">{error}</p>}

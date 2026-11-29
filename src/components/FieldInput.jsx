@@ -4,6 +4,8 @@ import { ambilSemuaUser } from '../services/authService.js'
 import { ambilBerkas, catatBerkas, hapusBerkas } from '../utils/berkasCache.js'
 import { adalahTautanBukti, formatUkuran, galatBerkas, kebijakanModeBukti } from '../utils/buktiDukung.js'
 import { toastGagal } from '../utils/toast.js'
+import InputRupiah from './InputRupiah.jsx'
+import { parseRupiahInput } from '../utils/rupiah.js'
 
 // Pisahkan string daftar penulis menjadi nama-nama individual.
 // Gelar (S.T., M.Kom., Ph.D., dst.) mengandung koma, jadi fragmen yang
@@ -186,7 +188,7 @@ function KontrolBukti({ field, value, nilaiMode, onChange, id }) {
           </div>
           <small className="help">
             Pastikan izin tautan (Google Drive / OneDrive) disetel publik / "anyone with the link
-            can view" agar Admin P3M dapat memverifikasi.
+            can view" agar Tim Publikasi Ilmiah dapat memverifikasi.
           </small>
         </div>
       )}
@@ -226,6 +228,11 @@ export default function FieldInput({ field, value, onChange, error, nilaiMode })
     )
   } else if (field.type === 'file') {
     kontrol = <KontrolBukti field={field} value={value} nilaiMode={nilaiMode} onChange={onChange} id={id} />
+  } else if (field.rupiah) {
+    kontrol = (
+      <InputRupiah id={id} value={parseRupiahInput(value)}
+        onChange={(n) => ubah(n ? String(n) : '')} />
+    )
   } else {
     kontrol = (
       <input id={id} type={field.type === 'date' ? 'date' : 'text'} value={value || ''}

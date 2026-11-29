@@ -7,7 +7,7 @@ import { formatTanggalId } from '../utils/format.js'
 // usulan diajukan hingga diterima/ditolak.
 export const TAHAP_FLOWCHART = [
   { id: 'pengajuan', label: 'Pengajuan Usulan', aktor: 'Pengusul' },
-  { id: 'verifikasi', label: 'Verifikasi Admin P3M', aktor: 'Admin P3M' },
+  { id: 'verifikasi', label: 'Verifikasi Tim Publikasi Ilmiah', aktor: 'Tim Publikasi Ilmiah' },
   { id: 'perbaikan', label: 'Perbaikan (bila diminta)', aktor: 'Pengusul' },
   { id: 'persetujuan', label: 'Persetujuan Ketua P3M', aktor: 'Ketua P3M' },
   { id: 'sk', label: 'Penerbitan SK Direktur', aktor: 'P3M / Direktur' },

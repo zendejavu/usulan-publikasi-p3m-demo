@@ -6,6 +6,7 @@ import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 import TombolIkon from '../components/TombolIkon.jsx'
+import { ambilBesaran } from '../services/anggaranService.js'
 
 // =============================================================
 // PORTAL ADMIN — Halaman 1: Dashboard & Daftar Usulan
@@ -35,21 +36,16 @@ export function klaimIndeksasi(u) {
 // Sinta 6, Pengelola OJS) menghasilkan null dan tidak dijumlahkan.
 export function estimasiNominal(u) {
   const d = u.data || {}
+  const besaran = ambilBesaran()
   if (u.kategoriId === 'jurnal') {
     const p = String(d.peringkatJurnal || '')
-    if (/Q1/.test(p)) return 45000000
-    if (/Q2/.test(p)) return 40000000
-    if (/Q3/.test(p)) return 20000000
-    if (/Sinta 2/.test(p)) return 8000000
-    if (/Sinta 3/.test(p)) return 3500000
-    if (/Sinta 4/.test(p)) return 2000000
-    if (/Sinta 5/.test(p)) return 1500000
-    return null
+    const kode = /Q1/.test(p) ? 'Q1' : /Q2/.test(p) ? 'Q2' : /Q3/.test(p) ? 'Q3'
+      : /Sinta 2/.test(p) ? 'Sinta 2' : /Sinta 3/.test(p) ? 'Sinta 3'
+      : /Sinta 4/.test(p) ? 'Sinta 4' : /Sinta 5/.test(p) ? 'Sinta 5' : null
+    return kode ? (besaran.jurnal[kode] ?? null) : null
   }
   if (u.kategoriId === 'buku') {
-    if (d.jenisBuku === 'Buku Ajar') return 4000000
-    if (d.jenisBuku) return 3000000
-    return null
+    return d.jenisBuku ? (besaran.buku[d.jenisBuku] ?? null) : null
   }
   if (u.kategoriId === 'seminar') {
     const n = parseInt(String(d.biayaPendaftaran || '').replace(/\D/g, ''), 10)
@@ -182,7 +178,7 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
       <div className="pa-head">
         <div>
           <h1>Semua Usulan</h1>
-          <p className="lead">Portal Admin P3M — pantau antrean, saring, lalu periksa usulan pada workspace split-screen.</p>
+          <p className="lead">Portal Tim Publikasi Ilmiah — pantau antrean, saring, lalu periksa usulan pada workspace split-screen.</p>
         </div>
       </div>
 
