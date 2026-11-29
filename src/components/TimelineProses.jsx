@@ -1,10 +1,11 @@
 import { statusInfo } from '../data/akses.js'
 import { formatTanggalId } from '../utils/format.js'
 
-// Section timeline pada halaman Detail Usulan: (1) alur proses sesuai flowchart
-// pengelolaan usulan P3M, dan (2) timeline waktu nyata milik satu
-// usulan dari riwayat prosesnya - sebagai transparansi waktu dari
-// usulan diajukan hingga diterima/ditolak.
+// Komponen timeline pada modal halaman Detail Usulan: (1) TimelineProses
+// memuat alur proses sesuai flowchart pengelolaan usulan P3M, dan
+// (2) RiwayatWaktu memuat timeline waktu nyata milik satu usulan
+// dari riwayat prosesnya - sebagai transparansi waktu dari usulan
+// diajukan hingga diterima/ditolak.
 export const TAHAP_FLOWCHART = [
   { id: 'pengajuan', label: 'Pengajuan Usulan', aktor: 'Pengusul' },
   { id: 'verifikasi', label: 'Verifikasi Tim Publikasi Ilmiah', aktor: 'Tim Publikasi Ilmiah' },
@@ -38,8 +39,7 @@ export default function TimelineProses({ record }) {
   const aktif = indeksTahapAktif(record)
   const ditolak = record?.status === 'ditolak'
   return (
-    <div style={{ marginTop: 26 }}>
-      <h2>Timeline &amp; Transparansi Proses</h2>
+    <div>
       <p className="petunjuk">
         Alur pengelolaan usulan sesuai flowchart P3M POLNES - dari pengajuan hingga pencairan.
         Tahap yang sedang berjalan pada usulan ini ditandai.
@@ -57,29 +57,31 @@ export default function TimelineProses({ record }) {
         })}
       </ol>
       {ditolak && <p className="error-text">Usulan ini berstatus Ditolak - proses berhenti pada tahap verifikasi/persetujuan.</p>}
-
-      {record ? (
-        <>
-          <h3 style={{ marginTop: 20 }}>Riwayat Waktu - {record.judul}</h3>
-          <ul className="timeline">
-            {(record.riwayat || []).map((r, i) => (
-              <li key={i} className="timeline-item">
-                <span className="timeline-titik" />
-                <div>
-                  <strong>{labelRiwayat(r.status)}</strong>
-                  <div className="usulan-meta">
-                    <span>{formatTanggalId(String(r.waktu).slice(0, 10))} pukul {String(r.waktu).slice(11, 16).replace(':', '.')} WIB</span>
-                    <span>oleh {r.oleh}</span>
-                  </div>
-                  {r.catatan && <div className="catatan-box" style={{ margin: '4px 0 0' }}>{r.catatan}</div>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className="petunjuk">Belum ada usulan untuk ditampilkan riwayat waktunya.</p>
-      )}
     </div>
+  )
+}
+
+// Riwayat waktu satu usulan dari riwayat prosesnya — ditampilkan
+// pada modal "Riwayat Usulan" di halaman Detail Usulan.
+export function RiwayatWaktu({ record }) {
+  if (!record) {
+    return <p className="petunjuk">Belum ada usulan untuk ditampilkan riwayat waktunya.</p>
+  }
+  return (
+    <ul className="timeline">
+      {(record.riwayat || []).map((r, i) => (
+        <li key={i} className="timeline-item">
+          <span className="timeline-titik" />
+          <div>
+            <strong>{labelRiwayat(r.status)}</strong>
+            <div className="usulan-meta">
+              <span>{formatTanggalId(String(r.waktu).slice(0, 10))} pukul {String(r.waktu).slice(11, 16).replace(':', '.')} WIB</span>
+              <span>oleh {r.oleh}</span>
+            </div>
+            {r.catatan && <div className="catatan-box" style={{ margin: '4px 0 0' }}>{r.catatan}</div>}
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

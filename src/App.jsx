@@ -138,7 +138,8 @@ export default function App() {
         onToggleLansia={() => { const v = !modeLansia; setModeLansia(v); simpanModeLansia(v); toastSukses(v ? 'Mode Ramah Lansia aktif: teks dan tombol diperbesar.' : 'Mode Ramah Lansia dimatikan.') }}
         onGantiPeran={gantiPeran}
         onUpdateProfil={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('profil') }}
-        onUpdatePassword={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('password') }} />
+        onUpdatePassword={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('password') }}
+        usulan={daftar} onBukaDetail={(id) => setDetailId(id)} />
       {!user ? (
         <main className="container">
           <LoginPage onLogin={(u) => { setUser({ ...u, peran: u.peran || 'pengusul' }); setHalaman('beranda') }} />

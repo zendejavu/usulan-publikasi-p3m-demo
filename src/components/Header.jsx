@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PERAN_LABEL } from '../data/akses.js'
+import { formatTanggalId } from '../utils/format.js'
+import { bangunNotifikasi } from '../utils/notifikasiDaftar.js'
 
 // Top bar aplikasi. Di sisi kanan terdapat:
 // - Tombol dropdown Hak Akses (hanya untuk akun multi-peran): pil
@@ -39,15 +41,34 @@ function IkonPeran({ peran }) {
   )
 }
 
-export default function Header({ user, onLogout, onUpdateProfil, onUpdatePassword, onGantiPeran, modeLansia, onToggleLansia, menuBuka, onToggleMenu }) {
+export default function Header({ user, onLogout, onUpdateProfil, onUpdatePassword, onGantiPeran, modeLansia, onToggleLansia, menuBuka, onToggleMenu, usulan, onBukaDetail }) {
   const [buka, setBuka] = useState(false)
   const [bukaPeran, setBukaPeran] = useState(false)
+  const [bukaNotif, setBukaNotif] = useState(false)
+  const [dibacaPada, setDibacaPada] = useState(() => {
+    try { return localStorage.getItem('p3m-notif-dilihat:' + (user?.email || '')) || '' } catch { return '' }
+  })
+  const [kunciBaru, setKunciBaru] = useState(() => new Set())
+  const notifikasi = useMemo(() => bangunNotifikasi(usulan || []), [usulan])
+  const belumDibaca = notifikasi.filter((n) => n.waktu > dibacaPada).length
+  const alihkanNotif = () => {
+    const membuka = !bukaNotif
+    setBukaNotif(membuka)
+    setBuka(false)
+    setBukaPeran(false)
+    if (membuka) {
+      setKunciBaru(new Set(notifikasi.filter((n) => n.waktu > dibacaPada).map((n) => n.kunci)))
+      const kini = new Date().toISOString()
+      setDibacaPada(kini)
+      try { localStorage.setItem('p3m-notif-dilihat:' + (user?.email || ''), kini) } catch { /* abaikan */ }
+    }
+  }
   useEffect(() => {
-    if (!buka && !bukaPeran) return
-    const tutup = (e) => { if (e.key === 'Escape') { setBuka(false); setBukaPeran(false) } }
+    if (!buka && !bukaPeran && !bukaNotif) return
+    const tutup = (e) => { if (e.key === 'Escape') { setBuka(false); setBukaPeran(false); setBukaNotif(false) } }
     document.addEventListener('keydown', tutup)
     return () => document.removeEventListener('keydown', tutup)
-  }, [buka, bukaPeran])
+  }, [buka, bukaPeran, bukaNotif])
   function pilih(fn) {
     setBuka(false)
     if (fn) fn()
@@ -73,10 +94,37 @@ export default function Header({ user, onLogout, onUpdateProfil, onUpdatePasswor
           <div className="header-title">Usulan Bantuan Publikasi Ilmiah - Tahun 2026</div>
           {user && (
             <div className="header-aksi">
+              <div className="notif-wrap">
+                <button type="button" className="notif-btn" onClick={alihkanNotif}
+                  aria-haspopup="menu" aria-expanded={bukaNotif}
+                  title="Notifikasi proses usulan" aria-label="Notifikasi proses usulan">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                  {belumDibaca > 0 && <span className="notif-badge">{belumDibaca > 9 ? '9+' : belumDibaca}</span>}
+                </button>
+                {bukaNotif && (
+                  <>
+                    <div className="dropdown-backdrop" onClick={() => setBukaNotif(false)} />
+                    <div className="notif-menu" role="menu" aria-label="Notifikasi proses usulan">
+                      <div className="notif-menu-head">Notifikasi</div>
+                      {notifikasi.length === 0 ? (
+                        <p className="notif-kosong">Belum ada notifikasi.</p>
+                      ) : notifikasi.map((n) => (
+                        <button key={n.kunci} type="button" role="menuitem"
+                          className={'notif-item' + (kunciBaru.has(n.kunci) ? ' baru' : '')}
+                          onClick={() => { setBukaNotif(false); if (onBukaDetail) onBukaDetail(n.idUsulan) }}>
+                          <strong>{n.label}</strong>
+                          <span className="notif-judul">{n.judul}</span>
+                          <span className="notif-meta">{n.nomor ? n.nomor + ' · ' : ''}{formatTanggalId(String(n.waktu).slice(0, 10))} pukul {String(n.waktu).slice(11, 16).replace(':', '.')} WIB{n.oleh ? ' · oleh ' + n.oleh : ''}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
               {daftarPeran.length > 1 && (
                 <div className="peran-wrap">
                   <button type="button" className={'peran-btn peran-' + user.peran} aria-haspopup="menu" aria-expanded={bukaPeran}
-                    onClick={() => { setBukaPeran((b) => !b); setBuka(false) }}
+                    onClick={() => { setBukaPeran((b) => !b); setBuka(false); setBukaNotif(false) }}
                     title="Ubah hak akses aktif" aria-label={'Hak akses aktif: ' + (PERAN_LABEL[user.peran] || user.peran)}>
                     <span className="peran-ikon"><IkonPeran peran={user.peran} /></span>
                     <span className="peran-teks">
@@ -115,7 +163,7 @@ export default function Header({ user, onLogout, onUpdateProfil, onUpdatePasswor
                 </div>
               )}
               <div className="user-menu-wrap">
-                <button type="button" className="user-chip-btn" onClick={() => { setBuka((b) => !b); setBukaPeran(false) }}
+                <button type="button" className="user-chip-btn" onClick={() => { setBuka((b) => !b); setBukaPeran(false); setBukaNotif(false) }}
                   aria-haspopup="menu" aria-expanded={buka} title={user.nama} aria-label={'Menu pengguna ' + user.nama}>
                   <span className="user-chip-ikon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>

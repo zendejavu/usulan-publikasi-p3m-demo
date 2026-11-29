@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import StatusBadge from '../components/StatusBadge.jsx'
-import TimelineProses from '../components/TimelineProses.jsx'
+import TimelineProses, { RiwayatWaktu } from '../components/TimelineProses.jsx'
 import { FIELD_IDENTITAS, FIELD_PER_KATEGORI, KATEGORI } from '../data/skema.js'
 import { statusInfo } from '../data/akses.js'
 import { formatTanggalId } from '../utils/format.js'
@@ -51,6 +51,13 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
   const [lihat, setLihat] = useState('')
   const [filePanel, setFilePanel] = useState(null)
   const [muatPanel, setMuatPanel] = useState(false)
+  const [modalProses, setModalProses] = useState('')
+  useEffect(() => {
+    if (!modalProses) return
+    const tutup = (e) => { if (e.key === 'Escape') setModalProses('') }
+    document.addEventListener('keydown', tutup)
+    return () => document.removeEventListener('keydown', tutup)
+  }, [modalProses])
 
   useEffect(() => {
     let hidup = true
@@ -116,7 +123,25 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
         perubahan hanya dapat dilakukan selama usulan berstatus Draft atau Usulan Diperbaiki.
       </p>
 
-      <TimelineProses record={rec} />
+      <div className="aksi-row dt-tombol-proses">
+        <button type="button" className="btn sekunder" onClick={() => setModalProses('timeline')}>Timeline Proses Usulan</button>
+        <button type="button" className="btn sekunder" onClick={() => setModalProses('riwayat')}>Riwayat Usulan</button>
+      </div>
+      {modalProses && (
+        <div className="ud-overlay" onClick={() => setModalProses('')}>
+          <div className="modal-panel" role="dialog" aria-modal="true"
+            aria-label={modalProses === 'timeline' ? 'Timeline Proses Usulan' : 'Riwayat Usulan'}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="modal-panel-head">
+              <h2>{modalProses === 'timeline' ? 'Timeline Proses Usulan' : 'Riwayat Usulan'}</h2>
+              <button type="button" className="modal-tutup" onClick={() => setModalProses('')} aria-label="Tutup modal">×</button>
+            </div>
+            <div className="modal-panel-isi">
+              {modalProses === 'timeline' ? <TimelineProses record={rec} /> : <RiwayatWaktu record={rec} />}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="fu-seksi">
         <h3 className="fu-seksi-judul"><span className="fu-seksi-no">1</span> Ringkasan Usulan</h3>
