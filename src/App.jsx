@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Header from './components/Header.jsx'
+import { migrasiSekali } from './services/migrasiDb.js'
+import { mulaiSinkron } from './services/syncEngine.js'
 import Sidebar from './components/Sidebar.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import BerandaPage from './pages/BerandaPage.jsx'
@@ -36,6 +38,11 @@ import {
 // Setelah login, tampilan memakai Sidebar dengan menu sesuai hak akses
 // (Pengusul / Tim Publikasi Ilmiah / Ketua P3M).
 export default function App() {
+  // Fase 2: migrasi localStorage → IndexedDB sekali jalan, lalu
+  // nyalakan Sync Engine (offline-first + Outbox).
+  useEffect(() => {
+    migrasiSekali().catch(() => {}).finally(() => mulaiSinkron())
+  }, [])
   const [user, setUser] = useState(() => {
     const u = userAktif()
     if (!u) return null

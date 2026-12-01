@@ -7,6 +7,8 @@
 // - Pengaturan Waktu Submisi: batas periode pengusul dapat mengirim
 //   usulan, diatur Admin melalui menu Atur Waktu Submisi.
 import { JURUSAN_PRODI } from '../data/jurusanProdi.js'
+import { catatOperasi } from './outbox.js'
+import { cerminkanMaster, cerminkanPengaturan } from '../db/dbTerbit.js'
 
 const KUNCI_MASTER = 'p3m-master-jurusan-prodi'
 const KUNCI_WAKTU = 'p3m-pengaturan-submisi'
@@ -30,6 +32,8 @@ export function ambilMasterJurusanProdi() {
 
 export function simpanMasterJurusanProdi(data) {
   simpanKunci(KUNCI_MASTER, JSON.stringify(data))
+  cerminkanMaster(data)
+  void catatOperasi('master', 'update', { kunci: 'jurusanProdi', nilai: data }, { entitasId: 'jurusanProdi' })
 }
 
 /** Master > Jurusan: hanya mengubah nama jurusan. */
@@ -78,6 +82,8 @@ export function ambilPengaturanSubmisi() {
 
 export function simpanPengaturanSubmisi(pengaturan) {
   simpanKunci(KUNCI_WAKTU, JSON.stringify(pengaturan))
+  cerminkanPengaturan('periode', pengaturan)
+  void catatOperasi('periode', 'update', { kunci: 'periode', nilai: pengaturan }, { entitasId: 'periode' })
 }
 
 export function tanggalLokal(d = new Date()) {

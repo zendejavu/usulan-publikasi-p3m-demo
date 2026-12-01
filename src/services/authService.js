@@ -12,6 +12,7 @@
 // dataset bawaan tanpa mengubah file users.js. Pada versi produksi,
 // seluruh mekanisme ini WAJIB dipindah ke server (backend P3M).
 import { USERS } from '../data/users.js'
+import { catatOperasi } from './outbox.js'
 
 const KUNCI_SESI = 'p3m-user-aktif'
 const KUNCI_PROFIL = 'p3m-profil-override'
@@ -84,6 +85,7 @@ export function setPeranUser(email, peran) {
   const peta = bacaPeta(KUNCI_PERAN)
   peta[e] = peran
   simpanPeta(KUNCI_PERAN, peta)
+  void catatOperasi('users', 'update', { email: e, peran }, { entitasId: e })
   return { ok: true, user: cariUser(e) }
 }
 
@@ -95,6 +97,7 @@ export function setStatusUser(email, status) {
   const peta = bacaPeta(KUNCI_STATUS)
   peta[e] = status
   simpanPeta(KUNCI_STATUS, peta)
+  void catatOperasi('users', 'update', { email: e, status }, { entitasId: e })
   return { ok: true, user: cariUser(e) }
 }
 
@@ -120,6 +123,7 @@ export function tambahUserBaru(data) {
   simpanPeta(KUNCI_TAMBAHAN, peta)
   const hapus = bacaPeta(KUNCI_HAPUS)
   if (hapus[email]) { delete hapus[email]; simpanPeta(KUNCI_HAPUS, hapus) }
+  void catatOperasi('users', 'create', { ...user }, { entitasId: email })
   return { ok: true, user: cariUser(email) }
 }
 
@@ -141,6 +145,7 @@ export function hapusUser(email) {
     peta[e] = true
     simpanPeta(KUNCI_HAPUS, peta)
   }
+  void catatOperasi('users', 'delete', { email: e }, { entitasId: e })
   return { ok: true }
 }
 
@@ -179,6 +184,7 @@ export function perbaruiProfil(email, data) {
   }
   peta[e] = { ...(peta[e] || {}), ...bersih }
   simpanPeta(KUNCI_PROFIL, peta)
+  void catatOperasi('users', 'update', { email: e, ...bersih }, { entitasId: e })
   return cariUser(e)
 }
 

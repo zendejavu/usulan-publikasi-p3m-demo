@@ -14,6 +14,8 @@ const API_URL = import.meta.env?.VITE_API_URL
 const KUNCI = 'usulan-p3m-polnes-v2'
 
 import { kirimNotifikasi } from './notifikasiService.js'
+import { catatOperasi } from './outbox.js'
+import { cerminkanUsulan } from '../db/dbTerbit.js'
 
 const rpRingkas = (n) => 'Rp' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
@@ -230,8 +232,11 @@ export async function kirimUsulan(payload, idAda = null) {
       Object.assign(rec, ringkasanDari(payload), {
         data: payload, status: 'terkirim', catatan: '', diubah: now,
       })
+      rec.version = (rec.version || 1) + 1
       tambahRiwayat(rec, 'terkirim', payload.namaLengkap || payload.email, 'Usulan dikirim' + (kirimPertama ? '.' : ' ulang setelah perbaikan.'))
       tulisSemua(records)
+      cerminkanUsulan(rec)
+      void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'terkirim', catatanRiwayat: { status: 'terkirim', oleh: payload.namaLengkap || payload.email, catatan: '' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
       void kirimNotifikasi('terkirim', rec)
       return { nomorRegistrasi: rec.nomor, status: 'Menunggu Verifikasi Administrasi' }
     }
@@ -244,8 +249,11 @@ export async function kirimUsulan(payload, idAda = null) {
     dibuat: now, diubah: now, data: payload, riwayat: [],
   }
   tambahRiwayat(rec, 'terkirim', payload.namaLengkap || payload.email, 'Usulan dikirim.')
+  rec.version = 1
   records.push(rec)
   tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'create', { ...rec }, { entitasId: rec.id, versiBasis: 0 })
   void kirimNotifikasi('terkirim', rec)
   return { nomorRegistrasi: rec.nomor, status: 'Menunggu Verifikasi Administrasi' }
 }
@@ -260,8 +268,11 @@ export function simpanDraft(payload, idAda = null) {
     const rec = records.find((r) => r.id === idAda)
     if (rec) {
       Object.assign(rec, ringkasanDari(payload), { data: payload, diubah: now })
+      rec.version = (rec.version || 1) + 1
       tambahRiwayat(rec, rec.status, payload.namaLengkap || payload.email, 'Perubahan disimpan.')
       tulisSemua(records)
+      cerminkanUsulan(rec)
+      void catatOperasi('usulan', 'update', { ...rec }, { entitasId: rec.id, versiBasis: rec.version - 1 })
       return rec
     }
   }
@@ -273,13 +284,38 @@ export function simpanDraft(payload, idAda = null) {
     dibuat: now, diubah: now, data: payload,
     riwayat: [{ waktu: now, status: 'draft', oleh: payload.namaLengkap || payload.email || 'Pengusul', catatan: 'Draft disimpan.' }],
   }
+  rec.version = 1
   records.push(rec)
   tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'create', { ...rec }, { entitasId: rec.id, versiBasis: 0 })
   return rec
 }
 
 export function ambilSemuaUsulan() {
-  return bacaSemua()
+  // Record terhapus lunak (deletedAt terisi) tidak ditampilkan — Fase 2.
+  return bacaSemua().filter((r) => !r.deletedAt)
+}
+
+// Terapkan perubahan dari server (hasil Sync pull) ke penyimpanan
+// lokal TANPA mencatat operasi Outbox (mencegah gema sinkronisasi).
+export function terapkanPerubahanServer(daftarServer) {
+  if (!Array.isArray(daftarServer) || !daftarServer.length) return
+  const records = bacaSemua()
+  for (const srv of daftarServer) {
+    const id = srv.kode_record || srv.id
+    if (!id) continue
+    const lokal = {
+      ...srv, id,
+      deletedAt: srv.deleted_at || srv.deletedAt || null,
+      version: srv.version || 1,
+      diubah: srv.updated_at || srv.diubah || new Date().toISOString(),
+    }
+    const i = records.findIndex((r) => r.id === id)
+    if (i >= 0) records[i] = { ...records[i], ...lokal }
+    else records.push(lokal)
+  }
+  tulisSemua(records)
 }
 
 // Menandai usulan sedang diperiksa seorang admin/verifikator (status
@@ -291,6 +327,8 @@ export function tandaiDiperiksa(id, oleh) {
   if (!rec) return
   rec.diperiksa = { oleh: oleh || 'Tim Publikasi Ilmiah', waktu: new Date().toISOString() }
   tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'update', { ...rec }, { entitasId: rec.id, versiBasis: rec.version || 1 })
 }
 
 export function ubahStatusUsulan(id, status, catatan, oleh) {
@@ -302,8 +340,11 @@ export function ubahStatusUsulan(id, status, catatan, oleh) {
   rec.catatan = catatan || ''
   if (status !== 'diterima') { rec.disetujuiKetua = false; rec.tanggalKetua = '' }
   rec.diubah = new Date().toISOString()
+  rec.version = (rec.version || 1) + 1
   tambahRiwayat(rec, status, oleh || 'Tim Publikasi Ilmiah', catatan || '')
   tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'status', { ...rec, statusBaru: status, catatanRiwayat: { status, oleh: oleh || 'Tim Publikasi Ilmiah', catatan: catatan || '' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
   void kirimNotifikasi(status, rec, { catatan: catatan || '' })
 }
 
@@ -315,8 +356,11 @@ export function setujuiUsulanKetua(id, oleh) {
   rec.disetujuiKetua = true
   rec.tanggalKetua = new Date().toISOString().slice(0, 10)
   rec.diubah = new Date().toISOString()
+  rec.version = (rec.version || 1) + 1
   tambahRiwayat(rec, 'disetujui', oleh || 'Ketua P3M', 'Disetujui Ketua P3M.')
   tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'disetujui', catatanRiwayat: { status: 'disetujui', oleh: oleh || 'Ketua P3M', catatan: 'Disetujui Ketua P3M.' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
   void kirimNotifikasi('disetujui', rec)
 }
 
@@ -347,10 +391,15 @@ export function terbitkanSk(ids, info, oleh) {
     rec.diubah = new Date().toISOString()
     tambahRiwayat(rec, 'sk', oleh || 'Tim Publikasi Ilmiah',
       'SK Direktur diterbitkan: ' + (info.nomor || '-') + ' (' + (info.batch || '-') + ').')
+    rec.version = (rec.version || 1) + 1
     tertandai.push(rec)
     n++
   }
   tulisSemua(records)
+  for (const rec of tertandai) {
+    cerminkanUsulan(rec)
+    void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'sk', catatanRiwayat: { status: 'sk', oleh: oleh || 'Tim Publikasi Ilmiah', catatan: 'SK Direktur diterbitkan: ' + (info.nomor || '-') } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
+  }
   for (const rec of tertandai) {
     void kirimNotifikasi('sk', rec, {
       nomorSk: rec.sk.nomor, batch: rec.sk.batch, nominal: rpRingkas(rec.sk.nominal),
@@ -359,6 +408,17 @@ export function terbitkanSk(ids, info, oleh) {
   return n
 }
 
+// Hapus LUNAK (Fase 2): record ditandai deletedAt dan tetap
+// tersimpan agar penghapusan ikut tersinkron ke server/perangkat
+// lain; ambilSemuaUsulan menyaringnya dari tampilan.
 export function hapusUsulan(id) {
-  tulisSemua(bacaSemua().filter((r) => r.id !== id))
+  const records = bacaSemua()
+  const rec = records.find((r) => r.id === id)
+  if (!rec) return
+  rec.deletedAt = new Date().toISOString()
+  rec.version = (rec.version || 1) + 1
+  rec.diubah = new Date().toISOString()
+  tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'delete', { ...rec }, { entitasId: rec.id, versiBasis: rec.version - 1 })
 }

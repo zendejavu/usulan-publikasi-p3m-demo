@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MENU_SIDEBAR, PERAN_LABEL } from '../data/akses.js'
+import IndikatorSinkron from './IndikatorSinkron.jsx'
 
 // Sidebar dengan menu yang berbeda untuk tiap hak akses
 // (Pengusul, Tim Publikasi Ilmiah, Ketua P3M). Item menu dapat berupa grup
@@ -49,6 +50,7 @@ export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = fal
           )
         })}
       </nav>
+      <div className="side-sinkron"><IndikatorSinkron /></div>
     </aside>
   )
 }

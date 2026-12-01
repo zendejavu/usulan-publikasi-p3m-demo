@@ -1006,3 +1006,12 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .header-inner { gap: 8px; padding: 10px 12px; }
   .header-aksi { gap: 8px; }
 }
+
+/* Indikator sinkronisasi Fase 2 (kaki sidebar) */
+.side-sinkron { padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.16); margin-top: auto; }
+.indikator-sinkron { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #D1FAE5; }
+.sinkron-titik { width: 9px; height: 9px; border-radius: 50%; background: #34D399; flex: none; }
+.sinkron-offline .sinkron-titik { background: #F59E0B; }
+.sinkron-menyinkronkan .sinkron-titik { background: #38BDF8; }
+.sinkron-menunggu .sinkron-titik { background: #FBBF24; }
+.sinkron-lokal .sinkron-titik { background: #A7F3D0; }

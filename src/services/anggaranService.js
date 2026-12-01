@@ -1,3 +1,5 @@
+import { catatOperasi } from './outbox.js'
+import { cerminkanPengaturan } from '../db/dbTerbit.js'
 // Layanan Anggaran & Besaran Bantuan Publikasi — dikelola khusus
 // oleh hak akses admin (Tim Publikasi Ilmiah). Dua data:
 //   1. ANGGARAN: total dana yang tersedia per kategori bantuan,
@@ -7,13 +9,77 @@
 //      nominal (Semua Usulan, Persetujuan) dan teks plafon pada
 //      Modal Kategori yang dilihat pengusul.
 // Nilai awal BESARAN = plafon terverifikasi SK Bantuan Publikasi
-// No. 046/PL7/PI/2026. Data tersimpan di localStorage peramban;
-// perubahan tidak mengubah SK yang sudah terbit.
+// No. 046/PL7/PI/2026. Nilai awal ANGGARAN = ketentuan jenis
+// bantuan dan total anggaran yang ditetapkan Arsan pada
+// 2 Des 2026 (total keseluruhan Rp1.651.500.000). Data tersimpan
+// di localStorage peramban; perubahan tidak mengubah SK yang
+// sudah terbit.
 
 const KUNCI_ANGGARAN = 'p3m-anggaran-publikasi'
 const KUNCI_BESARAN = 'p3m-besaran-bantuan'
 
-export const ANGGARAN_AWAL = { jurnal: 0, buku: 0, seminar: 0, ojs: 0 }
+// Delapan jenis bantuan pada menu Anggaran Publikasi. Setiap jenis
+// terhubung ke satu kategori usulan (kategoriId) agar kolom
+// Terpakai dapat dihitung otomatis dari SK yang terbit; rincian
+// pemetaan per usulan ada pada jenisBantuanDariUsulan di bawah.
+export const JENIS_BANTUAN = [
+  { id: 'jurnal-nasional', label: 'Hibah Publikasi Nasional Terakreditasi', kategoriId: 'jurnal' },
+  { id: 'jurnal-internasional', label: 'Hibah Publikasi Internasional Terindeks', kategoriId: 'jurnal' },
+  { id: 'seminar-nasional', label: 'Seminar Nasional', kategoriId: 'seminar' },
+  { id: 'seminar-internasional', label: 'Seminar Internasional', kategoriId: 'seminar' },
+  { id: 'jurnal-polnes', label: 'Bantuan Penerbitan Jurnal Polnes', kategoriId: 'ojs' },
+  { id: 'jurnal-polnes-terakreditasi', label: 'Bantuan Penerbitan Jurnal Polnes Terakreditasi', kategoriId: 'ojs' },
+  { id: 'buku-isbn', label: 'Bantuan Penerbitan Buku ber-ISBN', kategoriId: 'buku' },
+  { id: 'jurnal-pengabdian', label: 'Bantuan Penerbitan Jurnal Pengabdian Masyarakat', kategoriId: 'ojs' },
+]
+
+export const ANGGARAN_AWAL = {
+  'jurnal-nasional': 90000000,
+  'jurnal-internasional': 625000000,
+  'seminar-nasional': 27000000,
+  'seminar-internasional': 575000000,
+  'jurnal-polnes': 63000000,
+  'jurnal-polnes-terakreditasi': 52000000,
+  'buku-isbn': 200000000,
+  'jurnal-pengabdian': 19500000,
+}
+
+// Memetakan satu usulan ber-SK ke jenis bantuan untuk perhitungan
+// Terpakai pada halaman Anggaran Publikasi:
+// - Jurnal: peringkat jurnal menentukan nasional (Sinta) atau
+//   internasional (Scopus/DOAJ/WoS/terindeks lainnya).
+// - Seminar: tingkat seminar pada data usulan.
+// - Buku: seluruhnya Bantuan Penerbitan Buku ber-ISBN.
+// - Pengelola OJS: nama jurnal yang memuat unsur pengabdian
+//   masyarakat masuk Jurnal Pengabdian Masyarakat; jurnal
+//   terakreditasi (selain belum terakreditasi) masuk Jurnal Polnes
+//   Terakreditasi; sisanya masuk Jurnal Polnes.
+// Mengembalikan null bila data usulan tidak cukup untuk
+// diklasifikasikan (halaman menampilkan catatan khusus untuk itu).
+export function jenisBantuanDariUsulan(u) {
+  const d = (u && u.data) || {}
+  if (!u) return null
+  if (u.kategoriId === 'jurnal') {
+    const p = String(d.peringkatJurnal || '')
+    // "Internasional" memuat kata "nasional" — periksa internasional dulu.
+    if (/internasional|scopus|doaj|web of science|terindeks/i.test(p)) return 'jurnal-internasional'
+    if (/nasional|sinta/i.test(p)) return 'jurnal-nasional'
+    return null
+  }
+  if (u.kategoriId === 'seminar') {
+    return /internasional/i.test(String(d.tingkatSeminar || ''))
+      ? 'seminar-internasional' : 'seminar-nasional'
+  }
+  if (u.kategoriId === 'buku') return 'buku-isbn'
+  if (u.kategoriId === 'ojs') {
+    const nama = String(d.namaJurnalOjs || u.judul || '')
+    if (/pengabdian|abdimas|pemberdayaan/i.test(nama)) return 'jurnal-pengabdian'
+    const akr = String(d.akreditasiOjs || '')
+    if (akr && !/belum terakreditasi/i.test(akr)) return 'jurnal-polnes-terakreditasi'
+    return 'jurnal-polnes'
+  }
+  return null
+}
 
 export const BESARAN_AWAL = {
   jurnal: {
@@ -53,12 +119,23 @@ function tulis(kunci, nilai) {
 }
 
 export function ambilAnggaran() { return baca(KUNCI_ANGGARAN, ANGGARAN_AWAL) }
-export function simpanAnggaran(anggaran) { tulis(KUNCI_ANGGARAN, anggaran) }
+export function simpanAnggaran(anggaran) {
+  tulis(KUNCI_ANGGARAN, anggaran)
+  cerminkanPengaturan('anggaran', anggaran)
+  void catatOperasi('pengaturan', 'update', { kunci: 'anggaran', nilai: anggaran }, { entitasId: 'anggaran' })
+}
 export function ambilBesaran() { return baca(KUNCI_BESARAN, BESARAN_AWAL) }
-export function simpanBesaran(besaran) { tulis(KUNCI_BESARAN, besaran) }
+export function simpanBesaran(besaran) {
+  tulis(KUNCI_BESARAN, besaran)
+  cerminkanPengaturan('besaran', besaran)
+  void catatOperasi('pengaturan', 'update', { kunci: 'besaran', nilai: besaran }, { entitasId: 'besaran' })
+}
 export function resetBesaran() {
   try { localStorage.removeItem(KUNCI_BESARAN) } catch { /* abaikan */ }
-  return salinDalam(BESARAN_AWAL)
+  const awal = salinDalam(BESARAN_AWAL)
+  cerminkanPengaturan('besaran', awal)
+  void catatOperasi('pengaturan', 'update', { kunci: 'besaran', nilai: awal }, { entitasId: 'besaran' })
+  return awal
 }
 
 function rp(n) { return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID') }
