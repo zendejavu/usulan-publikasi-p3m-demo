@@ -7,13 +7,13 @@ export const KATEGORI = [
     id: 'jurnal',
     label: 'Jurnal - Penulis Artikel',
     deskripsi: 'Bantuan publikasi artikel pada jurnal nasional terakreditasi / internasional bereputasi.',
-    plafon: 'Scopus Q1 Rp45.000.000 - Q2 Rp40.000.000 - Q3 Rp20.000.000 - Sinta 2 Rp8.000.000 - Sinta 3 Rp3.500.000 - Sinta 4 Rp2.000.000 - Sinta 5 Rp1.500.000',
+    plafon: 'Scopus Q1 Rp45.000.000 - Q2 Rp40.000.000 - Q3 Rp20.000.000 - Q4 Rp15.000.000 - Sinta 1 Rp10.000.000 - Sinta 2 Rp8.000.000 - Sinta 3 Rp3.500.000 - Sinta 4 Rp2.000.000 - Sinta 5 Rp1.500.000 - Sinta 6 Rp1.500.000',
   },
   {
     id: 'ojs',
     label: 'Jurnal - Pengelola OJS',
     deskripsi: 'Bantuan pengelolaan jurnal internal POLNES, per terbitan (volume/nomor).',
-    plafon: 'Rp3.500.000-Rp6.500.000 per terbitan (penentu nominal ditetapkan P3M)',
+    plafon: 'Bantuan Penerbitan Jurnal Polnes Rp3.500.000 - Bantuan Penerbitan Jurnal Polnes Terakreditasi Rp6.500.000 per terbitan (penentu nominal ditetapkan P3M)',
   },
   {
     id: 'buku',

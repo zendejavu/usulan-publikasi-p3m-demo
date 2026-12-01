@@ -7,10 +7,13 @@ const BARIS_JURNAL = [
   ['Q1', 'Jurnal Internasional Bereputasi Scopus Q1'],
   ['Q2', 'Jurnal Internasional Bereputasi Scopus Q2'],
   ['Q3', 'Jurnal Internasional Bereputasi Scopus Q3'],
+  ['Q4', 'Jurnal Internasional Bereputasi Scopus Q4'],
+  ['Sinta 1', 'Jurnal Nasional Terakreditasi Sinta 1'],
   ['Sinta 2', 'Jurnal Nasional Terakreditasi Sinta 2'],
   ['Sinta 3', 'Jurnal Nasional Terakreditasi Sinta 3'],
   ['Sinta 4', 'Jurnal Nasional Terakreditasi Sinta 4'],
   ['Sinta 5', 'Jurnal Nasional Terakreditasi Sinta 5'],
+  ['Sinta 6', 'Jurnal Nasional Terakreditasi Sinta 6'],
 ]
 const BARIS_BUKU = ['Buku Ajar', 'Buku Monograf', 'Buku Referensi']
 
@@ -18,7 +21,9 @@ const BARIS_BUKU = ['Buku Ajar', 'Buku Monograf', 'Buku Referensi']
 // besaran nilai bantuan untuk tiap jenis publikasi. Nilai yang
 // tersimpan menjadi acuan estimasi nominal pada Semua Usulan dan
 // Persetujuan Ketua, serta informasi plafon pada jendela pilihan
-// kategori yang dilihat pengusul. Nilai awal mengikuti SK 046/2026.
+// kategori yang dilihat pengusul. Nilai awal mengikuti SK 046/2026
+// ditambah ketetapan 2 Des 2026 (Scopus Q4, Sinta 1, Sinta 6, dan
+// nama besaran OJS mengikuti jenis bantuan Jurnal Polnes).
 export default function BesaranPage() {
   const [nilai, setNilai] = useState(() => ambilBesaran())
   const ubah = (grup, kunci, n) => setNilai((v) => ({ ...v, [grup]: { ...v[grup], [kunci]: n } }))
@@ -27,9 +32,9 @@ export default function BesaranPage() {
     toastSukses('Besaran nilai bantuan berhasil disimpan dan berlaku sebagai acuan estimasi serta informasi plafon.')
   }
   const kembalikan = () => {
-    if (!window.confirm('Kembalikan seluruh besaran ke nilai awal SK 046/PL7/PI/2026?')) return
+    if (!window.confirm('Kembalikan seluruh besaran ke nilai awal (SK 046/PL7/PI/2026 + ketetapan tambahan 2 Des 2026)?')) return
     setNilai(resetBesaran())
-    toastSukses('Besaran dikembalikan ke nilai awal SK 046.')
+    toastSukses('Besaran dikembalikan ke nilai awal.')
   }
   const baris = (grup, kunci, label) => (
     <div className="besaran-baris" key={grup + '-' + kunci}>
@@ -51,8 +56,9 @@ export default function BesaranPage() {
         <h2>Jurnal</h2>
         {BARIS_JURNAL.map(([kunci, label]) => baris('jurnal', kunci, label))}
         <p className="petunjuk">
-          Peringkat Q4, Sinta 1, dan Sinta 6 belum memiliki besaran terverifikasi pada
-          SK 046 sehingga tidak ditampilkan dan estimasinya kosong.
+          Besaran Scopus Q4, Sinta 1, dan Sinta 6 ditetapkan pada 2 Desember 2026.
+          Peringkat DOAJ / bereputasi lainnya belum memakai besaran tetap sehingga
+          estimasinya kosong.
         </p>
       </section>
       <section className="fu-seksi">
@@ -61,9 +67,13 @@ export default function BesaranPage() {
       </section>
       <section className="fu-seksi">
         <h2>Pengelola OJS</h2>
-        {baris('ojs', 'min', 'Batas bawah per terbitan')}
-        {baris('ojs', 'maks', 'Batas atas per terbitan')}
-        <p className="petunjuk">Nominal akhir per terbitan ditetapkan P3M di antara kedua batas ini.</p>
+        {baris('ojs', 'min', 'Bantuan Penerbitan Jurnal Polnes')}
+        {baris('ojs', 'maks', 'Bantuan Penerbitan Jurnal Polnes Terakreditasi')}
+        <p className="petunjuk">
+          Jurnal yang belum terakreditasi memakai besaran Bantuan Penerbitan Jurnal
+          Polnes; jurnal yang sudah terakreditasi memakai besaran Bantuan Penerbitan
+          Jurnal Polnes Terakreditasi. Nominal akhir per terbitan ditetapkan P3M.
+        </p>
       </section>
       <section className="fu-seksi">
         <h2>Seminar / Prosiding</h2>
@@ -75,7 +85,7 @@ export default function BesaranPage() {
       </section>
       <div className="aksi-row">
         <button type="button" className="btn primer" onClick={simpan}>Simpan Besaran</button>
-        <button type="button" className="btn sekunder" onClick={kembalikan}>Kembalikan ke Nilai Awal SK 046</button>
+        <button type="button" className="btn sekunder" onClick={kembalikan}>Kembalikan ke Nilai Awal</button>
       </div>
     </section>
   )

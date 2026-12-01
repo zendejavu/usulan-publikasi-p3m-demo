@@ -9,7 +9,10 @@ import { cerminkanPengaturan } from '../db/dbTerbit.js'
 //      nominal (Semua Usulan, Persetujuan) dan teks plafon pada
 //      Modal Kategori yang dilihat pengusul.
 // Nilai awal BESARAN = plafon terverifikasi SK Bantuan Publikasi
-// No. 046/PL7/PI/2026. Nilai awal ANGGARAN = ketentuan jenis
+// No. 046/PL7/PI/2026, ditambah ketetapan Arsan 2 Des 2026 untuk
+// Scopus Q4 (Rp15.000.000), Sinta 1 (Rp10.000.000), dan Sinta 6
+// (Rp1.500.000) yang sebelumnya belum terverifikasi pada SK 046.
+// Nilai awal ANGGARAN = ketentuan jenis
 // bantuan dan total anggaran yang ditetapkan Arsan pada
 // 2 Des 2026 (total keseluruhan Rp1.651.500.000). Data tersimpan
 // di localStorage peramban; perubahan tidak mengubah SK yang
@@ -83,8 +86,9 @@ export function jenisBantuanDariUsulan(u) {
 
 export const BESARAN_AWAL = {
   jurnal: {
-    Q1: 45000000, Q2: 40000000, Q3: 20000000,
-    'Sinta 2': 8000000, 'Sinta 3': 3500000, 'Sinta 4': 2000000, 'Sinta 5': 1500000,
+    Q1: 45000000, Q2: 40000000, Q3: 20000000, Q4: 15000000,
+    'Sinta 1': 10000000, 'Sinta 2': 8000000, 'Sinta 3': 3500000,
+    'Sinta 4': 2000000, 'Sinta 5': 1500000, 'Sinta 6': 1500000,
   },
   buku: { 'Buku Ajar': 4000000, 'Buku Monograf': 3000000, 'Buku Referensi': 3000000 },
   ojs: { min: 3500000, maks: 6500000 },
@@ -148,8 +152,10 @@ export function teksPlafon(kategoriId) {
   if (kategoriId === 'jurnal') {
     const j = b.jurnal
     return 'Scopus Q1 ' + rp(j.Q1) + ' - Q2 ' + rp(j.Q2) + ' - Q3 ' + rp(j.Q3)
-      + ' - Sinta 2 ' + rp(j['Sinta 2']) + ' - Sinta 3 ' + rp(j['Sinta 3'])
-      + ' - Sinta 4 ' + rp(j['Sinta 4']) + ' - Sinta 5 ' + rp(j['Sinta 5'])
+      + ' - Q4 ' + rp(j.Q4)
+      + ' - Sinta 1 ' + rp(j['Sinta 1']) + ' - Sinta 2 ' + rp(j['Sinta 2'])
+      + ' - Sinta 3 ' + rp(j['Sinta 3']) + ' - Sinta 4 ' + rp(j['Sinta 4'])
+      + ' - Sinta 5 ' + rp(j['Sinta 5']) + ' - Sinta 6 ' + rp(j['Sinta 6'])
   }
   if (kategoriId === 'buku') {
     const k = b.buku
@@ -157,7 +163,11 @@ export function teksPlafon(kategoriId) {
       + ' - Referensi ' + rp(k['Buku Referensi'])
   }
   if (kategoriId === 'ojs') {
-    return rp(b.ojs.min) + '-' + rp(b.ojs.maks) + ' per terbitan (penentu nominal ditetapkan P3M)'
+    // Kunci min/maks tetap dipakai di data; tampilannya memakai nama
+    // jenis bantuannya (ketetapan Arsan 2 Des 2026).
+    return 'Bantuan Penerbitan Jurnal Polnes ' + rp(b.ojs.min)
+      + ' - Bantuan Penerbitan Jurnal Polnes Terakreditasi ' + rp(b.ojs.maks)
+      + ' per terbitan (penentu nominal ditetapkan P3M)'
   }
   return null
 }

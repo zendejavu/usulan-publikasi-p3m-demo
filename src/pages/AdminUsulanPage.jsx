@@ -31,17 +31,20 @@ export function klaimIndeksasi(u) {
   return '-'
 }
 
-// Estimasi nominal dari klaim — HANYA memakai plafon terverifikasi
-// SK 046/2026. Klaim yang plafonnya belum terverifikasi (Q4, Sinta 1,
-// Sinta 6, Pengelola OJS) menghasilkan null dan tidak dijumlahkan.
+// Estimasi nominal dari klaim — memakai plafon SK 046/2026 ditambah
+// ketetapan Arsan 2 Des 2026 (Scopus Q4, Sinta 1, Sinta 6). Klaim
+// Pengelola OJS belum memakai besaran tetap sehingga menghasilkan
+// null dan tidak dijumlahkan.
 export function estimasiNominal(u) {
   const d = u.data || {}
   const besaran = ambilBesaran()
   if (u.kategoriId === 'jurnal') {
     const p = String(d.peringkatJurnal || '')
     const kode = /Q1/.test(p) ? 'Q1' : /Q2/.test(p) ? 'Q2' : /Q3/.test(p) ? 'Q3'
-      : /Sinta 2/.test(p) ? 'Sinta 2' : /Sinta 3/.test(p) ? 'Sinta 3'
-      : /Sinta 4/.test(p) ? 'Sinta 4' : /Sinta 5/.test(p) ? 'Sinta 5' : null
+      : /Q4/.test(p) ? 'Q4'
+      : /Sinta 1/.test(p) ? 'Sinta 1' : /Sinta 2/.test(p) ? 'Sinta 2' : /Sinta 3/.test(p) ? 'Sinta 3'
+      : /Sinta 4/.test(p) ? 'Sinta 4' : /Sinta 5/.test(p) ? 'Sinta 5'
+      : /Sinta 6/.test(p) ? 'Sinta 6' : null
     return kode ? (besaran.jurnal[kode] ?? null) : null
   }
   if (u.kategoriId === 'buku') {
