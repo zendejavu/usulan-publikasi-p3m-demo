@@ -1020,3 +1020,10 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .beranda-seksi { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
 .beranda-seksi h2 { margin-top: 0; }
 .beranda-seksi .stat-grid { margin-top: 0; margin-bottom: 0; }
+
+/* Filter Rekap & Laporan (2 Des 2026) */
+.rekap-filter { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+.rekap-filter input[type="search"] { flex: 1 1 230px; }
+.rekap-filter select { flex: 1 1 180px; max-width: 300px; }
+.rekap-sk small { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 700px) { .rekap-filter select { max-width: none; } }

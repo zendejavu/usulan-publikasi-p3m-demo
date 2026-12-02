@@ -1,18 +1,25 @@
+import { useState } from 'react'
 import { STATUS_USULAN } from '../data/akses.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import { JENIS_BANTUAN, jenisBantuanDariUsulan } from '../services/anggaranService.js'
 
 // Rekapitulasi untuk Tim Publikasi Ilmiah dan Ketua P3M: jumlah usulan per
-// status dan per kategori, serta tabel seluruh usulan (tanpa draft).
+// status dan per kategori, serta tabel seluruh usulan (tanpa draft) dengan
+// filter jenis bantuan, terbitan SK (status + batch SK), status, dan
+// pencarian. Cetak Rekap dan Ekspor CSV mengikuti filter yang aktif.
+const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID')
+
 function unduhCsv(usulan) {
   const sel = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
-  const baris = [['Nomor Registrasi', 'Tanggal Dibuat', 'Pengusul', 'Email', 'Kategori', 'Judul / Kegiatan', 'Status', 'Disetujui Ketua', 'Nomor SK', 'Nominal Bantuan (Rp)']]
+  const baris = [['Nomor Registrasi', 'Tanggal Dibuat', 'Pengusul', 'Email', 'Kategori', 'Jenis Bantuan', 'Judul / Kegiatan', 'Status', 'Disetujui Ketua', 'Nomor SK', 'Batch SK', 'Nominal Bantuan (Rp)']]
   for (const u of usulan) {
-    baris.push([u.nomor, String(u.dibuat).slice(0, 10), u.nama, u.email, u.kategori || '-', u.judul,
+    baris.push([u.nomor, String(u.dibuat).slice(0, 10), u.nama, u.email, u.kategori || '-',
+      JENIS_BANTUAN.find((j) => j.id === jenisBantuanDariUsulan(u))?.label || '-', u.judul,
       STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status,
-      u.disetujuiKetua ? 'Ya' : 'Tidak', u.sk?.nomor || '', u.sk?.nominal || ''])
+      u.disetujuiKetua ? 'Ya' : 'Tidak', u.sk?.nomor || '', u.sk?.batch || '', u.sk?.nominal || ''])
   }
   const blob = new Blob(['\ufeff' + baris.map((b) => b.map(sel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -23,16 +30,15 @@ function unduhCsv(usulan) {
   setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
-function cetakRekap(usulan) {
+function cetakRekap(usulan, keteranganFilter) {
   const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID')
   const total = usulan.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0)
-  const isi = usulan.map((u, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(u.nomor) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.judul) + '</td><td>' + esc(u.kategori || '-') + '</td><td>' + esc(STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status) + '</td><td style="text-align:right">' + (u.sk?.nominal ? rp(u.sk.nominal) : '-') + '</td></tr>').join('')
+  const isi = usulan.map((u, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(u.nomor) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.judul) + '</td><td>' + esc(u.kategori || '-') + '</td><td>' + esc(STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status) + '</td><td>' + esc(u.sk?.nomor || '-') + '</td><td style="text-align:right">' + (u.sk?.nominal ? rp(u.sk.nominal) : '-') + '</td></tr>').join('')
   const html = '<!doctype html><html><head><meta charset="utf-8"><title>Rekap Usulan — TERBIT P3M POLNES</title><style>body{font-family:Arial,sans-serif;font-size:12px;color:#111}h1{font-size:16px;margin:2px 0}table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eee}tfoot td{font-weight:bold}</style></head><body>'
     + '<p style="margin:0">POLITEKNIK NEGERI SAMARINDA — P3M</p><h1>Rekap Seluruh Usulan Bantuan Publikasi Ilmiah 2026</h1>'
-    + '<p style="margin:0">Dicetak dari TERBIT pada ' + new Date().toLocaleDateString('id-ID') + ' · ' + usulan.length + ' usulan (draft tidak termasuk)</p>'
-    + '<table><thead><tr><th>No</th><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>Nominal SK</th></tr></thead><tbody>' + isi + '</tbody>'
-    + '<tfoot><tr><td colspan="6">Total nominal SK terbit</td><td style="text-align:right">' + rp(total) + '</td></tr></tfoot></table></body></html>'
+    + '<p style="margin:0">Dicetak dari TERBIT pada ' + new Date().toLocaleDateString('id-ID') + ' · ' + usulan.length + ' usulan (draft tidak termasuk)' + (keteranganFilter ? ' · Filter: ' + esc(keteranganFilter) : '') + '</p>'
+    + '<table><thead><tr><th>No</th><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>Nomor SK</th><th>Nominal SK</th></tr></thead><tbody>' + isi + '</tbody>'
+    + '<tfoot><tr><td colspan="7">Total nominal SK terbit</td><td style="text-align:right">' + rp(total) + '</td></tr></tfoot></table></body></html>'
   const ifr = document.createElement('iframe')
   ifr.style.display = 'none'
   ifr.srcdoc = html
@@ -41,18 +47,54 @@ function cetakRekap(usulan) {
 }
 
 export default function RekapPage({ usulan }) {
+  const [cari, setCari] = useState('')
+  const [jenisId, setJenisId] = useState('')
+  const [statusSk, setStatusSk] = useState('')
+  const [batchSk, setBatchSk] = useState('')
+  const [status, setStatus] = useState('')
+
   const perStatus = STATUS_USULAN.map((s) => ({
     ...s, jumlah: usulan.filter((u) => u.status === s.id).length,
   }))
   const kategoriUnik = [...new Set(usulan.map((u) => u.kategori || '-'))]
-  const pg = usePaginasi(usulan, { awal: 10 })
+  const daftarBatch = [...new Set(usulan.map((u) => u.sk?.batch).filter(Boolean))].sort()
+  const adaTakTerklasifikasi = usulan.some((u) => !jenisBantuanDariUsulan(u))
+
+  const tersaring = usulan.filter((u) => {
+    if (status && u.status !== status) return false
+    if (statusSk === 'sudah' && !u.sk) return false
+    if (statusSk === 'belum' && u.sk) return false
+    if (batchSk && (u.sk?.batch || '') !== batchSk) return false
+    if (jenisId) {
+      const j = jenisBantuanDariUsulan(u)
+      if (jenisId === '__lainnya' ? j !== null : j !== jenisId) return false
+    }
+    if (cari) {
+      const q = cari.toLowerCase()
+      const cocok = [u.nomor, u.nama, u.judul, u.email].some((v) => String(v || '').toLowerCase().includes(q))
+      if (!cocok) return false
+    }
+    return true
+  })
+  const totalNominalFilter = tersaring.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0)
+  const adaFilter = Boolean(cari || jenisId || statusSk || batchSk || status)
+  const resetFilter = () => { setCari(''); setJenisId(''); setStatusSk(''); setBatchSk(''); setStatus('') }
+  const keteranganFilter = [
+    jenisId ? (jenisId === '__lainnya' ? 'Jenis: Tidak Terklasifikasi' : 'Jenis: ' + (JENIS_BANTUAN.find((j) => j.id === jenisId)?.label || jenisId)) : '',
+    statusSk ? (statusSk === 'sudah' ? 'SK: Sudah Terbit' : 'SK: Belum Terbit') : '',
+    batchSk ? 'Batch: ' + batchSk : '',
+    status ? 'Status: ' + (STATUS_USULAN.find((s) => s.id === status)?.label || status) : '',
+    cari ? 'Cari: ' + cari : '',
+  ].filter(Boolean).join('; ')
+
+  const pg = usePaginasi(tersaring, { awal: 10, kunciReset: keteranganFilter })
   return (
     <div className="card">
       <h1>Rekapitulasi Usulan</h1>
       <p className="lead">Ringkasan seluruh usulan Bantuan Publikasi Ilmiah Tahun 2026 (draft pengusul tidak termasuk).</p>
       <div className="aksi-row">
-        <button type="button" className="btn primer" onClick={() => cetakRekap(usulan)}>Cetak Rekap</button>
-        <button type="button" className="btn sekunder" onClick={() => unduhCsv(usulan)}>Ekspor CSV</button>
+        <button type="button" className="btn primer" onClick={() => cetakRekap(tersaring, keteranganFilter)}>Cetak Rekap</button>
+        <button type="button" className="btn sekunder" onClick={() => unduhCsv(tersaring)}>Ekspor CSV</button>
       </div>
       <h2>Per Status</h2>
       <div className="stat-grid">
@@ -66,18 +108,45 @@ export default function RekapPage({ usulan }) {
       <h2>Per Kategori</h2>
       <div className="tabel-wrap">
         <table className="tabel">
-          <thead><tr><th>Kategori</th><th>Jumlah Usulan</th></tr></thead>
+          <thead><tr><th>Kategori</th><th>Jumlah Usulan</th><th>SK Terbit</th><th>Total Nominal SK</th></tr></thead>
           <tbody>
-            {kategoriUnik.map((k) => (
-              <tr key={k}><td>{k}</td><td>{usulan.filter((u) => (u.kategori || '-') === k).length}</td></tr>
-            ))}
+            {kategoriUnik.map((k) => {
+              const grup = usulan.filter((u) => (u.kategori || '-') === k)
+              return (
+                <tr key={k}><td>{k}</td><td>{grup.length}</td><td>{grup.filter((u) => u.sk).length}</td><td>{rp(grup.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0))}</td></tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
       <h2 style={{ marginTop: 22 }}>Seluruh Usulan</h2>
+      <div className="rekap-filter">
+        <input type="search" value={cari} onChange={(e) => setCari(e.target.value)}
+          placeholder="Cari nomor registrasi, pengusul, atau judul…" aria-label="Cari pada rekap" />
+        <select value={jenisId} onChange={(e) => setJenisId(e.target.value)} aria-label="Filter jenis bantuan publikasi">
+          <option value="">Semua Jenis Bantuan</option>
+          {JENIS_BANTUAN.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}
+          {adaTakTerklasifikasi && <option value="__lainnya">Tidak Terklasifikasi</option>}
+        </select>
+        <select value={statusSk} onChange={(e) => setStatusSk(e.target.value)} aria-label="Filter terbitan SK">
+          <option value="">Semua Terbitan SK</option>
+          <option value="sudah">Sudah Terbit SK</option>
+          <option value="belum">Belum Terbit SK</option>
+        </select>
+        <select value={batchSk} onChange={(e) => setBatchSk(e.target.value)} aria-label="Filter batch SK">
+          <option value="">Semua Batch SK</option>
+          {daftarBatch.map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter status usulan">
+          <option value="">Semua Status</option>
+          {STATUS_USULAN.filter((s) => s.id !== 'draft').map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+        </select>
+        {adaFilter && <button type="button" className="btn sekunder kecil" onClick={resetFilter}>Reset Filter</button>}
+      </div>
+      <p className="petunjuk">Menampilkan {tersaring.length} dari {usulan.length} usulan · Total nominal SK pada hasil filter: <strong>{rp(totalNominalFilter)}</strong>{adaFilter ? ' · Cetak dan Ekspor CSV mengikuti filter ini.' : ''}</p>
       <div className="tabel-wrap">
         <table className="tabel tabel-kartu">
-          <thead><tr><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>Terakhir Diubah</th></tr></thead>
+          <thead><tr><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>SK Direktur</th><th>Nominal</th></tr></thead>
           <tbody>
             {pg.potong.map((u) => (
               <tr key={u.id}>
@@ -86,9 +155,13 @@ export default function RekapPage({ usulan }) {
                 <td data-label="Judul / Kegiatan">{u.judul}</td>
                 <td data-label="Kategori">{u.kategori || '-'}</td>
                 <td data-label="Status"><StatusBadge status={u.status} disetujuiKetua={u.disetujuiKetua} tanggalKetua={u.tanggalKetua} /></td>
-                <td data-label="Terakhir Diubah">{formatTanggalId(String(u.diubah).slice(0, 10))}</td>
+                <td data-label="SK Direktur" className="rekap-sk">{u.sk ? <>{u.sk.nomor || '(tanpa nomor)'}<small>{u.sk.batch || ''}{u.sk.tanggal ? ' · ' + formatTanggalId(u.sk.tanggal) : ''}</small></> : '—'}</td>
+                <td data-label="Nominal">{u.sk?.nominal ? rp(u.sk.nominal) : '—'}</td>
               </tr>
             ))}
+            {tersaring.length === 0 && (
+              <tr><td colSpan={7} className="tanpa-label">Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian.</td></tr>
+            )}
           </tbody>
         </table>
       </div>
