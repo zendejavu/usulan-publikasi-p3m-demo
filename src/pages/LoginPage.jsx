@@ -55,7 +55,7 @@ export default function LoginPage({ onLogin }) {
           <p className="lead">
             Gunakan akun Anda yang terdaftar. Username adalah <strong>email
             terdaftar</strong> (umumnya email POLNES) dan password adalah{' '}
-            <strong>NIDN</strong> Anda.
+            <strong>NIDN/NUPTK</strong> Anda.
           </p>
           <div className="field">
             <label htmlFor="login-email">Username (Email terdaftar)</label>
@@ -64,9 +64,9 @@ export default function LoginPage({ onLogin }) {
               onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="field">
-            <label htmlFor="login-password">Password (NIDN)</label>
+            <label htmlFor="login-password">Password (NIDN/NUPTK)</label>
             <input id="login-password" type="password" autoComplete="current-password"
-              placeholder="NIDN Anda, tanpa spasi" value={password}
+              placeholder="NIDN/NUPTK Anda, tanpa spasi" value={password}
               onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && <p className="error-text">{error}</p>}

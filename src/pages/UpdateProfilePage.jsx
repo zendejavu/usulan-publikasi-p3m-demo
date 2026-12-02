@@ -2,14 +2,13 @@ import { useMemo, useState } from 'react'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { perbaruiProfil } from '../services/authService.js'
 import { ambilMasterJurusanProdi, prodiDariMaster } from '../services/masterService.js'
-import { normalisasiNomorWa } from '../utils/whatsapp.js'
 import { PERAN_LABEL } from '../data/akses.js'
 
 // Halaman Update Profile (dari Dropdown Menu pada Top Bar).
 // Jurusan dan Program Studi berupa input select sesuai daftar resmi
 // POLNES pada polnes.ac.id (10 jurusan, 28 program studi); pilihan
 // Prodi menyesuaikan Jurusan yang dipilih. Nomor Telepon/HP berupa
-// input number dan dipakai untuk notifikasi WhatsApp (wa.me/+62)
+// input number; notifikasi usulan hanya melalui email terdaftar
 // setiap hasil verifikasi Tim Publikasi Ilmiah.
 export default function UpdateProfilePage({ user, onSimpan }) {
   // Daftar jurusan/prodi dibaca dari data master (dapat diubah Admin
@@ -42,7 +41,6 @@ export default function UpdateProfilePage({ user, onSimpan }) {
     ? DAFTAR_JURUSAN : [form.jurusan, ...DAFTAR_JURUSAN]
   const opsiProdi = daftarProdi.includes(form.programStudi) || !form.programStudi
     ? daftarProdi : [form.programStudi, ...daftarProdi]
-  const waTujuan = normalisasiNomorWa(form.nomorHp)
 
   function gantiJurusan(v) {
     setForm((f) => ({ ...f, jurusan: v, programStudi: '' }))
@@ -82,7 +80,7 @@ export default function UpdateProfilePage({ user, onSimpan }) {
           <input id="pf-email" type="text" value={user?.email || ''} disabled />
         </div>
         <div className="field">
-          <label htmlFor="pf-nidn">NIDN (tidak dapat diubah)</label>
+          <label htmlFor="pf-nidn">NIDN/NUPTK (tidak dapat diubah)</label>
           <input id="pf-nidn" type="text" value={user?.nidn || ''} disabled />
         </div>
         <div className="field">
@@ -113,13 +111,12 @@ export default function UpdateProfilePage({ user, onSimpan }) {
           </select>
         </div>
         <div className="field">
-          <label htmlFor="pf-hp">Nomor Telepon / HP (WhatsApp)</label>
+          <label htmlFor="pf-hp">Nomor Telepon / HP</label>
           <input id="pf-hp" type="number" inputMode="numeric" value={form.nomorHp}
             onChange={(e) => ubah('nomorHp', e.target.value)} placeholder="081234567890" />
           <small className="bantuan-field">
-            Nomor ini menerima notifikasi WhatsApp setiap hasil verifikasi Tim Publikasi Ilmiah,
-            sebagai bukti transparansi proses usulan Anda.
-            {waTujuan && <> Tujuan notifikasi: <strong>wa.me/{waTujuan}</strong></>}
+            Nomor ini dipakai Tim Publikasi Ilmiah untuk menghubungi Anda bila diperlukan.
+            Seluruh notifikasi usulan dikirim melalui email terdaftar Anda.
           </small>
         </div>
         {error && <p className="error-text">{error}</p>}

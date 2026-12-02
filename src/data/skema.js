@@ -32,18 +32,18 @@ export const KATEGORI = [
 // Identitas pengusul SELARAS dengan profil akun (src/data/users.js) dan
 // halaman Update Profile: field yang sama, urutan yang sama, kontrol yang
 // sama. Email & NIDN terkunci dari akun; Jurusan/Prodi berupa select
-// berjenjang dari data master; Nomor HP berupa input number (WhatsApp).
+// berjenjang dari data master; Nomor HP berupa input number.
 // Kunci data `namaLengkap` pada record usulan dipetakan 1:1 dari profil
 // `nama`. (Status Kepegawaian & Tahun Pengajuan Bantuan dihapus per
 // perbaikan 19 Nov 2026.)
 export const FIELD_IDENTITAS = [
   { name: 'namaLengkap', label: 'Nama Lengkap (dengan gelar)', type: 'text', required: true },
   { name: 'email', label: 'Email (Username - tidak dapat diubah)', type: 'text', required: true, terkunci: true },
-  { name: 'nidn', label: 'NIDN (tidak dapat diubah)', type: 'text', required: true, terkunci: true },
+  { name: 'nidn', label: 'NIDN/NUPTK (tidak dapat diubah)', type: 'text', required: true, terkunci: true },
   { name: 'nip', label: 'NIP', type: 'text', required: true },
   { name: 'jurusan', label: 'Jurusan', type: 'select', required: true },
   { name: 'programStudi', label: 'Program Studi', type: 'select', required: true },
-  { name: 'nomorHp', label: 'Nomor Telepon / HP (WhatsApp)', type: 'number', required: true, help: 'Hasil verifikasi Tim Publikasi Ilmiah akan diberitahukan ke nomor WhatsApp ini (kode negara +62). Contoh: 081234567890' },
+  { name: 'nomorHp', label: 'Nomor Telepon / HP', type: 'number', required: true, help: 'Nomor telepon aktif yang dapat dihubungi Tim Publikasi Ilmiah. Seluruh notifikasi usulan dikirim melalui email terdaftar Anda. Contoh: 081234567890' },
 ]
 
 // Kebijakan mode bukti dukung per field berkas (atribut opsional

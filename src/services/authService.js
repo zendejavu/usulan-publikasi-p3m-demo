@@ -109,7 +109,7 @@ export function tambahUserBaru(data) {
   const peran = PERAN_VALID.includes(data?.peran) ? data.peran : 'pengusul'
   if (!nama) return { ok: false, pesan: 'Nama lengkap wajib diisi.' }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, pesan: 'Email tidak valid. Gunakan alamat email yang terdaftar.' }
-  if (!/^\d{10}$/.test(nidn)) return { ok: false, pesan: 'NIDN harus tepat 10 digit angka.' }
+  if (!/^\d{10}$/.test(nidn)) return { ok: false, pesan: 'NIDN/NUPTK harus tepat 10 digit angka.' }
   if (semuaUserMentah().some((u) => u.email.toLowerCase() === email) && !bacaPeta(KUNCI_HAPUS)[email]) {
     return { ok: false, pesan: 'Email sudah terdaftar.' }
   }
@@ -169,7 +169,7 @@ export function verifikasiLogin(email, password) {
     return { ok: false, pesan: 'Akun Anda sedang dinonaktifkan oleh Tim Publikasi Ilmiah. Silakan hubungi Tim Publikasi Ilmiah POLNES untuk pengaktifan kembali.' }
   }
   if (kataSandiEfektif(user).replace(/\s+/g, '') !== p) {
-    return { ok: false, pesan: 'Password salah. Password bawaan adalah NIDN Anda (10 digit, tanpa spasi), atau password baru bila sudah pernah diganti.' }
+    return { ok: false, pesan: 'Password salah. Password bawaan adalah NIDN/NUPTK Anda (tanpa spasi), atau password baru bila sudah pernah diganti.' }
   }
   return { ok: true, user }
 }
@@ -210,7 +210,7 @@ export function gantiPassword(email, lama, baru, konfirmasi) {
   return { ok: true, pesan: 'Password berhasil diperbarui. Gunakan password baru pada login berikutnya.' }
 }
 
-/** Kembalikan password ke bawaan (NIDN). */
+/** Kembalikan password ke bawaan (NIDN/NUPTK). */
 export function resetPasswordKeNidn(email) {
   const peta = bacaPeta(KUNCI_SANDI)
   delete peta[String(email || '').trim().toLowerCase()]

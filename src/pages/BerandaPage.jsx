@@ -33,6 +33,7 @@ export default function BerandaPage({ user, usulan, onPilih, onDetail }) {
           {pengaturan.keterangan ? ' (' + pengaturan.keterangan + ')' : ''}
         </div>
       )}
+      <section className="beranda-seksi">
       <div className="stat-grid">
         {STATUS_USULAN.filter((s) => peran === 'pengusul' || s.id !== 'draft').map((s) => (
           <button key={s.id} type="button" className={'stat-card ' + s.kelas}
@@ -42,11 +43,13 @@ export default function BerandaPage({ user, usulan, onPilih, onDetail }) {
           </button>
         ))}
       </div>
+      </section>
+      <section className="beranda-seksi">
       <h2>Usulan Terbaru</h2>
       {usulan.length === 0 ? (
         <p className="petunjuk">Belum ada usulan.</p>
       ) : (
-        usulan.slice(0, 5).map((u) => (
+        usulan.slice(0, 3).map((u) => (
           <div key={u.id} className="usulan-item klik" onClick={() => onDetail && onDetail(u)} title="Klik untuk melihat detail usulan">
             <h3>{u.judul}</h3>
             <div className="usulan-meta">
@@ -58,6 +61,14 @@ export default function BerandaPage({ user, usulan, onPilih, onDetail }) {
           </div>
         ))
       )}
+      {usulan.length > 3 && (
+        <div className="aksi-row" style={{ marginTop: 12 }}>
+          <button type="button" className="btn sekunder" onClick={() => onPilih(peran === 'pengusul' ? 'saya' : 'semua')}>
+            Lihat Usulan Lainnya
+          </button>
+        </div>
+      )}
+      </section>
     </div>
   )
 }

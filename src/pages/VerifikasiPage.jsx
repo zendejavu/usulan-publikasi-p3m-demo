@@ -3,7 +3,6 @@ import { STATUS_USULAN } from '../data/akses.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { statusInfo } from '../data/akses.js'
-import { buatPesanVerifikasi, buatTautanWa } from '../utils/whatsapp.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 
@@ -14,14 +13,10 @@ function BarisVerifikasi({ u, onUbahStatus, namaAdmin, onPeriksa }) {
   const [status, setStatus] = useState(u.status === 'terkirim' ? 'diterima' : u.status)
   const [catatan, setCatatan] = useState(u.catatan || '')
   const [tersimpan, setTersimpan] = useState(null)
-  const nomorWa = u.data?.nomorHp || ''
   function simpanVerifikasi() {
     onUbahStatus(u.id, status, catatan)
     setTersimpan({ status, catatan })
   }
-  const tautanWa = tersimpan
-    ? buatTautanWa(nomorWa, buatPesanVerifikasi(u, statusInfo(tersimpan.status).label, tersimpan.catatan, namaAdmin))
-    : ''
   return (
     <div className="usulan-item">
       <h3>{u.judul}</h3>
@@ -46,14 +41,7 @@ function BarisVerifikasi({ u, onUbahStatus, namaAdmin, onPeriksa }) {
       </div>
       {tersimpan && (
         <div className="aksi-row">
-          {tautanWa ? (
-            <a className="btn wa kecil" href={tautanWa} target="_blank" rel="noreferrer">
-              Kirim Bukti Verifikasi via WhatsApp ke Pengusul
-            </a>
-          ) : (
-            <span className="wa-note">Nomor WhatsApp pengusul belum tersedia - notifikasi WA tidak dapat dikirim.</span>
-          )}
-          <span className="wa-note">Hasil verifikasi tersimpan. Kirim bukti ini ke WhatsApp pengusul sebagai transparansi proses usulan.</span>
+          <span className="wa-note">Hasil verifikasi tersimpan. Notifikasi hasil verifikasi dikirim ke email terdaftar pengusul ({u.email}).</span>
         </div>
       )}
     </div>
@@ -67,7 +55,7 @@ export default function VerifikasiPage({ usulan, onUbahStatus, namaAdmin, onPeri
   return (
     <div className="card">
       <h1>Verifikasi Usulan</h1>
-      <p className="lead">Periksa kelengkapan berkas setiap usulan, lalu tetapkan statusnya. Pengusul melihat status dan catatan ini pada menu Usulan Saya dan Beranda. Setelah verifikasi disimpan, kirimkan buktinya ke WhatsApp pengusul melalui tombol yang muncul - sebagai transparansi proses usulan publikasi.</p>
+      <p className="lead">Periksa kelengkapan berkas setiap usulan, lalu tetapkan statusnya. Pengusul melihat status dan catatan ini pada menu Usulan Saya dan Beranda. Setelah verifikasi disimpan, notifikasi hasilnya dikirim ke email terdaftar pengusul - sebagai transparansi proses usulan publikasi.</p>
       <div className="chip-row">
         <button type="button" className={'chip' + (filter === 'semua' ? ' aktif' : '')} onClick={() => setFilter('semua')}>Semua ({usulan.length})</button>
         {STATUS_USULAN.filter((s) => s.id !== 'draft').map((s) => (

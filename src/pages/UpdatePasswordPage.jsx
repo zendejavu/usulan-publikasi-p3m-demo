@@ -25,28 +25,28 @@ export default function UpdatePasswordPage({ user }) {
   }
 
   function reset() {
-    if (!window.confirm('Kembalikan password ke NIDN Anda?')) return
+    if (!window.confirm('Kembalikan password ke NIDN/NUPTK Anda?')) return
     resetPasswordKeNidn(user.email)
     setPernahGanti(false)
     setError('')
-    setPesan('Password telah dikembalikan ke bawaan (NIDN).')
-    toastSukses('Password telah dikembalikan ke bawaan (NIDN).')
+    setPesan('Password telah dikembalikan ke bawaan (NIDN/NUPTK).')
+    toastSukses('Password telah dikembalikan ke bawaan (NIDN/NUPTK).')
   }
 
   return (
     <div className="card form-sempit">
       <h1>Update Password</h1>
       <p className="lead">
-        Password bawaan akun Anda adalah <strong>NIDN</strong>.
+        Password bawaan akun Anda adalah <strong>NIDN/NUPTK</strong>.
         {pernahGanti
           ? ' Anda sudah pernah mengganti password, sehingga password baru Anda yang berlaku saat ini.'
-          : ' Bila diganti, password baru berlaku untuk login berikutnya dan NIDN tidak lagi dipakai sampai password di-reset.'}
+          : ' Bila diganti, password baru berlaku untuk login berikutnya dan NIDN/NUPTK tidak lagi dipakai sampai password di-reset.'}
       </p>
       <form onSubmit={simpan}>
         <div className="field">
           <label htmlFor="pw-lama">Password Saat Ini</label>
           <input id="pw-lama" type="password" autoComplete="current-password" value={lama}
-            onChange={(e) => setLama(e.target.value)} placeholder="NIDN atau password baru Anda saat ini" />
+            onChange={(e) => setLama(e.target.value)} placeholder="NIDN/NUPTK atau password baru Anda saat ini" />
         </div>
         <div className="field">
           <label htmlFor="pw-baru">Password Baru (minimal 6 karakter)</label>
@@ -63,7 +63,7 @@ export default function UpdatePasswordPage({ user }) {
         <div className="aksi-row">
           <button type="submit" className="btn primer">Simpan Password Baru</button>
           {pernahGanti && (
-            <button type="button" className="btn sekunder" onClick={reset}>Reset ke NIDN</button>
+            <button type="button" className="btn sekunder" onClick={reset}>Reset ke NIDN/NUPTK</button>
           )}
         </div>
       </form>

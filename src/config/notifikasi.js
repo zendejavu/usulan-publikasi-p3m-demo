@@ -50,7 +50,8 @@ export const NOTIF_EMAIL = {
 // WHATSAPP — nomor resmi P3M POLNES sebagai pengirim
 // ---------------------------------------------------------------------
 export const NOTIF_WHATSAPP = {
-  aktif: true,
+  // Nonaktif per ketentuan 2 Des 2026: notifikasi hanya melalui email terdaftar.
+  aktif: false,
   nomorPengirim: '+6281351759845',
   // Mode pengiriman:
   // - 'wa.me'     : pesan tersusun otomatis menjadi tautan wa.me;

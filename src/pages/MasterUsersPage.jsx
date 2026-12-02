@@ -92,7 +92,7 @@ export default function MasterUsersPage() {
   if (cari.trim()) chips.push({ kunci: 'cari', label: `Cari: "${cari.trim()}"`, hapus: () => setCari('') })
   if (fPeran) chips.push({ kunci: 'peran', label: 'Peran: ' + PERAN_LABEL[fPeran], hapus: () => setFPeran('') })
   if (fStatus) chips.push({ kunci: 'status', label: 'Status: ' + (fStatus === 'aktif' ? 'Aktif' : 'Nonaktif'), hapus: () => setFStatus('') })
-  if (fSandi) chips.push({ kunci: 'sandi', label: 'Password: ' + (fSandi === 'default' ? 'Default (NIDN)' : 'Sudah diganti'), hapus: () => setFSandi('') })
+  if (fSandi) chips.push({ kunci: 'sandi', label: 'Password: ' + (fSandi === 'default' ? 'Default (NIDN/NUPTK)' : 'Sudah diganti'), hapus: () => setFSandi('') })
   const resetFilter = () => { setCari(''); setFPeran(''); setFStatus(''); setFSandi('') }
 
   const semuaTerpilih = tersaring.length > 0 && tersaring.every((u) => terpilih.has(u.email))
@@ -119,9 +119,9 @@ export default function MasterUsersPage() {
     segarkan('Profil ' + email + ' berhasil diperbarui.')
   }
   function resetSatu(u) {
-    if (!window.confirm('Reset password ' + u.nama + ' kembali ke NIDN?')) return
+    if (!window.confirm('Reset password ' + u.nama + ' kembali ke NIDN/NUPTK?')) return
     resetPasswordKeNidn(u.email)
-    segarkan('Password ' + u.nama + ' telah di-reset ke setelan default (NIDN).')
+    segarkan('Password ' + u.nama + ' telah di-reset ke setelan default (NIDN/NUPTK).')
   }
   function ubahStatusSatu(u) {
     const baru = u.statusAkun === 'nonaktif' ? 'aktif' : 'nonaktif'
@@ -139,12 +139,12 @@ export default function MasterUsersPage() {
     daftarTerpilih.length + ' pengguna diubah perannya menjadi ' + PERAN_LABEL[peranMassal] + '.')
   const aktifMassal = () => massal((u) => setStatusUser(u.email, 'aktif'), daftarTerpilih.length + ' pengguna diaktifkan.')
   const nonaktifMassal = () => massal((u) => setStatusUser(u.email, 'nonaktif'), daftarTerpilih.length + ' pengguna dinonaktifkan (tidak dapat login).')
-  const resetMassal = () => { if (window.confirm('Reset password ' + daftarTerpilih.length + ' pengguna kembali ke NIDN masing-masing?')) massal((u) => resetPasswordKeNidn(u.email), 'Password ' + daftarTerpilih.length + ' pengguna di-reset ke NIDN.') }
+  const resetMassal = () => { if (window.confirm('Reset password ' + daftarTerpilih.length + ' pengguna kembali ke NIDN/NUPTK masing-masing?')) massal((u) => resetPasswordKeNidn(u.email), 'Password ' + daftarTerpilih.length + ' pengguna di-reset ke NIDN/NUPTK.') }
   function eksporCsv() {
-    const baris = [['Nama', 'Email', 'NIDN', 'NIP', 'Peran', 'Jurusan', 'Program Studi', 'Nomor HP', 'Status Akun', 'Status Password']]
+    const baris = [['Nama', 'Email', 'NIDN/NUPTK', 'NIP', 'Peran', 'Jurusan', 'Program Studi', 'Nomor HP', 'Status Akun', 'Status Password']]
     for (const u of daftarTerpilih) {
       baris.push([u.nama, u.email, u.nidn, u.nip || '', PERAN_LABEL[u.peran || 'pengusul'], u.jurusan || '', u.programStudi || '', u.nomorHp || '',
-        u.statusAkun === 'nonaktif' ? 'Nonaktif' : 'Aktif', sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN)'])
+        u.statusAkun === 'nonaktif' ? 'Nonaktif' : 'Aktif', sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN/NUPTK)'])
     }
     const csv = baris.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')
     const a = document.createElement('a')
@@ -180,7 +180,7 @@ export default function MasterUsersPage() {
         <div className="ud-search">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" /></svg>
           <input ref={cariRef} type="text" value={cari} onChange={(e) => setCari(e.target.value)}
-            placeholder="Cari nama, email, atau NIDN pengguna..." aria-label="Cari pengguna" />
+            placeholder="Cari nama, email, atau NIDN/NUPTK pengguna..." aria-label="Cari pengguna" />
           <kbd>/</kbd><kbd>Ctrl K</kbd>
         </div>
         <select value={fPeran} onChange={(e) => setFPeran(e.target.value)} aria-label="Filter peran">
@@ -196,7 +196,7 @@ export default function MasterUsersPage() {
         </select>
         <select value={fSandi} onChange={(e) => setFSandi(e.target.value)} aria-label="Filter status password">
           <option value="">Semua Password</option>
-          <option value="default">Default (NIDN)</option>
+          <option value="default">Default (NIDN/NUPTK)</option>
           <option value="diganti">Sudah diganti</option>
         </select>
         <div className="ud-seg" role="group" aria-label="Pilih tampilan">
@@ -259,7 +259,7 @@ export default function MasterUsersPage() {
               </div>
               <p className="ud-meta">{[u.jurusan, u.programStudi].filter(Boolean).join(' · ') || 'Jurusan/Prodi belum diisi'}</p>
               <div className="ud-card-foot">
-                <span>Password: {sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN)'}</span>
+                <span>Password: {sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN/NUPTK)'}</span>
                 <button type="button" className="ud-link" onClick={() => setEditUser(u)}>Lihat Detail</button>
               </div>
             </article>
@@ -285,12 +285,12 @@ export default function MasterUsersPage() {
                   <td data-label="Pengguna">
                     <div className="ud-usercell">
                       <Avatar u={u} />
-                      <div><strong>{u.nama}</strong><span>{u.email}</span><span className="ud-nidn">NIDN {u.nidn}</span></div>
+                      <div><strong>{u.nama}</strong><span>{u.email}</span><span className="ud-nidn">NIDN/NUPTK {u.nidn}</span></div>
                     </div>
                   </td>
                   <td data-label="Peran & Jurusan"><BadgePeran peran={u.peran} /><div className="ud-meta-sel">{[u.jurusan, u.programStudi].filter(Boolean).join(' · ') || '—'}</div></td>
                   <td data-label="Status Akun"><span className={'ud-dot inline ' + (u.statusAkun === 'nonaktif' ? 'mati' : 'hidup')} />{u.statusAkun === 'nonaktif' ? 'Nonaktif' : 'Aktif'}</td>
-                  <td data-label="Password">{sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN)'}</td>
+                  <td data-label="Password">{sudahGantiPassword(u.email) ? 'Sudah diganti' : 'Default (NIDN/NUPTK)'}</td>
                   <td className="tanpa-label">
                     <div className="ud-aksi-sel">
                       <button type="button" className="ud-ikon" title="Edit profil" onClick={() => setEditUser(u)}>✎</button>
@@ -336,7 +336,7 @@ export default function MasterUsersPage() {
       {/* ===== Modal Tambah ===== */}
       {tambahBuka && (
         <ModalTambah onTutup={() => setTambahBuka(false)}
-          onBerhasil={(user) => { setTambahBuka(false); segarkan('Pengguna baru ' + user.nama + ' (' + user.email + ') ditambahkan dan dapat langsung login dengan NIDN-nya.') }} />
+          onBerhasil={(user) => { setTambahBuka(false); segarkan('Pengguna baru ' + user.nama + ' (' + user.email + ') ditambahkan dan dapat langsung login dengan NIDN/NUPTK-nya.') }} />
       )}
       {/* ===== Modal Konfirmasi Hapus ===== */}
       {konfirmasiHapus && (
@@ -368,7 +368,7 @@ function Kebab({ u, menuUntuk, setMenuUntuk, onEdit, onReset, onStatus, onHapus 
           <span className="ud-kebab-tutup" onClick={() => setMenuUntuk('')} />
           <span className="ud-kebab-menu">
             <button type="button" onClick={() => { setMenuUntuk(''); onEdit() }}>Edit Profil</button>
-            <button type="button" onClick={() => { setMenuUntuk(''); onReset() }}>Reset Password ke NIDN</button>
+            <button type="button" onClick={() => { setMenuUntuk(''); onReset() }}>Reset Password ke NIDN/NUPTK</button>
             <button type="button" onClick={() => { setMenuUntuk(''); onStatus() }}>{u.statusAkun === 'nonaktif' ? 'Aktifkan Akun' : 'Nonaktifkan Akun'}</button>
             <button type="button" className="merah" onClick={() => { setMenuUntuk(''); onHapus() }}>Hapus Pengguna</button>
           </span>
@@ -405,7 +405,7 @@ function ModalEdit({ u, master, onTutup, onSimpan }) {
               <option value="">-- Pilih Program Studi --</option>
               {opsiProdi.map((p) => <option key={p} value={p}>{p}</option>)}
             </select></div>
-          <div className="field"><label>Nomor Telepon / HP (WhatsApp)</label>
+          <div className="field"><label>Nomor Telepon / HP</label>
             <input type="number" value={form.nomorHp} onChange={(e) => ubah('nomorHp', e.target.value)} /></div>
           <div className="field"><label>Peran (Hak Akses)</label>
             <select value={form.peran} onChange={(e) => ubah('peran', e.target.value)}>
@@ -418,7 +418,7 @@ function ModalEdit({ u, master, onTutup, onSimpan }) {
               <option value="aktif">Aktif</option>
               <option value="nonaktif">Nonaktif (tidak dapat login)</option>
             </select></div>
-          <div className="field"><label>NIDN (terkunci — username/password dasar)</label>
+          <div className="field"><label>NIDN/NUPTK (terkunci — username/password dasar)</label>
             <input type="text" value={u.nidn} disabled /></div>
         </div>
         <div className="aksi-row">
@@ -447,7 +447,7 @@ function ModalTambah({ onTutup, onBerhasil }) {
           <input type="text" value={form.nama} onChange={(e) => ubah('nama', e.target.value)} /></div>
         <div className="field"><label>Email (utamanya @polnes.ac.id)</label>
           <input type="text" value={form.email} onChange={(e) => ubah('email', e.target.value)} placeholder="nama@polnes.ac.id" /></div>
-        <div className="field"><label>NIDN (10 digit — menjadi password awal)</label>
+        <div className="field"><label>NIDN/NUPTK (10 digit — menjadi password awal)</label>
           <input type="text" value={form.nidn} onChange={(e) => ubah('nidn', e.target.value)} /></div>
         <div className="field"><label>Peran (Hak Akses)</label>
           <select value={form.peran} onChange={(e) => ubah('peran', e.target.value)}>

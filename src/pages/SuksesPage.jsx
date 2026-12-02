@@ -142,7 +142,7 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
         Usulan Anda kini masuk antrean proses P3M POLNES dengan status <strong>Menunggu Verifikasi</strong>.
         Proses selanjutnya berjalan bertahap: Tim Publikasi Ilmiah memeriksa kelengkapan administrasi dan bukti
         dukung Anda; bila ditemukan kekurangan, usulan dikembalikan dengan status <strong>Usulan
-        Diperbaiki</strong> dan Anda menerima pemberitahuan melalui WhatsApp untuk melengkapinya.
+        Diperbaiki</strong> dan Anda menerima pemberitahuan melalui email terdaftar untuk melengkapinya.
         Usulan yang memenuhi syarat diteruskan kepada Ketua P3M untuk persetujuan, kemudian diterbitkan
         SK Direktur per batch, dan terakhir dana bantuan dicairkan melalui Bagian Keuangan. Anda dapat
         memantau posisi usulan Anda kapan saja pada Timeline &amp; Transparansi Proses di Beranda atau

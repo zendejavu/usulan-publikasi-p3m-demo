@@ -18,7 +18,6 @@ function idDokumenSesuai(idAda, kategori) {
   return buatIdDokumen(kategori)
 }
 import { ambilPengaturanSubmisi, statusJendelaSubmisi, ambilMasterJurusanProdi, prodiDariMaster } from '../services/masterService.js'
-import { normalisasiNomorWa } from '../utils/whatsapp.js'
 import { ambilBerkasRecord, simpanBerkasRecord } from '../utils/berkasStore.js'
 
 // Formulir Usulan Bantuan Publikasi Ilmiah — wizard 3 langkah:
@@ -119,7 +118,6 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
   const opsiProdi = useMemo(() => (
     daftarProdi.includes(data.programStudi) || !data.programStudi ? daftarProdi : [data.programStudi, ...daftarProdi]
   ), [daftarProdi, data.programStudi])
-  const waTujuan = normalisasiNomorWa(data.nomorHp)
   const tanpaPrefiks = (label) => String(label || '').replace(/^\[[^\]]+\]\s*/, '')
   const [lihat, setLihat] = useState('')
   const [fileLihat, setFileLihat] = useState(null)
@@ -246,7 +244,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
 
       {step === 0 && (
         <section>
-          {kepalaLangkah('Identitas Pengusul', 'Data berikut diambil dari profil akun Anda (users.js) — sama persis dengan halaman Update Profile. Email dan NIDN terkunci karena merupakan identitas akun; field lain dapat disesuaikan untuk usulan ini.')}
+          {kepalaLangkah('Identitas Pengusul', 'Data berikut diambil dari profil akun Anda (users.js) — sama persis dengan halaman Update Profile. Email dan NIDN/NUPTK terkunci karena merupakan identitas akun; field lain dapat disesuaikan untuk usulan ini.')}
           {user && (
             <div className="fu-profil">
               <span className="fu-avatar" aria-hidden="true">{inisial(user.nama)}</span>
@@ -268,7 +266,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
               <input id="id-email" type="text" value={data.email || ''} disabled />
             </div>
             <div className="field">
-              <label htmlFor="id-nidn">NIDN (tidak dapat diubah)</label>
+              <label htmlFor="id-nidn">NIDN/NUPTK (tidak dapat diubah)</label>
               <input id="id-nidn" type="text" value={data.nidn || ''} disabled />
             </div>
             <div className={'field' + (errors.nip ? ' field-error' : '')}>
@@ -295,12 +293,11 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
               {errors.programStudi && <small className="error-text">{errors.programStudi}</small>}
             </div>
             <div className={'field' + (errors.nomorHp ? ' field-error' : '')}>
-              <label htmlFor="id-hp">Nomor Telepon / HP (WhatsApp) *</label>
+              <label htmlFor="id-hp">Nomor Telepon / HP *</label>
               <input id="id-hp" type="number" inputMode="numeric" value={data.nomorHp || ''}
                 onChange={(e) => ubah('nomorHp', e.target.value)} placeholder="081234567890" />
               <small className="help">
-                Nomor ini menerima notifikasi WhatsApp setiap hasil verifikasi Tim Publikasi Ilmiah, sebagai bukti transparansi proses usulan Anda.
-                {waTujuan && <> Tujuan notifikasi: <strong>wa.me/{waTujuan}</strong></>}
+                Nomor ini dipakai Tim Publikasi Ilmiah untuk menghubungi Anda bila diperlukan. Seluruh notifikasi usulan dikirim melalui email terdaftar Anda.
               </small>
               {errors.nomorHp && <small className="error-text">{errors.nomorHp}</small>}
             </div>

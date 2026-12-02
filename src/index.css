@@ -1015,3 +1015,8 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .sinkron-menyinkronkan .sinkron-titik { background: #38BDF8; }
 .sinkron-menunggu .sinkron-titik { background: #FBBF24; }
 .sinkron-lokal .sinkron-titik { background: #A7F3D0; }
+
+/* Beranda: section kartu status dan section usulan terbaru terpisah (2 Des 2026) */
+.beranda-seksi { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
+.beranda-seksi h2 { margin-top: 0; }
+.beranda-seksi .stat-grid { margin-top: 0; margin-bottom: 0; }
