@@ -117,12 +117,12 @@ function bangunHtmlRekap(records, info) {
   </body></html>`
 }
 
-function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNominal }) {
+function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNominal, nominalAngka }) {
   const pg = usePaginasi(g.baris, { awal: 10, kunciReset: g.kategori.id })
   return (
     <div>
       <div className="sk-grup-judul">
-        <h3>{g.kategori.label} ({g.baris.length} usulan)</h3>
+        <h3>{g.kategori.label} ({g.baris.length} usulan{g.baris.some((u) => terpilih[u.id]) ? ' · ' + g.baris.filter((u) => terpilih[u.id]).length + ' terpilih' : ''})</h3>
         <button type="button" className="btn sekunder kecil" onClick={() => alihkanGrup(g.baris)}>
           {g.baris.every((u) => terpilih[u.id]) ? 'Batal Pilih Semua' : 'Pilih Semua'}
         </button>
@@ -149,10 +149,11 @@ function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNo
                 </td>
                 <td data-label="Nama Pengusul">{u.nama}</td>
                 <td data-label="Disetujui Ketua">{u.tanggalKetua ? formatTanggalId(u.tanggalKetua) : '—'}</td>
-                <td data-label="Nominal (Rp)">
+                <td data-label="Nominal (Rp)" className={terpilih[u.id] && nominalAngka(u) === 0 ? 'sk-nominal-nol' : undefined}>
                   <InputRupiah className="sk-nominal" value={nominalAngka(u)}
                     onChange={(n) => setNominal((s) => ({ ...s, [u.id]: n }))}
                     ariaLabel={'Nominal bantuan ' + u.judul} />
+                  {terpilih[u.id] && nominalAngka(u) === 0 && <div className="sk-peringatan" style={{ fontSize: 12, marginTop: 4 }}>Nominal belum diisi</div>}
                 </td>
               </tr>
             ))}
@@ -188,6 +189,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
   const [tanggalSk, setTanggalSk] = useState(() => new Date().toISOString().slice(0, 10))
   const [namaBatch, setNamaBatch] = useState(() => 'Batch ' + (batchList.length + 1))
   const [filterKategori, setFilterKategori] = useState('semua')
+  const [cariKandidat, setCariKandidat] = useState('')
 
   const nilaiNominal = (u) => {
     if (nominal[u.id] !== undefined) return nominal[u.id]
@@ -198,11 +200,15 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     const n = parseInt(String(nilaiNominal(u)).replace(/\D/g, ''), 10)
     return Number.isFinite(n) ? n : 0
   }
+  const kandidatTampil = cariKandidat
+    ? kandidat.filter((u) => [u.nomor, u.nama, u.judul].some((v) => String(v || '').toLowerCase().includes(cariKandidat.toLowerCase())))
+    : kandidat
   const grupKandidat = KATEGORI
-    .map((k) => ({ kategori: k, baris: kandidat.filter((u) => u.kategoriId === k.id) }))
+    .map((k) => ({ kategori: k, baris: kandidatTampil.filter((u) => u.kategoriId === k.id) }))
     .filter((g) => g.baris.length > 0 && (filterKategori === 'semua' || g.kategori.id === filterKategori))
   const idsTerpilih = kandidat.filter((u) => terpilih[u.id]).map((u) => u.id)
   const totalTerpilih = kandidat.filter((u) => terpilih[u.id]).reduce((s, u) => s + nominalAngka(u), 0)
+  const nolTerpilih = kandidat.filter((u) => terpilih[u.id] && nominalAngka(u) === 0).length
 
   function alihkan(id) { setTerpilih((t) => ({ ...t, [id]: !t[id] })) }
   function alihkanGrup(baris) {
@@ -282,23 +288,36 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
             </div>
           </div>
 
+          <p className="petunjuk" style={{ marginTop: 8 }}>
+            Kelengkapan penerbitan: Nomor SK {nomorSk.trim() ? 'terisi ✓' : 'belum diisi'} · Tanggal SK {tanggalSk ? 'terisi ✓' : 'belum diisi'} · Nama Batch {namaBatch.trim() ? 'terisi ✓' : 'belum diisi'} · Pilihan {idsTerpilih.length} usulan.
+          </p>
+          <div className="rekap-filter" style={{ marginTop: 4 }}>
+            <input type="search" value={cariKandidat} onChange={(e) => setCariKandidat(e.target.value)}
+              placeholder="Cari kandidat: nomor registrasi, nama pengusul, atau judul…" aria-label="Cari kandidat SK" />
+          </div>
+          {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidat.length} kandidat sesuai pencarian.</p>}
+          {grupKandidat.length === 0 && <p className="petunjuk">Tidak ada kandidat yang cocok dengan pencarian/kategori saat ini.</p>}
+
           {grupKandidat.map((g) => (
             <GrupKandidatSk key={g.kategori.id} g={g} terpilih={terpilih} alihkan={alihkan}
-              alihkanGrup={alihkanGrup} nilaiNominal={nilaiNominal} setNominal={setNominal} />
+              alihkanGrup={alihkanGrup} nilaiNominal={nilaiNominal} setNominal={setNominal} nominalAngka={nominalAngka} />
           ))}
 
-          <div className="aksi-row">
-            <button type="button" className="btn primer" onClick={terbitkan}>
+          <div className="sk-bar-bawah">
+            <button type="button" className="btn primer" onClick={terbitkan} disabled={idsTerpilih.length === 0}>
               Tandai Terbit SK ({idsTerpilih.length} usulan)
             </button>
-            <button type="button" className="btn sekunder" onClick={cetakDraf}>Cetak Draf Rekap Pilihan</button>
-            <span className="petunjuk" style={{ margin: 0 }}>
+            <button type="button" className="btn sekunder" onClick={cetakDraf} disabled={idsTerpilih.length === 0}>Cetak Draf Rekap Pilihan</button>
+            <span className="petunjuk">
               Total terpilih: <strong>{formatRp(totalTerpilih)}</strong>
+              {nolTerpilih > 0 && <> · <span className="sk-peringatan">{nolTerpilih} usulan terpilih belum bernominal</span></>}
+              {idsTerpilih.length === 0 && <> · Centang usulan pada tabel untuk memilih.</>}
             </span>
           </div>
           <p className="petunjuk">
-            Nominal terisi awal dari estimasi plafon terverifikasi SK 046/2026 (klaim Q4, Sinta 1,
-            Sinta 6, dan Pengelola OJS tidak memiliki estimasi — isi nominalnya secara manual).
+            Nominal terisi awal dari estimasi plafon (SK 046/2026 + ketetapan 2 Des 2026
+            untuk Scopus Q4, Sinta 1, dan Sinta 6; klaim Pengelola OJS tidak memiliki
+            estimasi — isi nominalnya secara manual).
             Setelah ditandai terbit, usulan berpindah ke daftar Batch SK Sudah Terbit di bawah.
           </p>
         </>

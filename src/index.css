@@ -1022,8 +1022,15 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .beranda-seksi .stat-grid { margin-top: 0; margin-bottom: 0; }
 
 /* Filter Rekap & Laporan (2 Des 2026) */
-.rekap-filter { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
-.rekap-filter input[type="search"] { flex: 1 1 230px; }
-.rekap-filter select { flex: 1 1 180px; max-width: 300px; }
+.rekap-filter { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; align-items: stretch; }
+.rekap-filter input[type="search"], .rekap-filter select { height: 44px; box-sizing: border-box; font-size: 14px; margin: 0; }
+.rekap-filter input[type="search"] { flex: 2 1 260px; }
+.rekap-filter select { flex: 1 1 200px; }
+.rekap-filter .btn { height: 44px; }
 .rekap-sk small { display: block; color: var(--muted); font-size: 12px; }
-@media (max-width: 700px) { .rekap-filter select { max-width: none; } }
+@media (max-width: 700px) { .rekap-filter select, .rekap-filter input[type="search"] { flex: 1 1 100%; } }
+/* Penerbitan SK: bilah aksi lengket + penanda nominal kosong (2 Des 2026) */
+.sk-bar-bawah { position: sticky; bottom: 10px; z-index: 60; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-top: 16px; box-shadow: 0 6px 20px rgba(15,23,42,.12); }
+.sk-bar-bawah .petunjuk { margin: 0; }
+.sk-nominal-nol input { border-color: var(--error) !important; background: #FEF2F2; }
+.sk-peringatan { color: var(--error); font-weight: 600; }

@@ -5,6 +5,7 @@ import { toastSukses, toastGagal } from '../utils/toast.js'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import { DAFTAR_JURUSAN, JURUSAN_PRODI } from '../data/jurusanProdi.js'
 import TombolIkon from '../components/TombolIkon.jsx'
 import { ambilBesaran } from '../services/anggaranService.js'
 
@@ -98,6 +99,31 @@ export function PillStatus({ u }) {
   return <span className={'pa-pill ' + kelas}>{statusInfo(u.status).label}{u.disetujuiKetua ? ' · Ketua ✓' : ''}</span>
 }
 
+// Filter Jurusan memakai nama kanonik master (DAFTAR_JURUSAN): nilai jurusan
+// pada data usulan dibersihkan (gabungan "Jurusan, Prodi", huruf besar/kecil)
+// lalu dipetakan ke jurusan resmi; yang tidak terpetakan masuk 'Lainnya' agar
+// tetap terjangkau filter dan tidak melahirkan pilihan ganda yang semu.
+const normJurusan = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+function jurusanKanonik(u) {
+  const mentah = String(u?.data?.jurusan || '')
+  if (!mentah.trim()) return 'Lainnya'
+  const kandidat = [mentah, mentah.split(',')[0], mentah.split(' - ')[0]].map(normJurusan).filter(Boolean)
+  for (const k of kandidat) for (const j of DAFTAR_JURUSAN) if (normJurusan(j) === k) return j
+  const gabung = normJurusan(mentah)
+  for (const j of DAFTAR_JURUSAN) if (gabung.includes(normJurusan(j))) return j
+  // Lolos nama prodi: nilai data kerap berisi nama prodi (atau blok identitas
+  // lengkap) — petakan lewat daftar prodi resmi jurusannya.
+  for (const jp of JURUSAN_PRODI) {
+    for (const p of jp.prodi) {
+      const np = normJurusan(p.replace(/^(D3|D4|S2 Terapan)\s*-\s*/i, ''))
+      if (np.length >= 6 && gabung.includes(np)) return jp.jurusan
+    }
+  }
+  if (gabung.includes('kpnk')) return 'Kemaritiman'
+  if (kandidat.includes('pemasaran')) return 'Administrasi Bisnis'
+  return 'Lainnya'
+}
+
 export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
   const [tab, setTab] = useState('semua')
   const [cari, setCari] = useState('')
@@ -108,7 +134,10 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
   const [statusMassal, setStatusMassal] = useState('diterima')
 
   const daftarTahun = useMemo(() => [...new Set(usulan.map((u) => String(u.dibuat || '').slice(0, 4)).filter(Boolean))].sort().reverse(), [usulan])
-  const daftarUnit = useMemo(() => [...new Set(usulan.map((u) => u.data?.jurusan).filter(Boolean))].sort(), [usulan])
+  const daftarUnit = useMemo(() => {
+    const ada = new Set(usulan.map((u) => jurusanKanonik(u)))
+    return [...DAFTAR_JURUSAN.filter((j) => ada.has(j)), ...(ada.has('Lainnya') ? ['Lainnya'] : [])]
+  }, [usulan])
 
   const kpi = useMemo(() => {
     const total = usulan.length
@@ -125,7 +154,7 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
     return usulan.filter((u) => {
       if (tab !== 'semua' && u.status !== tab) return false
       if (tahun && !String(u.dibuat || '').startsWith(tahun)) return false
-      if (unit && u.data?.jurusan !== unit) return false
+      if (unit && jurusanKanonik(u) !== unit) return false
       if (!cocokIndeksasi(u, indeksasi)) return false
       if (q) {
         const gabung = [u.judul, u.nama, u.email, u.data?.doi, u.nomor].join(' ').toLowerCase()
