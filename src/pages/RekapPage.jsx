@@ -1,10 +1,45 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { STATUS_USULAN } from '../data/akses.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 import { JENIS_BANTUAN, jenisBantuanDariUsulan } from '../services/anggaranService.js'
+
+// Label kategori kanonik per kategoriId (data lama memakai label berbeda
+// untuk kategori yang sama, mis. 'Jurnal' vs 'Jurnal - Penulis Artikel').
+const LABEL_KATEGORI = { jurnal: 'Jurnal - Penulis Artikel', buku: 'Buku Ber-ISBN', seminar: 'Seminar / Prosiding', ojs: 'Penerbitan Jurnal OJS' }
+const labelKategori = (u) => LABEL_KATEGORI[u.kategoriId] || u.kategori || '-'
+
+function subKategori(u) {
+  const d = u.data || {}
+  if (u.kategoriId === 'jurnal') {
+    const j = jenisBantuanDariUsulan(u)
+    if (j === 'jurnal-internasional') return 'Publikasi Jurnal Internasional Bereputasi'
+    if (j === 'jurnal-nasional') return 'Publikasi Jurnal Nasional Terakreditasi'
+    return 'Belum Terklasifikasi'
+  }
+  if (u.kategoriId === 'buku') {
+    const j = String(d.jenisBuku || '')
+    if (/ajar/i.test(j)) return 'Buku Ajar'
+    if (/referen/i.test(j)) return 'Buku Referensi'
+    if (/monograf/i.test(j)) return 'Buku Monograf'
+    return 'Belum Terklasifikasi'
+  }
+  if (u.kategoriId === 'seminar') return /internasional/i.test(String(d.tingkatSeminar || '')) ? 'Seminar Internasional' : 'Seminar Nasional'
+  if (u.kategoriId === 'ojs') {
+    const a = String(d.akreditasiOjs || '')
+    return a && !/belum/i.test(a) ? 'Jurnal Nasional Terakreditasi Sinta' : 'Jurnal Nasional Non Akreditasi Sinta'
+  }
+  return 'Belum Terklasifikasi'
+}
+
+const HIERARKI_KATEGORI = [
+  { id: 'jurnal', label: 'Jurnal - Penulis Artikel', sub: ['Publikasi Jurnal Internasional Bereputasi', 'Publikasi Jurnal Nasional Terakreditasi'] },
+  { id: 'buku', label: 'Buku Ber-ISBN', sub: ['Buku Ajar', 'Buku Referensi', 'Buku Monograf'] },
+  { id: 'seminar', label: 'Seminar / Prosiding', sub: ['Seminar Internasional', 'Seminar Nasional'] },
+  { id: 'ojs', label: 'Penerbitan Jurnal OJS', sub: ['Jurnal Nasional Terakreditasi Sinta', 'Jurnal Nasional Non Akreditasi Sinta'] },
+]
 
 // Rekapitulasi untuk Tim Publikasi Ilmiah dan Ketua P3M: jumlah usulan per
 // status dan per kategori, serta tabel seluruh usulan (tanpa draft) dengan
@@ -16,7 +51,7 @@ function unduhCsv(usulan) {
   const sel = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
   const baris = [['Nomor Registrasi', 'Tanggal Dibuat', 'Pengusul', 'Email', 'Kategori', 'Jenis Bantuan', 'Judul / Kegiatan', 'Status', 'Disetujui Ketua', 'Nomor SK', 'Batch SK', 'Tanggal SK', 'Nominal Bantuan (Rp)']]
   for (const u of usulan) {
-    baris.push([u.nomor, String(u.dibuat).slice(0, 10), u.nama, u.email, u.kategori || '-',
+    baris.push([u.nomor, String(u.dibuat).slice(0, 10), u.nama, u.email, labelKategori(u),
       JENIS_BANTUAN.find((j) => j.id === jenisBantuanDariUsulan(u))?.label || '-', u.judul,
       STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status,
       u.disetujuiKetua ? 'Ya' : 'Tidak', u.sk?.nomor || '', u.sk?.batch || '', u.sk?.tanggal || '', u.sk?.nominal || ''])
@@ -56,7 +91,6 @@ export default function RekapPage({ usulan }) {
   const perStatus = STATUS_USULAN.map((s) => ({
     ...s, jumlah: usulan.filter((u) => u.status === s.id).length,
   }))
-  const kategoriUnik = [...new Set(usulan.map((u) => u.kategori || '-'))]
   const daftarBatch = [...new Set(usulan.map((u) => u.sk?.batch).filter(Boolean))].sort()
   const adaTakTerklasifikasi = usulan.some((u) => !jenisBantuanDariUsulan(u))
 
@@ -110,10 +144,22 @@ export default function RekapPage({ usulan }) {
         <table className="tabel">
           <thead><tr><th>Kategori</th><th>Jumlah Usulan</th><th>SK Terbit</th><th>Total Nominal SK</th></tr></thead>
           <tbody>
-            {kategoriUnik.map((k) => {
-              const grup = usulan.filter((u) => (u.kategori || '-') === k)
+            {HIERARKI_KATEGORI.map((h) => {
+              const grup = usulan.filter((u) => u.kategoriId === h.id)
+              if (grup.length === 0) return null
+              const stat = (baris) => ({ jumlah: baris.length, sk: baris.filter((u) => u.sk).length, nominal: baris.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0) })
+              const total = stat(grup)
+              const subs = [...h.sub, 'Belum Terklasifikasi']
+                .map((nama) => ({ nama, baris: grup.filter((u) => subKategori(u) === nama) }))
+                .filter((s) => s.baris.length > 0)
               return (
-                <tr key={k}><td>{k}</td><td>{grup.length}</td><td>{grup.filter((u) => u.sk).length}</td><td>{rp(grup.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0))}</td></tr>
+                <Fragment key={h.id}>
+                  <tr className="rekap-kat-induk"><td>{h.label}</td><td>{total.jumlah}</td><td>{total.sk}</td><td>{rp(total.nominal)}</td></tr>
+                  {subs.map((s, i) => {
+                    const st = stat(s.baris)
+                    return <tr key={s.nama} className="rekap-sub"><td>{String.fromCharCode(97 + i)}. {s.nama}</td><td>{st.jumlah}</td><td>{st.sk}</td><td>{rp(st.nominal)}</td></tr>
+                  })}
+                </Fragment>
               )
             })}
           </tbody>
@@ -153,7 +199,7 @@ export default function RekapPage({ usulan }) {
                 <td data-label="No. Registrasi"><span className="nowrap">{u.nomor}</span></td>
                 <td data-label="Pengusul">{u.nama}</td>
                 <td data-label="Judul / Kegiatan">{u.judul}</td>
-                <td data-label="Kategori">{u.kategori || '-'}</td>
+                <td data-label="Kategori">{labelKategori(u)}</td>
                 <td data-label="Status"><StatusBadge status={u.status} disetujuiKetua={u.disetujuiKetua} tanggalKetua={u.tanggalKetua} /></td>
                 <td data-label="No. SK" className="rekap-sk">{u.sk ? <>{u.sk.nomor || '(tanpa nomor)'}{u.sk.batch ? <small>{u.sk.batch}</small> : null}</> : '—'}</td>
                 <td data-label="Tanggal SK">{u.sk?.tanggal ? formatTanggalId(u.sk.tanggal) : '—'}</td>

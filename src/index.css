@@ -1034,3 +1034,6 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .sk-bar-bawah .petunjuk { margin: 0; }
 .sk-nominal-nol input { border-color: var(--error) !important; background: #FEF2F2; }
 .sk-peringatan { color: var(--error); font-weight: 600; }
+/* Rekap Per Kategori hierarkis (3 Des 2026) */
+.rekap-kat-induk td { font-weight: 700; background: #F2F7F3; }
+.rekap-sub td:first-child { padding-left: 30px; }
