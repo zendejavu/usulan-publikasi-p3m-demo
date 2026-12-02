@@ -183,7 +183,7 @@ export default function Header({ user, onLogout, onUpdateProfil, onUpdatePasswor
                         className="menu-lansia" onClick={() => onToggleLansia()}
                         title="Perbesar teks dan tombol agar lebih mudah dibaca dan ditekan">
                         <span aria-hidden="true" className="saklar-lansia-ikon">A</span>
-                        <span className="menu-lansia-teks">Mode Ramah Lansia<small>{modeLansia ? 'Aktif — teks & tombol besar' : 'Nonaktif'}</small></span>
+                        <span className="menu-lansia-teks">Mode Aksesibilitas<small>{modeLansia ? 'Aktif — teks & tombol besar' : 'Nonaktif'}</small></span>
                         <span aria-hidden="true" className={"saklar-switch" + (modeLansia ? " nyala" : "")} />
                       </button>
                       <div className="dropdown-sep" />

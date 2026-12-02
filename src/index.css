@@ -595,7 +595,7 @@ h2 { font-weight: 700; }
 .toast { border-left-color: var(--sukses); }
 .toast .toast-ikon { background: var(--sukses); }
 
-/* ===== Mode Ramah Lansia (saklar di Header; kelas .lansia pada .app) ===== */
+/* ===== Mode Aksesibilitas (saklar di Header; kelas .lansia pada .app) ===== */
 .saklar-lansia { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 15px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--teks); cursor: pointer; }
 .saklar-lansia-ikon { font-weight: 800; font-size: 17px; line-height: 1; color: var(--navy); background: #ECFDF5; border-radius: 7px; padding: 4px 8px; }
 .saklar-lansia.aktif { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -694,7 +694,7 @@ h2 { font-weight: 700; }
 }
 
 /* ===== Perbaikan sesuai tangkapan layar (20 Nov 2026) ===== */
-/* Saklar Mode Ramah Lansia di dalam dropdown pengguna */
+/* Saklar Mode Aksesibilitas di dalam dropdown pengguna */
 .dropdown .menu-lansia { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
 .menu-lansia-teks { display: flex; flex-direction: column; line-height: 1.3; }
 .menu-lansia-teks small { color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -979,7 +979,7 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
    (1) flex-wrap dimatikan pada <=1024px agar sisi kanan tidak pernah
    turun; (2) teks pendamping disembunyikan bertahap — subjudul brand
    pada <=1024px, lalu teks tombol Hak Akses & nama pengguna menjadi
-   ikon saja pada <=900px (sebelumnya hanya <=700px); (3) Mode Lansia
+   ikon saja pada <=900px (sebelumnya hanya <=700px); (3) Mode Aksesibilitas
    dan layar sangat sempit diberi ruang tambahan. Hasil hitung:
    padding 10+10 + elemen tertinggi 46px (48px Lansia) = 66-68px. */
 @media (max-width: 1024px) {
@@ -998,7 +998,7 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .lansia .user-chip-btn { width: 48px; height: 48px; }
 }
 @media (max-width: 560px) {
-  /* Mode Lansia: teks merek ikut disembunyikan lebih awal karena
+  /* Mode Aksesibilitas: teks merek ikut disembunyikan lebih awal karena
      tombol-tombolnya lebih besar */
   .lansia .brand strong { display: none; }
 }

@@ -142,7 +142,7 @@ export default function App() {
       <ToastHost />
       <Header user={user} onLogout={keluar} modeLansia={modeLansia} menuBuka={menuBuka}
         onToggleMenu={() => setMenuBuka((b) => !b)}
-        onToggleLansia={() => { const v = !modeLansia; setModeLansia(v); simpanModeLansia(v); toastSukses(v ? 'Mode Ramah Lansia aktif: teks dan tombol diperbesar.' : 'Mode Ramah Lansia dimatikan.') }}
+        onToggleLansia={() => { const v = !modeLansia; setModeLansia(v); simpanModeLansia(v); toastSukses(v ? 'Mode Aksesibilitas aktif: teks dan tombol diperbesar.' : 'Mode Aksesibilitas dimatikan.') }}
         onGantiPeran={gantiPeran}
         onUpdateProfil={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('profil') }}
         onUpdatePassword={() => { setDetailId(null); setPeriksaId(null); setHasil(null); setHalaman('password') }}

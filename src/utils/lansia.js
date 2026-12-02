@@ -1,4 +1,4 @@
-// Mode Ramah Lansia — preferensi tampilan aksesibilitas.
+// Mode Aksesibilitas — preferensi tampilan aksesibilitas.
 // Bila aktif, App menambahkan kelas 'lansia' pada akar aplikasi:
 // teks diperbesar, kontras teks sekunder dipergelap (lolos WCAG AA
 // di atas canvas), target sentuh diperbesar (tombol >= 48px), dan
