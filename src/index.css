@@ -1145,3 +1145,52 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .aksi-kartu .menutitik-panel { left: 0; right: 0; }
 /* Kontrol baris verifikasi/persetujuan diselaraskan ke standar 44px */
 .verif-kontrol select, .verif-kontrol input { height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; }
+
+/* ===== Perbaikan tabel smartphone (3 Des 2026) =====
+   Mode kartu diperluas dari 700px ke 900px agar ponsel landscape dan
+   tablet tidak lagi menampilkan tabel terkompresi yang terpotong
+   (terverifikasi pada lebar +/-1000px: kolom AKSI Semua Usulan dan
+   kolom kanan Rekap terpotong). Pada layar sempit (<=560px) sel kartu
+   bertumpuk: label di atas, nilai memenuhi lebar di bawahnya, rata
+   kiri, agar judul/DOI panjang terbaca penuh. */
+@media (max-width: 900px) {
+  .pa-tabel-bungkus, .ud-tabel-wrap { border: 0; background: transparent; overflow: visible; border-radius: 0; }
+  .tabel-wrap:has(.tabel-kartu) { overflow: visible; }
+  .pa-tabel, .ud-table, table.tabel-kartu { display: block; min-width: 0; }
+  .pa-tabel thead, .ud-table thead, table.tabel-kartu thead { display: none; }
+  .pa-tabel tbody, .ud-table tbody, table.tabel-kartu tbody { display: block; }
+  .pa-tabel tr, .ud-table tr, table.tabel-kartu tr { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; }
+  .pa-tabel tr.terpilih, .ud-table tr.terpilih { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+  .pa-tabel td, .ud-table td, table.tabel-kartu td { display: grid; grid-template-columns: 36% 1fr; column-gap: 16px; align-items: start; text-align: right; padding: 7px 0; border-bottom: 1px dashed #EDF1F6; font-size: 14px; overflow-wrap: anywhere; }
+  .pa-tabel tr td:last-child, .ud-table tr td:last-child, table.tabel-kartu tr td:last-child { border-bottom: 0; }
+  .pa-tabel td::before, .ud-table td::before, table.tabel-kartu td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 99; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); text-align: left; padding-top: 2px; }
+  .pa-tabel td > *, .ud-table td > *, table.tabel-kartu td > * { grid-column: 2; min-width: 0; }
+  .pa-tabel td.tanpa-label, .ud-table td.tanpa-label, table.tabel-kartu td.tanpa-label { grid-template-columns: 1fr; text-align: left; }
+  .pa-tabel td.tanpa-label > *, .ud-table td.tanpa-label > *, table.tabel-kartu td.tanpa-label > * { grid-column: 1; }
+  .pa-tabel td.tanpa-label .btn { flex: 1; }
+  .pa-tabel td.pa-kosong { display: block; text-align: center; }
+  .ud-table td .ud-usercell { text-align: left; }
+  /* Rekap Per Kategori: akordeon juga pada 701-900px */
+  .rekap-kat-wrap { display: none; }
+  .rekap-akordeon { display: block; }
+  .rak-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+  .rak-head { width: 100%; display: flex; align-items: center; gap: 10px; background: #F2F7F3; border: none; font: inherit; font-weight: 700; color: var(--teks); padding: 13px 14px; cursor: pointer; text-align: left; min-height: 48px; }
+  .rak-label { flex: 1; }
+  .rak-jumlah { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .rak-panah { color: #047857; }
+  .rak-isi { padding: 10px 14px 12px; }
+  .rak-total { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+  .rak-total strong { color: var(--teks); }
+  .rak-sub { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13.5px; }
+  .rak-sub-nama { color: var(--teks); }
+  .rak-sub-stat { color: var(--muted); white-space: nowrap; font-size: 12.5px; }
+}
+@media (max-width: 560px) {
+  /* Sel kartu bertumpuk: label di atas, nilai lebar penuh rata kiri */
+  .pa-tabel td, .ud-table td, table.tabel-kartu td { grid-template-columns: 1fr; text-align: left; row-gap: 2px; }
+  .pa-tabel td::before, .ud-table td::before, table.tabel-kartu td::before { grid-column: 1; grid-row: auto; padding-top: 0; }
+  .pa-tabel td > *, .ud-table td > *, table.tabel-kartu td > * { grid-column: 1; }
+  table.tabel-kartu td .rp-kontrol, table.tabel-kartu td .sk-nominal { width: 100%; }
+  .besaran-baris { flex-direction: column; align-items: stretch; gap: 6px; }
+  .besaran-baris .rp-kontrol { width: 100%; }
+}
