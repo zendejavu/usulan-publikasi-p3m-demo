@@ -21,6 +21,7 @@ import DetailUsulanPage from './pages/DetailUsulanPage.jsx'
 import PenerbitanSkPage from './pages/PenerbitanSkPage.jsx'
 import AnggaranPage from './pages/AnggaranPage.jsx'
 import BesaranPage from './pages/BesaranPage.jsx'
+import PanduanPage from './pages/PanduanPage.jsx'
 import { hapusBerkasRecord } from './utils/berkasStore.js'
 import AdminUsulanPage from './pages/AdminUsulanPage.jsx'
 import PeriksaPage from './pages/PeriksaPage.jsx'
@@ -204,6 +205,8 @@ export default function App() {
                 onDetail={(u) => setDetailId(u.id)}
                 onSetujui={(id) => { setujuiUsulanKetua(id, user.nama); segar(); toastSukses('Usulan disetujui Ketua P3M.') }}
                 onTolak={(id, c) => { tolakUsulanKetua(id, c, user.nama); segar(); toastSukses('Usulan ditolak Ketua P3M dan dikembalikan dengan catatan.') }} />
+            ) : halaman === 'panduan' ? (
+              <PanduanPage user={user} />
             ) : halaman === 'profil' ? (
               <UpdateProfilePage user={user} onSimpan={(u) => { setUser(u); simpanSesi(u) }} />
             ) : halaman === 'password' ? (

@@ -1037,3 +1037,32 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 /* Rekap Per Kategori hierarkis (3 Des 2026) */
 .rekap-kat-induk td { font-weight: 700; background: #F2F7F3; }
 .rekap-sub td:first-child { padding-left: 30px; }
+
+/* ===== Panduan Penggunaan: layout + timeline navigasi ===== */
+.panduan-layout { display: grid; grid-template-columns: 276px 1fr; gap: 22px; align-items: start; margin-top: 14px; text-align: left; }
+.panduan-nav { position: sticky; top: 104px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px 14px; max-height: calc(100vh - 124px); overflow-y: auto; }
+.panduan-nav-judul { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 12px; }
+.ptl { list-style: none; margin: 0; padding: 0; position: relative; }
+.ptl::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: var(--border); }
+.ptl-kat { position: relative; margin-bottom: 6px; }
+.ptl-judul, .ptl-sub { display: flex; align-items: flex-start; gap: 10px; width: 100%; background: none; border: none; cursor: pointer; text-align: left; font: inherit; color: var(--teks); padding: 5px 6px; border-radius: 8px; position: relative; z-index: 1; }
+.ptl-judul { font-weight: 700; font-size: 14.5px; }
+.ptl-sub { font-size: 13.5px; color: var(--muted); padding-left: 22px; }
+.ptl-judul:hover, .ptl-sub:hover { background: #F0FDF4; }
+.ptl-judul.aktif, .ptl-sub.aktif { color: #047857; background: #ECFDF5; }
+.ptl-titik { flex: 0 0 auto; border-radius: 50%; background: #fff; border: 2px solid #94A3B8; margin-top: 3px; }
+.ptl-titik.besar { width: 12px; height: 12px; margin-left: 1px; }
+.ptl-titik.kecil { width: 8px; height: 8px; margin-top: 5px; }
+.ptl-judul.aktif .ptl-titik, .ptl-sub.aktif .ptl-titik { background: #047857; border-color: #047857; }
+.ptl-anak { list-style: none; margin: 2px 0 4px; padding: 0; }
+.panduan-isi { min-width: 0; }
+.panduan-seksi { margin-bottom: 26px; }
+.panduan-h2 { font-size: 20px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid #047857; scroll-margin-top: 108px; }
+.panduan-h3 { font-size: 16px; margin: 18px 0 6px; scroll-margin-top: 108px; }
+.panduan-sub p { margin: 0 0 8px; line-height: 1.65; }
+.panduan-langkah { margin: 0 0 8px; padding-left: 22px; line-height: 1.65; }
+.panduan-langkah li { margin-bottom: 5px; }
+@media (max-width: 900px) {
+  .panduan-layout { grid-template-columns: 1fr; }
+  .panduan-nav { position: static; max-height: none; }
+}

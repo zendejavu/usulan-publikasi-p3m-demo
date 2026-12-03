@@ -15,6 +15,7 @@ export const MENU_SIDEBAR = {
     { id: 'saya', label: 'Usulan Saya' },
     { id: 'draft', label: 'Draft Usulan', badgeKey: 'draftSaya' },
     { id: 'perbaiki', label: 'Perbaiki Usulan', badgeKey: 'perbaikiSaya' },
+    { id: 'panduan', label: 'Panduan Penggunaan' },
   ],
   admin: [
     { id: 'beranda', label: 'Dashboard Overview' },
@@ -33,12 +34,14 @@ export const MENU_SIDEBAR = {
     },
     { id: 'waktu', label: 'Atur Waktu Submisi' },
     { id: 'rekap', label: 'Rekap & Laporan' },
+    { id: 'panduan', label: 'Panduan Penggunaan' },
   ],
   ketua: [
     { id: 'beranda', label: 'Dashboard Overview' },
     { id: 'semua', label: 'Semua Usulan' },
     { id: 'persetujuan', label: 'Persetujuan', badgeKey: 'persetujuan' },
     { id: 'rekap', label: 'Rekap & Laporan' },
+    { id: 'panduan', label: 'Panduan Penggunaan' },
   ],
 }
 
