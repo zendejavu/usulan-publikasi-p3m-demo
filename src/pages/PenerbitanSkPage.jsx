@@ -6,6 +6,7 @@ import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import Ikon from '../components/Ikon.jsx'
 import InputRupiah from '../components/InputRupiah.jsx'
 
 // Menu Penerbitan SK Direktur (Tim Publikasi Ilmiah): memilih usulan yang telah
@@ -305,9 +306,9 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
 
           <div className="sk-bar-bawah">
             <button type="button" className="btn primer" onClick={terbitkan} disabled={idsTerpilih.length === 0}>
-              Tandai Terbit SK ({idsTerpilih.length} usulan)
+              <Ikon nama="sk" /> Tandai Terbit SK ({idsTerpilih.length} usulan)
             </button>
-            <button type="button" className="btn sekunder" onClick={cetakDraf} disabled={idsTerpilih.length === 0}>Cetak Draf Rekap Pilihan</button>
+            <button type="button" className="btn sekunder" onClick={cetakDraf} disabled={idsTerpilih.length === 0}><Ikon nama="cetak" /> Cetak Draf Rekap Pilihan</button>
             <span className="petunjuk">
               Total terpilih: <strong>{formatRp(totalTerpilih)}</strong>
               {nolTerpilih > 0 && <> · <span className="sk-peringatan">{nolTerpilih} usulan terpilih belum bernominal</span></>}
@@ -340,7 +341,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
             </div>
             <button type="button" className="btn primer kecil"
               onClick={() => cetakHtml(bangunHtmlRekap(b.records, b))}>
-              Cetak Rekap SK
+              <Ikon nama="cetak" /> Cetak Rekap SK
             </button>
           </div>
         ))}

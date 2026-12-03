@@ -3,6 +3,7 @@ import Header from './components/Header.jsx'
 import { migrasiSekali } from './services/migrasiDb.js'
 import { mulaiSinkron } from './services/syncEngine.js'
 import Sidebar from './components/Sidebar.jsx'
+import BottomNav from './components/BottomNav.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import BerandaPage from './pages/BerandaPage.jsx'
 import FormUsulanPage from './pages/FormUsulanPage.jsx'
@@ -226,6 +227,10 @@ export default function App() {
             )}
           </div>
         </main>
+      )}
+      {user && !periksaId && (
+        <BottomNav user={user} aktif={hasil ? '' : halaman} lencana={lencana}
+          onPilih={(id) => pilih(id)} onMenu={() => setMenuBuka(true)} />
       )}
       <footer className="app-footer">
         <strong>TERBIT — Sistem Terpadu Bantuan Publikasi Ilmiah</strong>

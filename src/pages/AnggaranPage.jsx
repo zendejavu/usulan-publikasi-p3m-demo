@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { JENIS_BANTUAN, ambilAnggaran, jenisBantuanDariUsulan, simpanAnggaran } from '../services/anggaranService.js'
 import { formatRp } from './AdminUsulanPage.jsx'
 import InputRupiah from '../components/InputRupiah.jsx'
+import Ikon from '../components/Ikon.jsx'
 import { toastSukses } from '../utils/toast.js'
 
 // Menu Anggaran Publikasi (khusus Tim Publikasi Ilmiah): mengatur
@@ -101,7 +102,7 @@ export default function AnggaranPage({ usulan }) {
         sudah terbit.
       </p>
       <div className="aksi-row anggaran-bar-simpan">
-        <button type="button" className="btn primer" onClick={simpan}>Simpan Anggaran</button>
+        <button type="button" className="btn primer" onClick={simpan}><Ikon nama="simpan" /> Simpan Anggaran</button>
       </div>
     </section>
   )

@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { STATUS_USULAN } from '../data/akses.js'
 import StatusBadge from '../components/StatusBadge.jsx'
+import Ikon from '../components/Ikon.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
@@ -87,6 +88,7 @@ export default function RekapPage({ usulan }) {
   const [statusSk, setStatusSk] = useState('')
   const [batchSk, setBatchSk] = useState('')
   const [status, setStatus] = useState('')
+  const [katBuka, setKatBuka] = useState(() => new Set([HIERARKI_KATEGORI[0].id]))
 
   const perStatus = STATUS_USULAN.map((s) => ({
     ...s, jumlah: usulan.filter((u) => u.status === s.id).length,
@@ -121,14 +123,24 @@ export default function RekapPage({ usulan }) {
     cari ? 'Cari: ' + cari : '',
   ].filter(Boolean).join('; ')
 
+  const statKategori = (baris) => ({ jumlah: baris.length, sk: baris.filter((u) => u.sk).length, nominal: baris.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0) })
+  const dataKategori = HIERARKI_KATEGORI.map((h) => {
+    const grup = usulan.filter((u) => u.kategoriId === h.id)
+    if (grup.length === 0) return null
+    const subs = [...h.sub, 'Belum Terklasifikasi']
+      .map((nama) => ({ nama, ...statKategori(grup.filter((u) => subKategori(u) === nama)) }))
+      .filter((s) => s.jumlah > 0)
+    return { id: h.id, label: h.label, total: statKategori(grup), subs }
+  }).filter(Boolean)
+  const alihKat = (id) => setKatBuka((s) => { const b = new Set(s); if (b.has(id)) b.delete(id); else b.add(id); return b })
   const pg = usePaginasi(tersaring, { awal: 10, kunciReset: keteranganFilter })
   return (
     <div className="card">
       <h1>Rekapitulasi Usulan</h1>
       <p className="lead">Ringkasan seluruh usulan Bantuan Publikasi Ilmiah Tahun 2026 (draft pengusul tidak termasuk).</p>
       <div className="aksi-row">
-        <button type="button" className="btn primer" onClick={() => cetakRekap(tersaring, keteranganFilter)}>Cetak Rekap</button>
-        <button type="button" className="btn sekunder" onClick={() => unduhCsv(tersaring)}>Ekspor CSV</button>
+        <button type="button" className="btn primer" onClick={() => cetakRekap(tersaring, keteranganFilter)}><Ikon nama="cetak" /> Cetak Rekap</button>
+        <button type="button" className="btn sekunder" onClick={() => unduhCsv(tersaring)}><Ikon nama="unduh" /> Ekspor CSV</button>
       </div>
       <h2>Per Status</h2>
       <div className="stat-grid">
@@ -140,7 +152,7 @@ export default function RekapPage({ usulan }) {
         ))}
       </div>
       <h2>Per Kategori</h2>
-      <div className="tabel-wrap">
+      <div className="tabel-wrap rekap-kat-wrap">
         <table className="tabel">
           <thead><tr><th>Kategori</th><th>Jumlah Usulan</th><th>SK Terbit</th><th>Total Nominal SK</th></tr></thead>
           <tbody>
@@ -164,6 +176,31 @@ export default function RekapPage({ usulan }) {
             })}
           </tbody>
         </table>
+      </div>
+      <div className="rekap-akordeon">
+        {dataKategori.map((g) => {
+          const bukaKat = katBuka.has(g.id)
+          return (
+            <div key={g.id} className="rak-item">
+              <button type="button" className="rak-head" aria-expanded={bukaKat} onClick={() => alihKat(g.id)}>
+                <span className="rak-label">{g.label}</span>
+                <span className="rak-jumlah">{g.total.jumlah} usulan</span>
+                <span className="rak-panah">{bukaKat ? '\u25B4' : '\u25BE'}</span>
+              </button>
+              {bukaKat && (
+                <div className="rak-isi">
+                  <div className="rak-total"><span>SK Terbit: <strong>{g.total.sk}</strong></span><span>Total Nominal SK: <strong>{rp(g.total.nominal)}</strong></span></div>
+                  {g.subs.map((s, i) => (
+                    <div key={s.nama} className="rak-sub">
+                      <span className="rak-sub-nama">{String.fromCharCode(97 + i)}. {s.nama}</span>
+                      <span className="rak-sub-stat">{s.jumlah} usulan · {s.sk} SK · {rp(s.nominal)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
       <h2 style={{ marginTop: 22 }}>Seluruh Usulan</h2>
       <div className="rekap-filter">

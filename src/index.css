@@ -1091,3 +1091,37 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .anggaran-bar-simpan { position: sticky; bottom: 10px; z-index: 60; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 6px 20px rgba(15, 23, 42, .12); }
   .anggaran-bar-simpan .btn { width: 100%; min-height: 44px; }
 }
+
+/* ===== Fase 2 UI/UX Smartphone (3 Des 2026) ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn svg { flex: 0 0 auto; }
+/* Navigasi bawah smartphone */
+.bottomnav { display: none; }
+@media (max-width: 900px) {
+  .bottomnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -6px 20px rgba(15, 23, 42, .08); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .bottomnav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: none; font: inherit; font-size: 11px; line-height: 1.15; text-align: center; color: var(--muted); padding: 6px 2px; border-radius: 10px; cursor: pointer; position: relative; min-height: 54px; }
+  .bottomnav button.aktif { color: #047857; font-weight: 700; }
+  .bn-badge { position: absolute; top: 1px; left: calc(50% + 2px); background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 6px; }
+  .layout { padding-bottom: 74px; }
+  .lansia .bottomnav button { font-size: 12.5px; min-height: 62px; }
+}
+@media (max-width: 700px) {
+  .pa-bulk { bottom: 86px; }
+}
+/* Rekap Per Kategori: kartu akordeon pada smartphone */
+.rekap-akordeon { display: none; }
+@media (max-width: 700px) {
+  .rekap-kat-wrap { display: none; }
+  .rekap-akordeon { display: block; }
+  .rak-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+  .rak-head { width: 100%; display: flex; align-items: center; gap: 10px; background: #F2F7F3; border: none; font: inherit; font-weight: 700; color: var(--teks); padding: 13px 14px; cursor: pointer; text-align: left; min-height: 48px; }
+  .rak-label { flex: 1; }
+  .rak-jumlah { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .rak-panah { color: #047857; }
+  .rak-isi { padding: 10px 14px 12px; }
+  .rak-total { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+  .rak-total strong { color: var(--teks); }
+  .rak-sub { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13.5px; }
+  .rak-sub-nama { color: var(--teks); }
+  .rak-sub-stat { color: var(--muted); white-space: nowrap; font-size: 12.5px; }
+}
