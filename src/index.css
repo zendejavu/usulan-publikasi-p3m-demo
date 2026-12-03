@@ -1066,3 +1066,28 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .panduan-layout { grid-template-columns: 1fr; }
   .panduan-nav { position: static; max-height: none; }
 }
+
+/* ===== Fase 1 UI/UX Smartphone (3 Des 2026) =====
+   Standar kontrol tunggal (.kontrol): tinggi 44px, padding 10px 12px,
+   border var(--border), radius 10px — diselaraskan ke toolbar admin,
+   input rupiah, dan input nominal SK yang sebelumnya 38-42px. */
+.kontrol { height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 14.5px; background: #fff; color: var(--teks); box-sizing: border-box; }
+.kontrol:focus { outline: 2px solid rgba(5, 150, 105, .35); border-color: var(--teal); }
+.pa-toolbar select, .pa-toolbar input { height: 44px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.pa-toolbar select { padding-right: 32px; }
+.rp-kontrol { height: 44px; min-width: 170px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: #fff; color: var(--teks); box-sizing: border-box; }
+.rp-kontrol:focus { outline: 2px solid rgba(5, 150, 105, .35); border-color: var(--teal); }
+.sk-nominal { height: 44px; width: 170px; border-radius: 10px; }
+.pa-bulk select { height: 40px; }
+/* Tombol kecil: target sentuh minimum 38px */
+.btn.kecil { min-height: 38px; padding: 8px 14px; }
+@media (max-width: 700px) {
+  /* Checkbox pada mode kartu: target sentuh lebih besar */
+  .pa-tabel td.pa-cek input[type="checkbox"], .pa-tabel th.pa-cek input[type="checkbox"],
+  table.tabel-kartu td.kolom-cek input[type="checkbox"], table.tabel-kartu th.kolom-cek input[type="checkbox"] {
+    width: 22px; height: 22px; accent-color: #047857; cursor: pointer;
+  }
+  /* Simpan Anggaran: bilah lengket di bawah pada smartphone */
+  .anggaran-bar-simpan { position: sticky; bottom: 10px; z-index: 60; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 6px 20px rgba(15, 23, 42, .12); }
+  .anggaran-bar-simpan .btn { width: 100%; min-height: 44px; }
+}

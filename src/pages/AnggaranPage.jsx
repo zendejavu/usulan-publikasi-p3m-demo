@@ -100,7 +100,7 @@ export default function AnggaranPage({ usulan }) {
         perubahan total anggaran tidak mengunci penerbitan SK dan tidak mengubah SK yang
         sudah terbit.
       </p>
-      <div className="aksi-row">
+      <div className="aksi-row anggaran-bar-simpan">
         <button type="button" className="btn primer" onClick={simpan}>Simpan Anggaran</button>
       </div>
     </section>
