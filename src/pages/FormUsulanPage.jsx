@@ -334,7 +334,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
               {fieldsBerkas.length > 0 && (
                 <div className="fu-seksi">
                   <h3 className="fu-seksi-judul"><span className="fu-seksi-no">3</span> Berkas Pendukung ({infoKategori.label})</h3>
-                  <p className="petunjuk">Untuk setiap bukti dukung, pilih Unggah Berkas (PDF/gambar, maks. 10 MB) atau masukkan Tautan Bukti Dukung (mis. Google Drive) yang dapat diakses. Berkas bertanda * wajib dilengkapi sebelum usulan dapat dikirim.</p>
+                  <p className="petunjuk">Untuk setiap bukti dukung, masukkan Tautan Bukti Dukung (mis. Google Drive) yang dapat diakses publik agar dapat diverifikasi. Berkas bertanda * wajib dilengkapi sebelum usulan dapat dikirim.</p>
                   <div className="fu-berkas">{renderFields(fieldsBerkas)}</div>
                 </div>
               )}
