@@ -4,6 +4,8 @@ import { KATEGORI } from '../data/skema.js'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import MenuTitik from '../components/MenuTitik.jsx'
+import Kosong from '../components/Kosong.jsx'
 
 // Daftar usulan milik pengusul yang sedang login, lengkap dengan
 // status dan catatan P3M. Daftar ditampilkan sebagai kartu (mode
@@ -73,22 +75,27 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
   // Tombol aksi pada kartu: dirender selebar kartu dengan teks
   // rata tengah melalui kelas .aksi-kartu pada wadahnya.
   const aksiUntuk = (u) => {
+    const utama = u.status === 'draft' ? (
+      <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Lanjutkan Draft</button>
+    ) : u.status === 'diperbaiki' ? (
+      <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Perbaiki &amp; Kirim Ulang</button>
+    ) : (
+      <button type="button" className="btn sekunder kecil" onClick={() => onDetail(u)}>Lihat Detail</button>
+    )
+    const lain = []
+    if (u.status === 'draft' || u.status === 'diperbaiki') {
+      lain.push({ label: 'Lihat Detail', onKlik: () => onDetail(u) })
+    }
+    if (u.status !== 'draft') {
+      lain.push({ label: 'Unduh Surat Pernyataan (PDF)', onKlik: () => unduhPdf(u) })
+    }
+    if (u.status === 'draft') {
+      lain.push({ label: 'Hapus Draft', bahaya: true, onKlik: () => { if (window.confirm('Hapus draft ini?')) onHapus(u.id) } })
+    }
     return (
       <>
-        <button type="button" className="btn sekunder kecil" onClick={() => onDetail(u)}>Lihat Detail</button>
-        {u.status === 'draft' && (
-          <>
-            <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Lanjutkan Draft</button>
-            <button type="button" className="btn sekunder kecil"
-              onClick={() => { if (window.confirm('Hapus draft ini?')) onHapus(u.id) }}>Hapus</button>
-          </>
-        )}
-        {u.status === 'diperbaiki' && (
-          <button type="button" className="btn primer kecil" onClick={() => onEdit(u)}>Perbaiki &amp; Kirim Ulang</button>
-        )}
-        {u.status !== 'draft' && (
-          <button type="button" className="btn sekunder kecil" onClick={() => unduhPdf(u)}>Unduh Surat Pernyataan (PDF)</button>
-        )}
+        {utama}
+        <MenuTitik item={lain} labelTombol="Aksi Lainnya" />
       </>
     )
   }
@@ -99,7 +106,7 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
       <p className="lead">{leadHalaman}</p>
 
       {daftarDasar.length === 0 ? (
-        <p className="petunjuk">{teksKosong}</p>
+        <Kosong judul={statusTetap === 'draft' ? 'Belum ada draft' : statusTetap === 'diperbaiki' ? 'Tidak ada usulan yang perlu diperbaiki' : 'Belum ada usulan'} deskripsi={teksKosong} />
       ) : (
         <>
           <div className="us-toolbar">
@@ -127,7 +134,7 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
           </p>
 
           {hasil.length === 0 ? (
-            <p className="petunjuk">Tidak ada usulan yang cocok dengan pencarian/filter saat ini. Coba ubah kata kunci atau reset filter.</p>
+            <Kosong ringkas judul="Tidak ditemukan" deskripsi="Tidak ada usulan yang cocok dengan pencarian/filter saat ini. Coba ubah kata kunci atau reset filter." />
           ) : (
             pg.potong.map((u) => (
               <div key={u.id} className="usulan-item">

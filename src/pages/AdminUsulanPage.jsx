@@ -5,6 +5,7 @@ import { toastSukses, toastGagal } from '../utils/toast.js'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import Kosong from '../components/Kosong.jsx'
 import { DAFTAR_JURUSAN, JURUSAN_PRODI } from '../data/jurusanProdi.js'
 import TombolIkon from '../components/TombolIkon.jsx'
 import { ambilBesaran } from '../services/anggaranService.js'
@@ -292,7 +293,7 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
               </tr>
             ))}
             {tampil.length === 0 && (
-              <tr><td colSpan={7} className="pa-kosong tanpa-label">Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian.</td></tr>
+              <tr><td colSpan={7} className="pa-kosong tanpa-label"><Kosong ringkas judul="Tidak ditemukan" deskripsi="Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian." /></td></tr>
             )}
           </tbody>
         </table>

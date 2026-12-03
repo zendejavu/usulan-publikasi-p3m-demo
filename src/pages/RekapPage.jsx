@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { STATUS_USULAN } from '../data/akses.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import Ikon from '../components/Ikon.jsx'
+import Kosong from '../components/Kosong.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
@@ -244,7 +245,7 @@ export default function RekapPage({ usulan }) {
               </tr>
             ))}
             {tersaring.length === 0 && (
-              <tr><td colSpan={8} className="tanpa-label">Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian.</td></tr>
+              <tr><td colSpan={8} className="tanpa-label"><Kosong ringkas judul="Tidak ditemukan" deskripsi="Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian." /></td></tr>
             )}
           </tbody>
         </table>

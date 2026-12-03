@@ -3,6 +3,7 @@ import StatusBadge from '../components/StatusBadge.jsx'
 import { formatTanggalId } from '../utils/format.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import Kosong from '../components/Kosong.jsx'
 import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastGagal } from '../utils/toast.js'
 
@@ -49,7 +50,7 @@ export default function PersetujuanPage({ usulan, onSetujui, onTolak, onDetail }
       <h1>Persetujuan Usulan</h1>
       <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Tim Publikasi Ilmiah dan menunggu persetujuan akhir Ketua P3M.</p>
       {usulan.length === 0 ? (
-        <p className="petunjuk">Belum ada usulan berstatus Diterima.</p>
+        <Kosong ikon="setuju" judul="Belum ada yang menunggu persetujuan" deskripsi="Usulan berstatus Diterima dari Tim Publikasi Ilmiah akan muncul di sini untuk disetujui." />
       ) : (
         <>
           {pg.potong.map((u) => <BarisPersetujuan key={u.id} u={u} onSetujui={onSetujui} onTolak={onTolak} onDetail={onDetail} />)}

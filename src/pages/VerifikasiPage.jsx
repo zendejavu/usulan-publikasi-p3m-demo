@@ -5,6 +5,7 @@ import { formatTanggalId } from '../utils/format.js'
 import { statusInfo } from '../data/akses.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
+import Kosong from '../components/Kosong.jsx'
 
 // Halaman Tim Publikasi Ilmiah: verifikasi usulan yang masuk. Admin menetapkan
 // status Diterima / Diperbaiki / Ditolak beserta catatan untuk
@@ -65,7 +66,7 @@ export default function VerifikasiPage({ usulan, onUbahStatus, namaAdmin, onPeri
         ))}
       </div>
       {tampil.length === 0 ? (
-        <p className="petunjuk">Tidak ada usulan pada status ini.</p>
+        <Kosong ikon="periksa" judul="Tidak ada usulan pada status ini" deskripsi="Usulan yang masuk dan hasil verifikasi akan tampil di sini sesuai status yang dipilih." />
       ) : (
         <>
           {pg.potong.map((u) => <BarisVerifikasi key={u.id} u={u} onUbahStatus={onUbahStatus} namaAdmin={namaAdmin} onPeriksa={onPeriksa} />)}

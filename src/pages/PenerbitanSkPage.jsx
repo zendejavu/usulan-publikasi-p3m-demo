@@ -7,6 +7,7 @@ import { toastSukses, toastGagal } from '../utils/toast.js'
 import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 import Ikon from '../components/Ikon.jsx'
+import Kosong from '../components/Kosong.jsx'
 import InputRupiah from '../components/InputRupiah.jsx'
 
 // Menu Penerbitan SK Direktur (Tim Publikasi Ilmiah): memilih usulan yang telah
@@ -297,7 +298,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
               placeholder="Cari kandidat: nomor registrasi, nama pengusul, atau judul…" aria-label="Cari kandidat SK" />
           </div>
           {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidat.length} kandidat sesuai pencarian.</p>}
-          {grupKandidat.length === 0 && <p className="petunjuk">Tidak ada kandidat yang cocok dengan pencarian/kategori saat ini.</p>}
+          {grupKandidat.length === 0 && <Kosong ringkas ikon="sk" judul="Tidak ada kandidat yang cocok" deskripsi="Tidak ada kandidat yang cocok dengan pencarian/kategori saat ini." />}
 
           {grupKandidat.map((g) => (
             <GrupKandidatSk key={g.kategori.id} g={g} terpilih={terpilih} alihkan={alihkan}
@@ -326,7 +327,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
 
       <h2>Batch SK Sudah Terbit</h2>
       {batchList.length === 0 ? (
-        <p className="petunjuk">Belum ada batch SK yang diterbitkan.</p>
+        <Kosong ikon="sk" judul="Belum ada batch SK" deskripsi="Batch SK yang diterbitkan akan tampil di sini beserta rekapnya." />
       ) : (
         <>
         {pgBatch.potong.map((b) => (

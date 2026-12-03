@@ -1125,3 +1125,23 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .rak-sub-nama { color: var(--teks); }
   .rak-sub-stat { color: var(--muted); white-space: nowrap; font-size: 12.5px; }
 }
+
+/* ===== Fase 3 UI/UX Smartphone (3 Des 2026) ===== */
+/* Keadaan kosong seragam */
+.kosong { border: 1.5px dashed var(--border); border-radius: 14px; padding: 28px 20px; text-align: center; color: var(--muted); margin: 14px 0; background: #FBFCFD; }
+.kosong .kosong-ikon { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: #ECFDF5; color: #047857; margin-bottom: 10px; }
+.kosong h3 { margin: 0 0 4px; font-size: 15.5px; color: var(--teks); }
+.kosong p { margin: 0; font-size: 13.5px; line-height: 1.55; }
+.kosong.ringkas { padding: 16px 14px; margin: 0; border: none; background: transparent; }
+.kosong.ringkas .kosong-ikon { width: 40px; height: 40px; margin-bottom: 6px; }
+/* Menu luapan (titik tiga) untuk aksi sekunder kartu */
+.menutitik { position: relative; display: inline-block; }
+.menutitik-btn { min-width: 38px; font-size: 15px; line-height: 1; }
+.menutitik-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 120; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 34px rgba(15, 23, 42, .16); padding: 6px; min-width: 220px; display: flex; flex-direction: column; text-align: left; }
+.menutitik-item { background: none; border: none; font: inherit; font-size: 13.5px; text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer; color: var(--teks); min-height: 40px; }
+.menutitik-item:hover { background: #F0FDF4; }
+.menutitik-item.bahaya { color: #B91C1C; }
+.aksi-kartu .menutitik { display: block; }
+.aksi-kartu .menutitik-panel { left: 0; right: 0; }
+/* Kontrol baris verifikasi/persetujuan diselaraskan ke standar 44px */
+.verif-kontrol select, .verif-kontrol input { height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; }
