@@ -40,7 +40,7 @@ function cetakUrl(url) {
   setTimeout(() => ifr.remove(), 60000)
 }
 
-export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
+export default function DetailUsulanPage({ rec, onKembali, onEdit, peran }) {
   const data = rec.data || {}
   const infoKategori = KATEGORI.find((k) => k.id === rec.kategoriId) || KATEGORI.find((k) => k.id === data.kategoriId)
   const fieldsSemua = FIELD_PER_KATEGORI[rec.kategoriId || data.kategoriId] || []
@@ -137,7 +137,7 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit }) {
               <button type="button" className="modal-tutup" onClick={() => setModalProses('')} aria-label="Tutup modal">×</button>
             </div>
             <div className="modal-panel-isi">
-              {modalProses === 'timeline' ? <TimelineProses record={rec} /> : <RiwayatWaktu record={rec} />}
+              {modalProses === 'timeline' ? <TimelineProses record={rec} /> : <RiwayatWaktu record={rec} samarkan={peran === 'pengusul'} />}
             </div>
           </div>
         </div>

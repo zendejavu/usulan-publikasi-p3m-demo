@@ -167,7 +167,7 @@ export default function App() {
             onPilih={(id) => { pilih(id); setMenuBuka(false) }} lencana={lencana} />
           <div className="konten">
             {recDetail ? (
-              <DetailUsulanPage rec={recDetail} onKembali={() => setDetailId(null)} onEdit={mulaiEdit} />
+              <DetailUsulanPage rec={recDetail} onKembali={() => setDetailId(null)} onEdit={mulaiEdit} peran={user.peran} />
             ) : hasil ? (
               <SuksesPage hasil={hasil} data={dataTerkirim || {}}
                 onBaru={() => { setHasil(null); setEdit(null); setHalaman('baru') }}

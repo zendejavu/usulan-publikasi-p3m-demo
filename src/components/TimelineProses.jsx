@@ -63,7 +63,30 @@ export default function TimelineProses({ record }) {
 
 // Riwayat waktu satu usulan dari riwayat prosesnya — ditampilkan
 // pada modal "Riwayat Usulan" di halaman Detail Usulan.
-export function RiwayatWaktu({ record }) {
+// Nama pribadi petugas tidak ditampilkan kepada pengusul: pada riwayat
+// yang dilihat pengusul, nama verifikator diganti label jabatannya
+// (Tim Publikasi Ilmiah / Ketua P3M / Keuangan POLNES). Nama asli tetap
+// tersimpan di data dan tetap terlihat pada tampilan internal Tim/Ketua.
+const LABEL_UMUM_AKTOR = ['Tim Publikasi Ilmiah', 'Ketua P3M', 'Keuangan POLNES', 'Pengusul', 'Sistem', '-']
+export function aktorPublik(r) {
+  const oleh = String(r.oleh || '').trim()
+  if (!oleh || LABEL_UMUM_AKTOR.includes(oleh)) return oleh || '-'
+  switch (r.status) {
+    case 'terkirim':
+    case 'draft':
+      return oleh // tindakan pengusul sendiri — namanya sendiri
+    case 'disetujui':
+      return 'Ketua P3M'
+    case 'keuangan':
+      return 'Keuangan POLNES'
+    case 'ditolak':
+      return /ketua/i.test(r.catatan || '') ? 'Ketua P3M' : 'Tim Publikasi Ilmiah'
+    default: // diterima, diperbaiki, sk, dan tahap petugas lainnya
+      return 'Tim Publikasi Ilmiah'
+  }
+}
+
+export function RiwayatWaktu({ record, samarkan = false }) {
   if (!record) {
     return <p className="petunjuk">Belum ada usulan untuk ditampilkan riwayat waktunya.</p>
   }
@@ -76,7 +99,7 @@ export function RiwayatWaktu({ record }) {
             <strong>{labelRiwayat(r.status)}</strong>
             <div className="usulan-meta">
               <span>{formatTanggalId(String(r.waktu).slice(0, 10))} pukul {String(r.waktu).slice(11, 16).replace(':', '.')} WIB</span>
-              <span>oleh {r.oleh}</span>
+              <span>oleh {samarkan ? aktorPublik(r) : r.oleh}</span>
             </div>
             {r.catatan && <div className="catatan-box" style={{ margin: '4px 0 0' }}>{r.catatan}</div>}
           </div>
