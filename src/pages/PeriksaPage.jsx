@@ -6,6 +6,8 @@ import { formatTanggalId } from '../utils/format.js'
 import { PillStatus } from './AdminUsulanPage.jsx'
 import { ambilBerkasRecord } from '../utils/berkasStore.js'
 import { adalahTautanBukti, urlPratinjauDrive } from '../utils/buktiDukung.js'
+import { cariKemungkinanDuplikat, LABEL_TINGKAT_DUPLIKAT } from '../utils/duplikat.js'
+import { statusInfo } from '../data/akses.js'
 
 // =============================================================
 // PORTAL ADMIN — Halaman 2: Workspace Verifikasi Split-Screen
@@ -54,6 +56,8 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
       .slice().sort((a, b) => String(a.dibuat).localeCompare(String(b.dibuat))),
     [usulan])
   const idxAntrean = u ? antrean.findIndex((x) => x.id === u.id) : -1
+  const kandidatDuplikat = useMemo(
+    () => (u ? cariKemungkinanDuplikat(u, usulan) : []), [u, usulan])
   const sebelumnya = idxAntrean > 0 ? antrean[idxAntrean - 1] : null
   const berikutnya = idxAntrean >= 0 && idxAntrean < antrean.length - 1 ? antrean[idxAntrean + 1] : null
 
@@ -174,6 +178,32 @@ export default function PeriksaPage({ usulan, idAwal, user, onKembali, onSegar }
       <div className="pa-split" ref={bungkusRef}>
         <div className="pa-kiri" style={{ width: lebar + '%' }}>
           <div className="pa-kiri-isi">
+            {kandidatDuplikat.length > 0 && (
+              <div className="peringatan-duplikat" role="alert">
+                <strong>Peringatan kemungkinan duplikat</strong>
+                <p>
+                  {kandidatDuplikat.length} usulan lain terdeteksi mirip dengan usulan ini.
+                  Periksa sebelum memutuskan — bantuan ganda untuk karya yang sama
+                  berisiko pembayaran dobel.
+                </p>
+                <ul>
+                  {kandidatDuplikat.map(({ rec: lain, tingkat, alasan }) => (
+                    <li key={lain.id}>
+                      <div>
+                        <strong>{lain.nomor}</strong> · {lain.judul}
+                        <div className="usulan-meta">
+                          <span>{lain.nama}</span>
+                          <span>{statusInfo(lain.status).label}{lain.sk ? ' · SK ' + lain.sk.nomor : ''}{lain.keuangan ? ' · Sudah di Keuangan' : ''}</span>
+                          <span>{LABEL_TINGKAT_DUPLIKAT[tingkat]} — {alasan}</span>
+                        </div>
+                      </div>
+                      <button type="button" className="btn sekunder kecil"
+                        onClick={() => setIdAktif(lain.id)}>Lihat</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <h3>Checklist Verifikasi Cepat</h3>
             <div className="pa-cek">
               {daftarCek.map((item) => (

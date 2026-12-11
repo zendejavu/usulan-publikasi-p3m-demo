@@ -51,12 +51,12 @@ const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID')
 
 function unduhCsv(usulan) {
   const sel = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
-  const baris = [['Nomor Registrasi', 'Tanggal Dibuat', 'Pengusul', 'Email', 'Kategori', 'Jenis Bantuan', 'Judul / Kegiatan', 'Status', 'Disetujui Ketua', 'Nomor SK', 'Batch SK', 'Tanggal SK', 'Nominal Bantuan (Rp)']]
+  const baris = [['Nomor Registrasi', 'Tanggal Dibuat', 'Pengusul', 'Email', 'Kategori', 'Jenis Bantuan', 'Judul / Kegiatan', 'Status', 'Disetujui Ketua', 'Nomor SK', 'Batch SK', 'Tanggal SK', 'Nominal Bantuan (Rp)', 'Tanggal Keuangan']]
   for (const u of usulan) {
     baris.push([u.nomor, String(u.dibuat).slice(0, 10), u.nama, u.email, labelKategori(u),
       JENIS_BANTUAN.find((j) => j.id === jenisBantuanDariUsulan(u))?.label || '-', u.judul,
       STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status,
-      u.disetujuiKetua ? 'Ya' : 'Tidak', u.sk?.nomor || '', u.sk?.batch || '', u.sk?.tanggal || '', u.sk?.nominal || ''])
+      u.disetujuiKetua ? 'Ya' : 'Tidak', u.sk?.nomor || '', u.sk?.batch || '', u.sk?.tanggal || '', u.sk?.nominal || '', u.keuangan?.waktu ? String(u.keuangan.waktu).slice(0, 10) : ''])
   }
   const blob = new Blob(['\ufeff' + baris.map((b) => b.map(sel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -70,12 +70,12 @@ function unduhCsv(usulan) {
 function cetakRekap(usulan, keteranganFilter) {
   const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const total = usulan.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0)
-  const isi = usulan.map((u, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(u.nomor) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.judul) + '</td><td>' + esc(u.kategori || '-') + '</td><td>' + esc(STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status) + '</td><td>' + esc(u.sk?.nomor || '-') + '</td><td>' + esc(u.sk?.tanggal ? formatTanggalId(u.sk.tanggal) : '-') + '</td><td style="text-align:right">' + (u.sk?.nominal ? rp(u.sk.nominal) : '-') + '</td></tr>').join('')
+  const isi = usulan.map((u, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(u.nomor) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.judul) + '</td><td>' + esc(u.kategori || '-') + '</td><td>' + esc(STATUS_USULAN.find((s) => s.id === u.status)?.label || u.status) + '</td><td>' + esc(u.sk?.nomor || '-') + '</td><td>' + esc(u.sk?.tanggal ? formatTanggalId(u.sk.tanggal) : '-') + '</td><td style="text-align:right">' + (u.sk?.nominal ? rp(u.sk.nominal) : '-') + '</td><td>' + esc(u.keuangan?.waktu ? formatTanggalId(String(u.keuangan.waktu).slice(0, 10)) : '-') + '</td></tr>').join('')
   const html = '<!doctype html><html><head><meta charset="utf-8"><title>Rekap Usulan — TERBIT P3M POLNES</title><style>body{font-family:Arial,sans-serif;font-size:12px;color:#111}h1{font-size:16px;margin:2px 0}table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eee}tfoot td{font-weight:bold}</style></head><body>'
     + '<p style="margin:0">POLITEKNIK NEGERI SAMARINDA — P3M</p><h1>Rekap Seluruh Usulan Bantuan Publikasi Ilmiah 2026</h1>'
     + '<p style="margin:0">Dicetak dari TERBIT pada ' + new Date().toLocaleDateString('id-ID') + ' · ' + usulan.length + ' usulan (draft tidak termasuk)' + (keteranganFilter ? ' · Filter: ' + esc(keteranganFilter) : '') + '</p>'
-    + '<table><thead><tr><th>No</th><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>Nomor SK</th><th>Tanggal SK</th><th>Nominal SK</th></tr></thead><tbody>' + isi + '</tbody>'
-    + '<tfoot><tr><td colspan="8">Total nominal SK terbit</td><td style="text-align:right">' + rp(total) + '</td></tr></tfoot></table></body></html>'
+    + '<table><thead><tr><th>No</th><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>Nomor SK</th><th>Tanggal SK</th><th>Nominal SK</th><th>Keuangan</th></tr></thead><tbody>' + isi + '</tbody>'
+    + '<tfoot><tr><td colspan="9">Total nominal SK terbit</td><td style="text-align:right">' + rp(total) + '</td></tr></tfoot></table></body></html>'
   const ifr = document.createElement('iframe')
   ifr.style.display = 'none'
   ifr.srcdoc = html
@@ -230,7 +230,7 @@ export default function RekapPage({ usulan }) {
       <p className="petunjuk">Menampilkan {tersaring.length} dari {usulan.length} usulan · Total nominal SK pada hasil filter: <strong>{rp(totalNominalFilter)}</strong>{adaFilter ? ' · Cetak dan Ekspor CSV mengikuti filter ini.' : ''}</p>
       <div className="tabel-wrap">
         <table className="tabel tabel-kartu">
-          <thead><tr><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>No. SK</th><th>Tanggal SK</th><th>Nominal</th></tr></thead>
+          <thead><tr><th>No. Registrasi</th><th>Pengusul</th><th>Judul / Kegiatan</th><th>Kategori</th><th>Status</th><th>No. SK</th><th>Tanggal SK</th><th>Nominal</th><th>Keuangan</th></tr></thead>
           <tbody>
             {pg.potong.map((u) => (
               <tr key={u.id}>
@@ -242,10 +242,11 @@ export default function RekapPage({ usulan }) {
                 <td data-label="No. SK" className="rekap-sk">{u.sk ? <>{u.sk.nomor || '(tanpa nomor)'}{u.sk.batch ? <small>{u.sk.batch}</small> : null}</> : '—'}</td>
                 <td data-label="Tanggal SK">{u.sk?.tanggal ? formatTanggalId(u.sk.tanggal) : '—'}</td>
                 <td data-label="Nominal">{u.sk?.nominal ? rp(u.sk.nominal) : '—'}</td>
+                <td data-label="Keuangan">{u.keuangan?.waktu ? formatTanggalId(String(u.keuangan.waktu).slice(0, 10)) : '—'}</td>
               </tr>
             ))}
             {tersaring.length === 0 && (
-              <tr><td colSpan={8} className="tanpa-label"><Kosong ringkas judul="Tidak ditemukan" deskripsi="Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian." /></td></tr>
+              <tr><td colSpan={9} className="tanpa-label"><Kosong ringkas judul="Tidak ditemukan" deskripsi="Tidak ada usulan yang cocok dengan filter. Longgarkan filter atau kosongkan pencarian." /></td></tr>
             )}
           </tbody>
         </table>

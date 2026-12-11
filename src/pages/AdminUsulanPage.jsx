@@ -97,7 +97,12 @@ export function PillStatus({ u }) {
     return <span className="pa-pill pa-ungu" title={'Sejak ' + formatTanggalId(String(u.diperiksa.waktu).slice(0, 10))}>Sedang Diperiksa · {u.diperiksa.oleh}</span>
   }
   const kelas = { terkirim: 'pa-biru', diperbaiki: 'pa-amber', diterima: 'pa-hijau', ditolak: 'pa-merah', draft: 'pa-abu' }[u.status] || 'pa-biru'
-  return <span className={'pa-pill ' + kelas}>{statusInfo(u.status).label}{u.disetujuiKetua ? ' · Ketua ✓' : ''}</span>
+  return (
+    <>
+      <span className={'pa-pill ' + kelas}>{statusInfo(u.status).label}{u.disetujuiKetua ? ' · Ketua ✓' : ''}</span>
+      {u.keuangan && <span className="pa-pill pa-hijau" title={'Sudah di Keuangan' + (u.keuangan.waktu ? ' sejak ' + formatTanggalId(String(u.keuangan.waktu).slice(0, 10)) : '')}>Keuangan ✓</span>}
+    </>
+  )
 }
 
 // Filter Jurusan memakai nama kanonik master (DAFTAR_JURUSAN): nilai jurusan

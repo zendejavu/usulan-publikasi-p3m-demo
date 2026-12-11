@@ -1194,3 +1194,11 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .besaran-baris { flex-direction: column; align-items: stretch; gap: 6px; }
   .besaran-baris .rp-kontrol { width: 100%; }
 }
+
+/* ===== P1 administrasi (12 Des 2026): peringatan duplikat & keuangan ===== */
+.peringatan-duplikat { background: #FFFBEB; border: 1px solid #F59E0B; border-left: 5px solid #F59E0B; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+.peringatan-duplikat > strong { color: #92400E; font-size: 14.5px; }
+.peringatan-duplikat p { margin: 4px 0 10px; font-size: 13.5px; color: #78350F; }
+.peringatan-duplikat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.peringatan-duplikat li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; border: 1px solid #FDE68A; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; }
+.peringatan-duplikat li .btn { flex: 0 0 auto; }

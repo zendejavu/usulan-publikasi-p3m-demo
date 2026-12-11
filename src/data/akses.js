@@ -22,6 +22,7 @@ export const MENU_SIDEBAR = {
     { id: 'semua', label: 'Semua Usulan', badgeKey: 'verifikasi' },
     { id: 'verifikasi', label: 'Antrean Verifikasi', badgeKey: 'verifikasi' },
     { id: 'sk', label: 'Penerbitan SK Direktur', badgeKey: 'siapSk' },
+    { id: 'keuangan', label: 'Proses Keuangan', badgeKey: 'siapKeuangan' },
     { id: 'anggaran', label: 'Anggaran Publikasi' },
     { id: 'besaran', label: 'Besaran Nilai Bantuan' },
     {

@@ -20,6 +20,7 @@ import UpdatePasswordPage from './pages/UpdatePasswordPage.jsx'
 import SuksesPage from './pages/SuksesPage.jsx'
 import DetailUsulanPage from './pages/DetailUsulanPage.jsx'
 import PenerbitanSkPage from './pages/PenerbitanSkPage.jsx'
+import KeuanganPage from './pages/KeuanganPage.jsx'
 import AnggaranPage from './pages/AnggaranPage.jsx'
 import BesaranPage from './pages/BesaranPage.jsx'
 import PanduanPage from './pages/PanduanPage.jsx'
@@ -93,6 +94,7 @@ export default function App() {
     draftSaya: daftar.filter((u) => u.status === 'draft').length,
     perbaikiSaya: daftar.filter((u) => u.status === 'diperbaiki').length,
     siapSk: usulan.filter((u) => u.status === 'diterima' && u.disetujuiKetua && !u.sk).length,
+    siapKeuangan: usulan.filter((u) => u.status === 'diterima' && u.sk && !u.keuangan).length,
   }
 
   function pilih(id) {
@@ -190,6 +192,8 @@ export default function App() {
                 onHapus={(id) => { hapusUsulan(id); hapusBerkasRecord(id); segar() }} />
             ) : halaman === 'sk' ? (
               <PenerbitanSkPage usulan={daftar} user={user} onSegar={segar} />
+            ) : halaman === 'keuangan' ? (
+              <KeuanganPage usulan={daftar} user={user} onSegar={segar} />
             ) : halaman === 'anggaran' ? (
               <AnggaranPage usulan={daftar} />
             ) : halaman === 'besaran' ? (

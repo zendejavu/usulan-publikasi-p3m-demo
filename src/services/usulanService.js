@@ -408,6 +408,54 @@ export function terbitkanSk(ids, info, oleh) {
   return n
 }
 
+// Menandai sekelompok usulan ber-SK sebagai "Sudah di Keuangan"
+// (tahap akhir alur: proses keuangan & pencairan). Hanya usulan
+// diterima + ber-SK + belum ditandai keuangan yang diproses.
+// Mengembalikan jumlah record yang berhasil ditandai.
+export function tandaiKeuangan(ids, tanggal, oleh) {
+  const records = bacaSemua()
+  const tertandai = []
+  let n = 0
+  for (const rec of records) {
+    if (!ids.includes(rec.id)) continue
+    if (!(rec.status === 'diterima' && rec.sk) || rec.keuangan) continue
+    rec.keuangan = {
+      waktu: tanggal || new Date().toISOString().slice(0, 10),
+      oleh: oleh || 'Tim Publikasi Ilmiah',
+      dicatat: new Date().toISOString(),
+    }
+    rec.diubah = new Date().toISOString()
+    tambahRiwayat(rec, 'keuangan', oleh || 'Tim Publikasi Ilmiah',
+      'Sudah di Keuangan / pencairan.')
+    rec.version = (rec.version || 1) + 1
+    tertandai.push(rec)
+    n++
+  }
+  tulisSemua(records)
+  for (const rec of tertandai) {
+    cerminkanUsulan(rec)
+    void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'keuangan', catatanRiwayat: { status: 'keuangan', oleh: oleh || 'Tim Publikasi Ilmiah', catatan: 'Sudah di Keuangan / pencairan.' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
+  }
+  return n
+}
+
+// Membatalkan tanda "Sudah di Keuangan" (koreksi administrasi bila
+// penandaan keliru). Pembatalan dicatat pada riwayat agar tetap
+// dapat ditelusuri.
+export function batalkanKeuangan(id, oleh) {
+  const records = bacaSemua()
+  const rec = records.find((r) => r.id === id)
+  if (!rec || !rec.keuangan) return
+  delete rec.keuangan
+  rec.diubah = new Date().toISOString()
+  tambahRiwayat(rec, 'keuangan-batal', oleh || 'Tim Publikasi Ilmiah',
+    'Tanda Sudah di Keuangan dibatalkan (koreksi administrasi).')
+  rec.version = (rec.version || 1) + 1
+  tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'keuangan-batal', catatanRiwayat: { status: 'keuangan-batal', oleh: oleh || 'Tim Publikasi Ilmiah', catatan: 'Tanda Sudah di Keuangan dibatalkan (koreksi administrasi).' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
+}
+
 // Hapus LUNAK (Fase 2): record ditandai deletedAt dan tetap
 // tersimpan agar penghapusan ikut tersinkron ke server/perangkat
 // lain; ambilSemuaUsulan menyaringnya dari tampilan.

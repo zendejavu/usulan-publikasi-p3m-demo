@@ -21,7 +21,7 @@ function indeksTahapAktif(record) {
     case 'draft': return 0
     case 'terkirim': return 1
     case 'diperbaiki': return 2
-    case 'diterima': return record.sk ? 5 : record.disetujuiKetua ? 4 : 3
+    case 'diterima': return record.keuangan ? 6 : record.sk ? 5 : record.disetujuiKetua ? 4 : 3
     case 'ditolak': return -1
     default: return 0
   }
@@ -30,6 +30,8 @@ function indeksTahapAktif(record) {
 function labelRiwayat(status) {
   if (status === 'disetujui') return 'Disetujui Ketua P3M'
   if (status === 'sk') return 'SK Direktur Diterbitkan'
+  if (status === 'keuangan') return 'Sudah di Keuangan / Pencairan'
+  if (status === 'keuangan-batal') return 'Tanda Keuangan Dibatalkan'
   if (status === 'draft') return 'Draft Disimpan'
   if (status === 'terkirim') return 'Usulan Dikirim'
   return statusInfo(status).label
