@@ -456,6 +456,72 @@ export function batalkanKeuangan(id, oleh) {
   void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'keuangan-batal', catatanRiwayat: { status: 'keuangan-batal', oleh: oleh || 'Tim Publikasi Ilmiah', catatan: 'Tanda Sudah di Keuangan dibatalkan (koreksi administrasi).' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
 }
 
+const KUNCI_JUDUL = {
+  jurnal: 'judulArtikel', buku: 'judulBuku',
+  seminar: 'judulMakalah', ojs: 'namaJurnalOjs',
+}
+
+// Menghubungkan usulan ke akun pengusul yang benar (mengisi email
+// record dengan email akun terdaftar) agar usulan terlihat oleh
+// pemiliknya. Tercatat pada riwayat sebagai koreksi data.
+export function hubungkanUsulan(id, email, oleh) {
+  const records = bacaSemua()
+  const rec = records.find((r) => r.id === id)
+  if (!rec) return
+  const lama = rec.email || '— kosong —'
+  rec.email = email
+  if (rec.data) rec.data = { ...rec.data, email }
+  rec.diubah = new Date().toISOString()
+  tambahRiwayat(rec, 'koreksi-data', oleh || 'Tim Publikasi Ilmiah',
+    'Usulan dihubungkan ke akun ' + email + ' (email sebelumnya: ' + lama + ').')
+  rec.version = (rec.version || 1) + 1
+  tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'koreksi-data', catatanRiwayat: { status: 'koreksi-data', oleh: oleh || 'Tim Publikasi Ilmiah', catatan: 'Usulan dihubungkan ke akun ' + email + '.' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
+}
+
+// Mengoreksi data dasar usulan oleh admin (nama, email, judul,
+// jurusan, program studi). Ringkasan perubahan dicatat pada riwayat.
+export function editDataUsulan(id, perubahan, oleh) {
+  const records = bacaSemua()
+  const rec = records.find((r) => r.id === id)
+  if (!rec) return
+  const ringkas = []
+  const data = { ...(rec.data || {}) }
+  if (perubahan.nama !== undefined && perubahan.nama !== rec.nama) {
+    ringkas.push('nama: ' + (rec.nama || '—') + ' → ' + perubahan.nama)
+    rec.nama = perubahan.nama
+    data.namaLengkap = perubahan.nama
+  }
+  if (perubahan.email !== undefined && perubahan.email !== rec.email) {
+    ringkas.push('email: ' + (rec.email || '— kosong —') + ' → ' + (perubahan.email || '— kosong —'))
+    rec.email = perubahan.email
+    data.email = perubahan.email
+  }
+  if (perubahan.judul !== undefined && perubahan.judul !== rec.judul) {
+    ringkas.push('judul diperbarui')
+    rec.judul = perubahan.judul
+    const kunci = KUNCI_JUDUL[rec.kategoriId]
+    if (kunci) data[kunci] = perubahan.judul
+  }
+  if (perubahan.jurusan !== undefined && perubahan.jurusan !== (data.jurusan || '')) {
+    ringkas.push('jurusan: ' + (data.jurusan || '—') + ' → ' + (perubahan.jurusan || '—'))
+    data.jurusan = perubahan.jurusan
+  }
+  if (perubahan.programStudi !== undefined && perubahan.programStudi !== (data.programStudi || '')) {
+    ringkas.push('program studi: ' + (data.programStudi || '—') + ' → ' + (perubahan.programStudi || '—'))
+    data.programStudi = perubahan.programStudi
+  }
+  rec.data = data
+  rec.diubah = new Date().toISOString()
+  tambahRiwayat(rec, 'koreksi-data', oleh || 'Tim Publikasi Ilmiah',
+    'Koreksi data administrasi' + (ringkas.length ? ': ' + ringkas.join('; ') + '.' : ' (tanpa perubahan nilai).'))
+  rec.version = (rec.version || 1) + 1
+  tulisSemua(records)
+  cerminkanUsulan(rec)
+  void catatOperasi('usulan', 'status', { ...rec, statusBaru: 'koreksi-data', catatanRiwayat: { status: 'koreksi-data', oleh: oleh || 'Tim Publikasi Ilmiah', catatan: 'Koreksi data administrasi.' } }, { entitasId: rec.id, versiBasis: rec.version - 1 })
+}
+
 // Hapus LUNAK (Fase 2): record ditandai deletedAt dan tetap
 // tersimpan agar penghapusan ikut tersinkron ke server/perangkat
 // lain; ambilSemuaUsulan menyaringnya dari tampilan.

@@ -1202,3 +1202,14 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .peringatan-duplikat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .peringatan-duplikat li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; border: 1px solid #FDE68A; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; }
 .peringatan-duplikat li .btn { flex: 0 0 auto; }
+
+/* ===== P1 #4: hubungkan usulan & koreksi data (12 Des 2026) ===== */
+.hubungkan-aksi { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; flex-wrap: wrap; }
+.pemilih-akun { position: relative; flex: 1 1 300px; }
+.pemilih-akun input { width: 100%; }
+.pemilih-akun-hasil { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 6px; list-style: none; background: var(--surface, #fff); border: 1px solid var(--border, #d7dee8); border-radius: 12px; box-shadow: 0 14px 34px rgba(15, 23, 42, .16); max-height: 300px; overflow: auto; }
+.pemilih-akun-hasil button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
+.pemilih-akun-hasil button:hover { background: rgba(22, 101, 52, .08); }
+.pemilih-akun-hasil span { font-size: 12.5px; color: var(--muted, #64748b); }
+.pemilih-akun-terpilih { display: flex; gap: 10px; align-items: center; flex: 1 1 300px; background: rgba(22, 101, 52, .07); border: 1px solid rgba(22, 101, 52, .25); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.pemilih-akun-terpilih .btn { margin-left: auto; }

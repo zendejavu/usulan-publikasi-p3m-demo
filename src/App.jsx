@@ -11,6 +11,7 @@ import UsulanSayaPage from './pages/UsulanSayaPage.jsx'
 import VerifikasiPage from './pages/VerifikasiPage.jsx'
 import PersetujuanPage from './pages/PersetujuanPage.jsx'
 import MasterUsersPage from './pages/MasterUsersPage.jsx'
+import HubungkanUsulanPage from './pages/HubungkanUsulanPage.jsx'
 import MasterJurusanPage from './pages/MasterJurusanPage.jsx'
 import MasterProdiPage from './pages/MasterProdiPage.jsx'
 import AturWaktuPage from './pages/AturWaktuPage.jsx'
@@ -30,7 +31,7 @@ import PeriksaPage from './pages/PeriksaPage.jsx'
 import ToastHost from './components/ToastHost.jsx'
 import { toastSukses } from './utils/toast.js'
 import { apakahModeLansia, simpanModeLansia } from './utils/lansia.js'
-import { userAktif, logout, simpanSesi, cariUser } from './services/authService.js'
+import { userAktif, logout, simpanSesi, cariUser, ambilSemuaUser } from './services/authService.js'
 import { PERAN_LABEL } from './data/akses.js'
 import {
   ambilSemuaUsulan, simpanDraft, ubahStatusUsulan,
@@ -79,6 +80,16 @@ export default function App() {
   }, [menuBuka])
 
   const segar = useCallback(() => setUsulan(ambilSemuaUsulan()), [])
+  // Daftar email akun terdaftar (admin) untuk lencana usulan tanpa akun.
+  const [emailTerdaftar, setEmailTerdaftar] = useState(null)
+  useEffect(() => {
+    if (!user || user.peran !== 'admin') { setEmailTerdaftar(null); return }
+    let hidup = true
+    Promise.resolve().then(() => ambilSemuaUser())
+      .then((d) => { if (hidup) setEmailTerdaftar(new Set((d || []).map((u) => String(u.email || '').toLowerCase()))) })
+      .catch(() => { if (hidup) setEmailTerdaftar(null) })
+    return () => { hidup = false }
+  }, [user, usulan])
   useEffect(() => { if (user) segar() }, [user, segar])
 
   const peran = user?.peran || 'pengusul'
@@ -95,6 +106,9 @@ export default function App() {
     perbaikiSaya: daftar.filter((u) => u.status === 'diperbaiki').length,
     siapSk: usulan.filter((u) => u.status === 'diterima' && u.disetujuiKetua && !u.sk).length,
     siapKeuangan: usulan.filter((u) => u.status === 'diterima' && u.sk && !u.keuangan).length,
+    tanpaAkun: emailTerdaftar
+      ? usulan.filter((u) => u.status !== 'draft' && (!u.email || !emailTerdaftar.has(String(u.email).toLowerCase()))).length
+      : usulan.filter((u) => u.status !== 'draft' && !u.email).length,
   }
 
   function pilih(id) {
@@ -218,6 +232,8 @@ export default function App() {
               <UpdatePasswordPage user={user} />
             ) : halaman === 'master-users' ? (
               <MasterUsersPage />
+            ) : halaman === 'master-hubungkan' ? (
+              <HubungkanUsulanPage usulan={daftar} user={user} onSegar={segar} />
             ) : halaman === 'master-jurusan' ? (
               <MasterJurusanPage />
             ) : halaman === 'master-prodi' ? (

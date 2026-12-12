@@ -22,7 +22,7 @@ import TombolIkon from '../components/TombolIkon.jsx'
 // nama berkasnya — tombolnya nonaktif dengan penjelasan.
 
 const tanpaPrefiks = (label) => String(label || '').replace(/^\[[^\]]+\]\s*/, '')
-const LABEL_RIWAYAT = { disetujui: 'Disetujui Ketua P3M', sk: 'SK Direktur Diterbitkan', keuangan: 'Sudah di Keuangan / Pencairan', 'keuangan-batal': 'Tanda Keuangan Dibatalkan' }
+const LABEL_RIWAYAT = { disetujui: 'Disetujui Ketua P3M', sk: 'SK Direktur Diterbitkan', keuangan: 'Sudah di Keuangan / Pencairan', 'keuangan-batal': 'Tanda Keuangan Dibatalkan', 'koreksi-data': 'Koreksi Data Administrasi' }
 const labelStatus = (s) => LABEL_RIWAYAT[s] || statusInfo(s).label
 const tanggalWaktu = (iso) => {
   const s = String(iso || '')
