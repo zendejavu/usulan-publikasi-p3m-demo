@@ -151,7 +151,7 @@ const SEKSI_PANDUAN = [
       {
         id: 'notifikasi', judul: 'Notifikasi di Aplikasi',
         isi: [
-          'Setiap perubahan tahap usulan — terkirim, diterima, perlu diperbaiki, ditolak, disetujui Ketua, SK terbit, sampai keuangan — tercatat pada riwayat usulan dan tampil pada notifikasi (ikon lonceng) di dalam aplikasi. Pemberitahuan melalui email belum aktif, jadi periksa status usulan secara berkala melalui menu Usulan Saya.',
+          'Setiap perubahan tahap usulan — terkirim, diterima, perlu diperbaiki, ditolak, disetujui Ketua, SK terbit, sampai keuangan — tercatat pada riwayat usulan dan tampil pada notifikasi (ikon lonceng) di dalam aplikasi. Perubahan tahap utama (terkirim, diterima, perlu diperbaiki, ditolak, disetujui Ketua, SK terbit) juga diberitahukan melalui email ke alamat terdaftar pengusul; status terkini selalu dapat diperiksa melalui menu Usulan Saya.',
         ],
       },
       {
