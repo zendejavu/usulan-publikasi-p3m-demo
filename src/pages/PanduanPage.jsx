@@ -80,7 +80,7 @@ const SEKSI_PANDUAN = [
         id: 'verifikasi', judul: 'Antrean Verifikasi dan Periksa Usulan',
         isi: [
           'Menu Antrean Verifikasi berisi usulan berstatus Terkirim yang menunggu diperiksa. Klik Periksa untuk membuka layar terpisah (split-screen): data usulan dan pratinjau bukti dukung tampil berdampingan.',
-          'Putuskan hasil pemeriksaan: Diterima, Diperbaiki (wajib disertai catatan perbaikan untuk pengusul), atau Ditolak (disertai alasan). Hasil dan catatan tercatat pada riwayat usulan dan diberitahukan ke pengusul melalui email.',
+          'Putuskan hasil pemeriksaan: Diterima, Diperbaiki (wajib disertai catatan perbaikan untuk pengusul), atau Ditolak (disertai alasan). Hasil dan catatan tercatat pada riwayat usulan dan tampil pada notifikasi serta menu Usulan Saya milik pengusul.',
         ],
       },
       {
@@ -149,9 +149,9 @@ const SEKSI_PANDUAN = [
         ],
       },
       {
-        id: 'notifikasi', judul: 'Notifikasi Email',
+        id: 'notifikasi', judul: 'Notifikasi di Aplikasi',
         isi: [
-          'Pengusul menerima pemberitahuan melalui email pada setiap perubahan tahap: usulan terkirim, diterima, perlu diperbaiki, ditolak, disetujui Ketua, dan SK terbit. Pastikan alamat email yang terdaftar aktif.',
+          'Setiap perubahan tahap usulan — terkirim, diterima, perlu diperbaiki, ditolak, disetujui Ketua, SK terbit, sampai keuangan — tercatat pada riwayat usulan dan tampil pada notifikasi (ikon lonceng) di dalam aplikasi. Pemberitahuan melalui email belum aktif, jadi periksa status usulan secara berkala melalui menu Usulan Saya.',
         ],
       },
       {

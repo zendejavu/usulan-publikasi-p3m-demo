@@ -116,7 +116,7 @@ export default function UpdateProfilePage({ user, onSimpan }) {
             onChange={(e) => ubah('nomorHp', e.target.value)} placeholder="081234567890" />
           <small className="bantuan-field">
             Nomor ini dipakai Tim Publikasi Ilmiah untuk menghubungi Anda bila diperlukan.
-            Seluruh notifikasi usulan dikirim melalui email terdaftar Anda.
+            Perubahan status usulan dapat dipantau melalui notifikasi dan menu Usulan Saya di aplikasi ini.
           </small>
         </div>
         {error && <p className="error-text">{error}</p>}

@@ -43,7 +43,7 @@ export const FIELD_IDENTITAS = [
   { name: 'nip', label: 'NIP', type: 'text', required: true },
   { name: 'jurusan', label: 'Jurusan', type: 'select', required: true },
   { name: 'programStudi', label: 'Program Studi', type: 'select', required: true },
-  { name: 'nomorHp', label: 'Nomor Telepon / HP', type: 'number', required: true, help: 'Nomor telepon aktif yang dapat dihubungi Tim Publikasi Ilmiah. Seluruh notifikasi usulan dikirim melalui email terdaftar Anda. Contoh: 081234567890' },
+  { name: 'nomorHp', label: 'Nomor Telepon / HP', type: 'number', required: true, help: 'Nomor telepon aktif yang dapat dihubungi Tim Publikasi Ilmiah. Perubahan status usulan dapat dipantau melalui notifikasi dan menu Usulan Saya di aplikasi ini. Contoh: 081234567890' },
 ]
 
 // Kebijakan mode bukti dukung per field berkas (atribut opsional

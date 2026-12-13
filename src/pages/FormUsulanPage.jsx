@@ -297,7 +297,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
               <input id="id-hp" type="number" inputMode="numeric" value={data.nomorHp || ''}
                 onChange={(e) => ubah('nomorHp', e.target.value)} placeholder="081234567890" />
               <small className="help">
-                Nomor ini dipakai Tim Publikasi Ilmiah untuk menghubungi Anda bila diperlukan. Seluruh notifikasi usulan dikirim melalui email terdaftar Anda.
+                Nomor ini dipakai Tim Publikasi Ilmiah untuk menghubungi Anda bila diperlukan. Perubahan status usulan dapat dipantau melalui notifikasi dan menu Usulan Saya di aplikasi ini.
               </small>
               {errors.nomorHp && <small className="error-text">{errors.nomorHp}</small>}
             </div>
