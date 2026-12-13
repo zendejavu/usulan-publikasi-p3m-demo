@@ -30,6 +30,7 @@ export const MENU_SIDEBAR = {
       anak: [
         { id: 'master-users', label: 'Users & Verifikator' },
         { id: 'master-hubungkan', label: 'Hubungkan Usulan', badgeKey: 'tanpaAkun' },
+        { id: 'master-log-notifikasi', label: 'Log Notifikasi Email' },
         { id: 'master-jurusan', label: 'Jurusan' },
         { id: 'master-prodi', label: 'Prodi' },
       ],

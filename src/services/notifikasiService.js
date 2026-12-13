@@ -89,9 +89,16 @@ export async function kirimNotifikasi(kejadian, rec, ekstra = {}) {
   let mode = 'simulasi'
   if (API_URL) {
     try {
+      // Server mewajibkan token login; tanpa header ini panggilan
+      // ditolak 401. Token dibaca langsung dari sessionStorage agar
+      // berkas ini tetap sama di proyek mode lokal (tanpa api.js).
+      const headers = { 'Content-Type': 'application/json' }
+      let token = null
+      try { token = sessionStorage.getItem('p3m-token') } catch (e) { token = null }
+      if (token) headers.Authorization = 'Bearer ' + token
       const res = await fetch(API_URL.replace(/\/$/, '') + '/notifikasi', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(paket),
       })
       mode = res.ok ? 'backend' : 'simulasi'
@@ -107,4 +114,58 @@ export async function kirimNotifikasi(kejadian, rec, ekstra = {}) {
     mode,
   })
   return { mode, paket }
+}
+
+function headerToken() {
+  const headers = { 'Content-Type': 'application/json' }
+  let token = null
+  try { token = sessionStorage.getItem('p3m-token') } catch (e) { token = null }
+  if (token) headers.Authorization = 'Bearer ' + token
+  return headers
+}
+
+/**
+ * Log notifikasi untuk halaman admin. Di mode backend mengambil log
+ * server (GET /notifikasi/log); di mode lokal memakai log peramban.
+ * Mengembalikan { sumber: 'server' | 'lokal', entri: [...] }.
+ */
+export async function ambilLogServer() {
+  if (API_URL) {
+    try {
+      const res = await fetch(API_URL.replace(/\/$/, '') + '/notifikasi/log', {
+        headers: headerToken(),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        return { sumber: 'server', entri: data.log || [] }
+      }
+    } catch (e) { /* jatuh ke log lokal */ }
+  }
+  return {
+    sumber: 'lokal',
+    entri: bacaLog().map((e, i) => ({
+      id: 'lokal-' + i,
+      waktu: e.waktu,
+      kejadian: e.kejadian,
+      idUsulan: e.idUsulan,
+      nomor: e.nomor,
+      emailKe: e.emailKe,
+      subjek: '',
+      status: e.mode === 'backend' ? 'terkirim' : 'simulasi',
+      keterangan: '',
+      oleh: '',
+    })),
+  }
+}
+
+/** Kirim ulang satu entri log server yang gagal/tertunda (admin). */
+export async function kirimUlangNotifikasi(id) {
+  if (!API_URL) throw new Error('Kirim ulang hanya tersedia di mode backend.')
+  const res = await fetch(
+    API_URL.replace(/\/$/, '') + '/notifikasi/log/' + id + '/kirim-ulang',
+    { method: 'POST', headers: headerToken(), body: '{}' },
+  )
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.pesan || 'Pengiriman ulang gagal.')
+  return data
 }

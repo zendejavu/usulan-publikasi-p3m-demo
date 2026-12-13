@@ -12,6 +12,7 @@ import VerifikasiPage from './pages/VerifikasiPage.jsx'
 import PersetujuanPage from './pages/PersetujuanPage.jsx'
 import MasterUsersPage from './pages/MasterUsersPage.jsx'
 import HubungkanUsulanPage from './pages/HubungkanUsulanPage.jsx'
+import LogNotifikasiPage from './pages/LogNotifikasiPage.jsx'
 import MasterJurusanPage from './pages/MasterJurusanPage.jsx'
 import MasterProdiPage from './pages/MasterProdiPage.jsx'
 import AturWaktuPage from './pages/AturWaktuPage.jsx'
@@ -234,6 +235,8 @@ export default function App() {
               <MasterUsersPage />
             ) : halaman === 'master-hubungkan' ? (
               <HubungkanUsulanPage usulan={daftar} user={user} onSegar={segar} />
+            ) : halaman === 'master-log-notifikasi' ? (
+              <LogNotifikasiPage />
             ) : halaman === 'master-jurusan' ? (
               <MasterJurusanPage />
             ) : halaman === 'master-prodi' ? (
