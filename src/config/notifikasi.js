@@ -35,7 +35,7 @@ export const NOTIF_EMAIL = {
   alamatPengirim: 'p3m@polnes.ac.id',
   smtp: {
     host: 'smtp.gmail.com', // Google Workspace POLNES
-    port: 465,
+    port: 587, // STARTTLS (terbukti dari VM 13 Des 2026)
     secure: true,
     user: 'p3m@polnes.ac.id',
     // Nama variabel lingkungan di server yang memuat App Password.

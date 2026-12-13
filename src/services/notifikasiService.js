@@ -56,16 +56,22 @@ export function susunNotifikasi(kejadian, rec, ekstra = {}) {
     nominal: ekstra.nominal ?? '',
   }
   const paket = { kejadian, idUsulan: rec.id, nomor: rec.nomor }
+  // Tautan aplikasi TERBIT dicantumkan pada setiap notifikasi proses
+  // agar pengusul dapat langsung membuka usulannya.
+  const tautanTerbit = 'https://terbit.polnes.ac.id'
   if (aturan.email && NOTIF_EMAIL.aktif && rec.email) {
     paket.email = {
       dari: NOTIF_EMAIL.namaPengirim + ' <' + NOTIF_EMAIL.alamatPengirim + '>',
       ke: rec.email,
       subjek: isiTemplate(aturan.subjek, nilai),
-      isi: isiTemplate(aturan.isiEmail, nilai),
+      isi: isiTemplate(aturan.isiEmail, nilai)
+        + '\n\nPantau dan kelola usulan Anda melalui aplikasi TERBIT: '
+        + tautanTerbit,
     }
   }
   if (aturan.whatsapp && NOTIF_WHATSAPP.aktif) {
     const isi = isiTemplate(aturan.isiWa, nilai)
+      + '\n\nTERBIT: ' + tautanTerbit
     paket.whatsapp = {
       dari: NOTIF_WHATSAPP.nomorPengirim,
       ke: rec.data?.nomorHp || '',
