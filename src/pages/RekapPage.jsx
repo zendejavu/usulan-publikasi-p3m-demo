@@ -95,6 +95,11 @@ export default function RekapPage({ usulan }) {
     ...s, jumlah: usulan.filter((u) => u.status === s.id).length,
   }))
   const daftarBatch = [...new Set(usulan.map((u) => u.sk?.batch).filter(Boolean))].sort()
+  const jumlahPerJenis = {}
+  for (const u of usulan) {
+    const j = jenisBantuanDariUsulan(u) || '__lainnya'
+    jumlahPerJenis[j] = (jumlahPerJenis[j] || 0) + 1
+  }
   const adaTakTerklasifikasi = usulan.some((u) => !jenisBantuanDariUsulan(u))
 
   const tersaring = usulan.filter((u) => {
@@ -204,14 +209,30 @@ export default function RekapPage({ usulan }) {
         })}
       </div>
       <h2 style={{ marginTop: 22 }}>Seluruh Usulan</h2>
+      <div className="pa-tabs" role="tablist" aria-label="Jenis bantuan">
+        <button type="button" role="tab" aria-selected={jenisId === ''}
+          className={'pa-tab' + (jenisId === '' ? ' aktif' : '')}
+          onClick={() => setJenisId('')}>
+          Semua Jenis <span className="pa-tab-angka">{usulan.length}</span>
+        </button>
+        {JENIS_BANTUAN.map((j) => (
+          <button key={j.id} type="button" role="tab" aria-selected={jenisId === j.id}
+            className={'pa-tab' + (jenisId === j.id ? ' aktif' : '')}
+            onClick={() => setJenisId(j.id)}>
+            {j.label} <span className="pa-tab-angka">{jumlahPerJenis[j.id] || 0}</span>
+          </button>
+        ))}
+        {adaTakTerklasifikasi && (
+          <button type="button" role="tab" aria-selected={jenisId === '__lainnya'}
+            className={'pa-tab' + (jenisId === '__lainnya' ? ' aktif' : '')}
+            onClick={() => setJenisId('__lainnya')}>
+            Tidak Terklasifikasi <span className="pa-tab-angka">{jumlahPerJenis.__lainnya || 0}</span>
+          </button>
+        )}
+      </div>
       <div className="rekap-filter">
         <input type="search" value={cari} onChange={(e) => setCari(e.target.value)}
           placeholder="Cari nomor registrasi, pengusul, atau judul…" aria-label="Cari pada rekap" />
-        <select value={jenisId} onChange={(e) => setJenisId(e.target.value)} aria-label="Filter jenis bantuan publikasi">
-          <option value="">Semua Jenis Bantuan</option>
-          {JENIS_BANTUAN.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}
-          {adaTakTerklasifikasi && <option value="__lainnya">Tidak Terklasifikasi</option>}
-        </select>
         <select value={statusSk} onChange={(e) => setStatusSk(e.target.value)} aria-label="Filter terbitan SK">
           <option value="">Semua Terbitan SK</option>
           <option value="sudah">Sudah Terbit SK</option>
