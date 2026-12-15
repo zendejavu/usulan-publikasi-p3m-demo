@@ -104,7 +104,7 @@ const SEKSI_PANDUAN = [
       {
         id: 'pengaturan-master', judul: 'Pengaturan Master',
         isi: [
-          'Menu Pengaturan Master terdiri dari Users & Verifikator (mengelola akun pengguna dan penugasan verifikator), Jurusan, dan Prodi. Perubahan master berlaku untuk formulir dan saringan di seluruh aplikasi.',
+          'Menu Pengaturan Master terdiri dari Pengguna & Verifikator (mengelola akun pengguna dan penugasan verifikator), Jurusan, dan Prodi. Perubahan master berlaku untuk formulir dan saringan di seluruh aplikasi.',
         ],
       },
       {
@@ -134,7 +134,7 @@ const SEKSI_PANDUAN = [
       {
         id: 'dashboard-ketua', judul: 'Dashboard dan Rekap',
         isi: [
-          'Dashboard Overview merangkum jumlah usulan menurut status dan kategori. Halaman Rekap & Laporan menyediakan rincian tersaring, total nominal SK, serta cetakan rekap untuk keperluan pelaporan.',
+          'Dashboard merangkum jumlah usulan menurut status dan kategori. Halaman Rekap & Laporan menyediakan rincian tersaring, total nominal SK, serta cetakan rekap untuk keperluan pelaporan.',
         ],
       },
     ],

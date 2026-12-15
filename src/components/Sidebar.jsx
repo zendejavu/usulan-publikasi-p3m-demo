@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MENU_SIDEBAR, PERAN_LABEL } from '../data/akses.js'
+import Ikon from './Ikon.jsx'
 import IndikatorSinkron from './IndikatorSinkron.jsx'
 
 // Sidebar dengan menu yang berbeda untuk tiap hak akses
@@ -16,7 +17,8 @@ export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = fal
       <button key={m.id} type="button"
         className={'side-item' + (sub ? ' sub' : '') + (aktif === m.id ? ' aktif' : '')}
         onClick={() => onPilih(m.id)}>
-        <span>{m.label}</span>
+        <span className="side-ikon"><Ikon nama={m.ikon} ukuran={18} /></span>
+        <span className="side-label">{m.label}</span>
         {m.badgeKey && lencana[m.badgeKey] > 0 && (
           <span className="side-badge">{lencana[m.badgeKey]}</span>
         )}
@@ -34,7 +36,8 @@ export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = fal
         <span className="side-peran">{PERAN_LABEL[peran] || peran}</span>
       </div>
       <nav className="side-nav">
-        {menu.map((m) => {
+        {menu.map((m, i) => {
+          if (m.seksi) return <div key={'seksi-' + i} className="side-seksi">{m.seksi}</div>
           if (!m.anak) return renderItem(m)
           const adaAktif = m.anak.some((a) => a.id === aktif)
           const terbuka = grupBuka[m.id] ?? adaAktif
@@ -42,7 +45,8 @@ export default function Sidebar({ user, aktif, onPilih, lencana = {}, buka = fal
             <div key={m.id} className="side-grup">
               <button type="button" className={'side-item grup-head' + (adaAktif ? ' ada-aktif' : '')}
                 onClick={() => setGrupBuka((g) => ({ ...g, [m.id]: !terbuka }))}>
-                <span>{m.label}</span>
+                <span className="side-ikon"><Ikon nama={m.ikon} ukuran={18} /></span>
+                <span className="side-label">{m.label}</span>
                 <span className="panah">{terbuka ? '▴' : '▾'}</span>
               </button>
               {terbuka && m.anak.map((a) => renderItem(a, true))}

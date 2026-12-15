@@ -17,7 +17,7 @@ export default function BerandaPage({ user, usulan, onPilih, onDetail }) {
   const jendela = statusJendelaSubmisi(pengaturan)
   return (
     <div className="card">
-      <h1>{peran === 'pengusul' ? 'Beranda' : 'Dashboard Overview'}</h1>
+      <h1>{peran === 'pengusul' ? 'Beranda' : 'Dashboard'}</h1>
       <p className="lead">
         Selamat datang, <strong>{user?.nama}</strong> ({PERAN_LABEL[peran]}).
         {peran === 'pengusul'
