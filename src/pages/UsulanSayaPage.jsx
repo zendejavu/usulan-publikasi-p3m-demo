@@ -65,7 +65,7 @@ export default function UsulanSayaPage({ usulan, onEdit, onHapus, onDetail, stat
       import('../utils/generateSuratPdf.js'),
     ])
     const surat = mSurat.bangunSurat(rec.data)
-    const { blob, namaFile } = mPdf.generateSuratPdf(surat, rec.data.idDokumen || rec.id)
+    const { blob, namaFile } = mPdf.generateSuratPdf(surat, rec.data.idDokumen || rec.id, rec.nomor)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url; a.download = namaFile; a.click()

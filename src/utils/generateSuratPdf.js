@@ -17,7 +17,10 @@ import { jsPDF } from 'jspdf'
 import qrcode from 'qrcode-generator'
 import { LOGO_POLNES, LOGO_RASIO } from '../assets/logoPolnes.js'
 
-export function payloadQr(surat, idDokumen) {
+export function payloadQr(surat, idDokumen, nomorUsulan) {
+  // QR menaut ke detail usulan di aplikasi TERBIT; membuka tautan tetap
+  // memerlukan login dan hak akses atas usulan tersebut.
+  if (nomorUsulan) return 'https://terbit.polnes.ac.id/?usulan=' + encodeURIComponent(nomorUsulan)
   return 'ID Dokumen: ' + idDokumen +
     ' | Nama: ' + surat.namaPengusul +
     ' | Kategori: ' + surat.labelKategori +
@@ -52,7 +55,7 @@ const BATAS_BAWAH = 288 // batas akhir isi (mm) pada A4
 
 // Menyusun seluruh surat; bila `gambar` false hanya mengukur tinggi
 // akhir (untuk memilih profil), bila true sekaligus menggambar.
-function susun(doc, surat, idDokumen, P, gambar) {
+function susun(doc, surat, idDokumen, P, gambar, nomorUsulan) {
   let y = 10
   const setFont = (nama, gaya, ukuran) => { if (gambar) { doc.setFont(nama, gaya); doc.setFontSize(ukuran) } else { doc.setFont(nama, gaya); doc.setFontSize(ukuran) } }
   const teks = (isi, x, yy, opsi) => { if (gambar) doc.text(isi, x, yy, opsi) }
@@ -157,7 +160,7 @@ function susun(doc, surat, idDokumen, P, gambar) {
   const y0 = y
   if (gambar) {
     const qr = qrcode(0, 'M')
-    qr.addData(payloadQr(surat, idDokumen)); qr.make()
+    qr.addData(payloadQr(surat, idDokumen, nomorUsulan)); qr.make()
     const n = qr.getModuleCount()
     const sel = P.qr / n
     doc.setFillColor(0)
@@ -170,21 +173,21 @@ function susun(doc, surat, idDokumen, P, gambar) {
   if (gambar) { doc.setFont('courier', 'bold'); doc.setFontSize(P.font - 0.5) }
   teks('ID Dokumen: ' + idDokumen, M + P.qr + 6, y + 10.5)
   setFont('times', 'normal', P.font - 1)
-  const ket = doc.splitTextToSize('Pindai kode QR di samping untuk memeriksa ID dokumen ini. Simpan ID Dokumen sebagai bukti penerbitan Surat Pernyataan Anda.', W - P.qr - 8)
+  const ket = doc.splitTextToSize('Pindai kode QR di samping untuk membuka detail usulan ini di aplikasi TERBIT (login diperlukan). Simpan ID Dokumen sebagai bukti penerbitan Surat Pernyataan Anda.', W - P.qr - 8)
   teks(ket, M + P.qr + 6, y + 16)
   y = y0 + P.qr + 3
 
   return y
 }
 
-export function generateSuratPdf(surat, idDokumen) {
+export function generateSuratPdf(surat, idDokumen, nomorUsulan) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   // Pilih profil paling lega yang muat satu halaman A4.
   let terpilih = PROFIL[PROFIL.length - 1]
   for (const P of PROFIL) {
     if (susun(doc, surat, idDokumen, P, false) <= BATAS_BAWAH) { terpilih = P; break }
   }
-  const yAkhir = susun(doc, surat, idDokumen, terpilih, true)
+  const yAkhir = susun(doc, surat, idDokumen, terpilih, true, nomorUsulan)
 
   // Catatan kaki (margin bawah rapat)
   doc.setFontSize(8.5); doc.setTextColor(110)

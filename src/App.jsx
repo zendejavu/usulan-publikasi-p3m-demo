@@ -92,6 +92,29 @@ export default function App() {
     return () => { hidup = false }
   }, [user, usulan])
   useEffect(() => { if (user) segar() }, [user, segar])
+  // Tautan QR Surat Pernyataan (?usulan=NOMOR): simpan tujuannya sampai
+  // pengguna login dan data usulan termuat, lalu buka detailnya. Detail
+  // hanya terbuka bila usulan ada pada daftar sesuai hak akses akun.
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('usulan')
+      if (q) {
+        sessionStorage.setItem('p3m-usulan-tautan', q)
+        window.history.replaceState(null, '', window.location.pathname)
+      }
+    } catch (e) { /* abaikan */ }
+  }, [])
+  useEffect(() => {
+    if (!user || usulan.length === 0) return
+    let tujuan = null
+    try { tujuan = sessionStorage.getItem('p3m-usulan-tautan') } catch (e) { /* abaikan */ }
+    if (!tujuan) return
+    try { sessionStorage.removeItem('p3m-usulan-tautan') } catch (e) { /* abaikan */ }
+    const rec = daftar.find((u) => u.nomor === tujuan || u.id === tujuan)
+    if (rec) { setDetailId(rec.id); setHasil(null) }
+    else toastSukses('Usulan ' + tujuan + ' tidak ditemukan pada hak akses akun Anda.')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, usulan])
 
   const peran = user?.peran || 'pengusul'
   // Pengusul hanya melihat usulannya sendiri (termasuk draft).

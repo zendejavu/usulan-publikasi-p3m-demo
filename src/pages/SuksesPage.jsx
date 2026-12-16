@@ -37,7 +37,7 @@ export default function SuksesPage({ hasil, data, onBaru, onBeranda }) {
       .then(([mSurat, mPdf]) => {
         if (!aktif) return
         const surat = mSurat.bangunSurat(data)
-        const pdf = mPdf.generateSuratPdf(surat, data.idDokumen || '-')
+        const pdf = mPdf.generateSuratPdf(surat, data.idDokumen || '-', hasil?.nomorRegistrasi)
         url = URL.createObjectURL(pdf.blob)
         setNamaFile(pdf.namaFile)
         setUrlPdf(url)
