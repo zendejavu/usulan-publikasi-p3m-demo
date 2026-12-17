@@ -40,10 +40,10 @@ const KOP = {
 // Profil kepadatan layout — dicoba berurutan dari yang paling lega;
 // profil pertama yang muat satu halaman A4 yang dipakai.
 const PROFIL = [
-  { font: 11.5, logo: 30, kopSkala: 1, paraGap: 5.2, paraPad: 2.2, rowGap: 5.1, rowPad: 0.7, itemGap: 5.0, itemPad: 1.6, ttdNama: 30, ttdNip: 35.5, ttdTinggi: 42, qr: 24 },
-  { font: 11, logo: 28, kopSkala: 0.96, paraGap: 4.9, paraPad: 1.6, rowGap: 4.8, rowPad: 0.4, itemGap: 4.7, itemPad: 1.2, ttdNama: 27, ttdNip: 32, ttdTinggi: 37, qr: 22 },
-  { font: 10.5, logo: 26, kopSkala: 0.93, paraGap: 4.6, paraPad: 1.2, rowGap: 4.5, rowPad: 0.3, itemGap: 4.4, itemPad: 1.0, ttdNama: 24, ttdNip: 28.5, ttdTinggi: 33, qr: 20 },
-  { font: 10, logo: 24, kopSkala: 0.9, paraGap: 4.3, paraPad: 1.0, rowGap: 4.2, rowPad: 0.2, itemGap: 4.1, itemPad: 0.8, ttdNama: 21, ttdNip: 25.5, ttdTinggi: 30, qr: 19 },
+  { font: 11.5, logo: 30, kopSkala: 1, paraGap: 5.2, paraPad: 2.2, rowGap: 5.1, rowPad: 0.7, itemGap: 5.0, itemPad: 1.6, ttdNama: 38, ttdNip: 43.5, ttdTinggi: 50, qr: 24 },
+  { font: 11, logo: 28, kopSkala: 0.96, paraGap: 4.9, paraPad: 1.6, rowGap: 4.8, rowPad: 0.4, itemGap: 4.7, itemPad: 1.2, ttdNama: 35, ttdNip: 40, ttdTinggi: 45, qr: 22 },
+  { font: 10.5, logo: 26, kopSkala: 0.93, paraGap: 4.6, paraPad: 1.2, rowGap: 4.5, rowPad: 0.3, itemGap: 4.4, itemPad: 1.0, ttdNama: 32, ttdNip: 36.5, ttdTinggi: 41, qr: 20 },
+  { font: 10, logo: 24, kopSkala: 0.9, paraGap: 4.3, paraPad: 1.0, rowGap: 4.2, rowPad: 0.2, itemGap: 4.1, itemPad: 0.8, ttdNama: 29, ttdNip: 33.5, ttdTinggi: 38, qr: 19 },
 ]
 
 const M = 15 // margin kiri/kanan (mm)
@@ -145,7 +145,9 @@ function susun(doc, surat, idDokumen, P, gambar, nomorUsulan) {
   teks('Kepala P3M', M, yTtd + P.paraGap)
   teks('Politeknik Negeri Samarinda', M, yTtd + 2 * P.paraGap)
   teks('Pengusul,', X_KANAN, yTtd + P.paraGap)
-  teks('Materai 10.000', X_KANAN, yTtd + P.ttdNama - 6)
+  if (gambar) doc.setTextColor(150)
+  teks('Materai 10.000', X_KANAN, yTtd + (P.paraGap + P.ttdNama) / 2 + 2)
+  if (gambar) doc.setTextColor(0)
   if (gambar) doc.setFont('times', 'bold')
   teks(surat.kepala.nama, M, yTtd + P.ttdNama)
   teks(surat.namaPengusul || '-', X_KANAN, yTtd + P.ttdNama)
