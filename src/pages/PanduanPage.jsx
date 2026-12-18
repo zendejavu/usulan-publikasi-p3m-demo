@@ -63,6 +63,12 @@ const SEKSI_PANDUAN = [
         ],
       },
       {
+        id: 'surat-pernyataan', judul: 'Surat Pernyataan, Kode QR, dan Materai',
+        isi: [
+          'Kode QR pada Surat Pernyataan menaut ke halaman detail usulan tersebut di aplikasi TERBIT. Pindai QR dengan kamera ponsel: bila sudah login, detail usulan langsung terbuka; bila belum, Anda diarahkan login terlebih dahulu lalu diteruskan ke detailnya. Detail hanya terbuka bagi akun yang berhak — pengusul pemilik usulan, Tim Publikasi Ilmiah, atau Ketua P3M — sehingga surat cetak yang berpindah tangan tidak membocorkan data. Tempelkan materai 10.000 pada ruang bermeterai yang disediakan di dekat tanda tangan, lalu tanda tangani menimpa sebagian materai. Surat Pernyataan yang diunduh sebelum 17 Desember 2026 QR-nya masih berisi teks biasa dan ruang materainya masih sempit; unduh ulang Surat Pernyataan dari halaman sukses pengiriman, menu Usulan Saya, atau halaman detail untuk mendapatkan QR tautan dan ruang materai yang lebih tinggi.',
+        ],
+      },
+      {
         id: 'perbaiki-usulan', judul: 'Memperbaiki Usulan',
         langkah: [
           'Buka menu Perbaiki Usulan, lalu pilih usulan berstatus Diperbaiki.',
@@ -96,6 +102,12 @@ const SEKSI_PANDUAN = [
         ],
       },
       {
+        id: 'proses-keuangan', judul: 'Proses Keuangan',
+        isi: [
+          'Menu Proses Keuangan adalah tahap akhir alur bantuan: usulan yang SK Direkturnya sudah terbit ditandai Sudah di Keuangan saat berkasnya masuk proses keuangan/pencairan, lengkap dengan tanggalnya. Pilih satu atau beberapa usulan pada daftar Menunggu Proses Keuangan, isi Tanggal Proses Keuangan, lalu tandai. Penandaan tercatat pada riwayat usulan dan dapat dibatalkan bila keliru; daftar Sudah di Keuangan menampilkan yang telah diproses beserta total nominalnya.',
+        ],
+      },
+      {
         id: 'anggaran-besaran', judul: 'Anggaran dan Besaran Nilai Bantuan',
         isi: [
           'Halaman Anggaran Publikasi menampilkan delapan jenis bantuan beserta pagu dan serapannya dari usulan yang ber-SK. Halaman Besaran Nilai Bantuan memuat plafon bantuan per peringkat jurnal (Scopus/Sinta), jenis buku, dan penerbitan jurnal OJS, yang menjadi dasar estimasi nominal pada persetujuan Ketua.',
@@ -104,7 +116,7 @@ const SEKSI_PANDUAN = [
       {
         id: 'pengaturan-master', judul: 'Pengaturan Master',
         isi: [
-          'Menu Pengaturan Master terdiri dari Pengguna & Verifikator (mengelola akun pengguna dan penugasan verifikator), Jurusan, dan Prodi. Perubahan master berlaku untuk formulir dan saringan di seluruh aplikasi.',
+          'Menu Pengaturan Master terdiri dari lima submenu. Pengguna & Verifikator mengelola akun pengguna dan penugasan verifikator. Hubungkan Usulan menghubungkan usulan yang emailnya kosong atau belum terdaftar ke akun pengusul yang benar, sekaligus mengoreksi data usulan (nama, email, judul, jurusan, prodi); setiap perubahan tercatat pada riwayat usulan. Log Notifikasi Email menampilkan riwayat email notifikasi proses (200 entri terakhir dari server); entri berstatus Gagal atau Tertunda dapat dikirim ulang dari halaman ini. Jurusan dan Prodi mengelola data master yang berlaku untuk formulir dan saringan di seluruh aplikasi.',
         ],
       },
       {
@@ -116,7 +128,7 @@ const SEKSI_PANDUAN = [
       {
         id: 'rekap-admin', judul: 'Rekap & Laporan',
         isi: [
-          'Halaman Rekap & Laporan menyaring usulan menurut jenis bantuan, terbitan SK, batch SK, dan status. Tombol Cetak Rekap dan Ekspor CSV mengikuti saringan yang sedang aktif. Tabel Rekap Per Kategori merinci Jurnal–Penulis Artikel, Buku Ber-ISBN, Seminar/Prosiding, dan Penerbitan Jurnal OJS beserta sub kategorinya.',
+          'Section Seluruh Usulan pada halaman Rekap & Laporan dipisahkan dalam tab per Jenis Bantuan: Semua Jenis, delapan jenis bantuan anggaran, dan Tidak Terklasifikasi yang muncul otomatis bila ada usulan yang jenis bantuannya belum terpetakan; setiap tab memuat lencana jumlah usulan. Filter pencarian, Terbitan SK, Batch SK, dan Status tetap bekerja di dalam tab yang aktif, dan Cetak Rekap serta Ekspor CSV mengikuti tab dan filter yang sedang dipilih. Tabel Rekap Per Kategori merinci Jurnal–Penulis Artikel, Buku Ber-ISBN, Seminar/Prosiding, dan Penerbitan Jurnal OJS beserta sub kategorinya.',
         ],
       },
     ],
@@ -134,7 +146,7 @@ const SEKSI_PANDUAN = [
       {
         id: 'dashboard-ketua', judul: 'Dashboard dan Rekap',
         isi: [
-          'Dashboard merangkum jumlah usulan menurut status dan kategori. Halaman Rekap & Laporan menyediakan rincian tersaring, total nominal SK, serta cetakan rekap untuk keperluan pelaporan.',
+          'Dashboard merangkum jumlah usulan menurut status dan kategori. Menu Semua Usulan menampilkan seluruh usulan untuk pemantauan. Halaman Rekap & Laporan menyediakan rincian tersaring — termasuk tab per Jenis Bantuan pada section Seluruh Usulan — total nominal SK, serta cetakan rekap untuk keperluan pelaporan.',
         ],
       },
     ],
