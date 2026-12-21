@@ -229,6 +229,16 @@ div.stat-card { cursor: default; }
 .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .chip { font: inherit; font-size: 12.5px; border: 1.5px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 13px; cursor: pointer; }
 .chip.aktif { background: var(--navy); color: #fff; border-color: var(--navy); }
+/* Modal Filter Jenis Bantuan (menu Antrean Verifikasi): daftar baris
+   penuh seperti daftar Jenis Bantuan pada menu Anggaran. */
+.modal-filter-jenis { width: min(560px, 100%); }
+.filter-jenis-judul { text-transform: uppercase; letter-spacing: .06em; font-size: 14px !important; color: var(--teal) !important; }
+.filter-jenis-daftar { overflow-y: auto; }
+.filter-jenis-baris { font: inherit; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: #fff; border: 0; border-bottom: 1px solid var(--border); padding: 16px 22px; font-size: 15px; font-weight: 600; color: var(--teks); cursor: pointer; }
+.filter-jenis-baris:hover { background: #F1F5F9; }
+.filter-jenis-baris.aktif { background: #E6F2EC; color: var(--navy); }
+.filter-jenis-jumlah { flex: 0 0 auto; min-width: 34px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--navy); background: #E6F2EC; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
+.filter-jenis-baris.aktif .filter-jenis-jumlah { background: var(--navy); color: #fff; border-color: var(--navy); }
 .tabel-wrap { overflow-x: auto; }
 table.tabel { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.tabel th, table.tabel td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
