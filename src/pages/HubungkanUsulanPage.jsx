@@ -47,6 +47,63 @@ function saranAkun(rec, users) {
   return skorTerbaik >= 0.6 ? terbaik : null
 }
 
+
+const LABEL_FIELD = {
+  namaLengkap: 'Nama lengkap', email: 'Email', jurusan: 'Jurusan',
+  programStudi: 'Program studi', judulArtikel: 'Judul artikel',
+  judulBuku: 'Judul buku', judulMakalah: 'Judul makalah',
+  namaJurnalOjs: 'Nama jurnal OJS', namaJurnal: 'Nama jurnal',
+  doi: 'DOI', isbn: 'ISBN', isbnBuku: 'ISBN buku', isbnProsiding: 'ISBN prosiding',
+  penerbit: 'Penerbit', tahunTerbit: 'Tahun terbit', namaSeminar: 'Nama seminar',
+  tanggalSeminar: 'Tanggal seminar', penulis: 'Penulis', anggota: 'Anggota',
+  indeksasi: 'Indeksasi', quartile: 'Quartile', sinta: 'Sinta',
+}
+
+// Preview detail ringkas satu usulan (tab Koreksi Data): identitas,
+// status, SK/keuangan, isian data utama, dan riwayat terakhir —
+// agar admin yakin record yang dikoreksi adalah yang dimaksud.
+function PreviewDetail({ rec }) {
+  const data = rec.data || {}
+  const isian = Object.entries(LABEL_FIELD)
+    .filter(([k]) => data[k] !== undefined && data[k] !== null && String(data[k]).trim() !== '')
+    .map(([k, label]) => [label, String(data[k])])
+  const riwayat = Array.isArray(rec.riwayat) ? rec.riwayat.slice(-5).reverse() : []
+  return (
+    <div className="hub-preview">
+      <div className="hub-preview-grid">
+        <div><span>Nomor</span><strong>{rec.nomor}</strong></div>
+        <div><span>Status</span><strong>{statusInfo(rec.status).label}</strong></div>
+        <div><span>Kategori</span><strong>{rec.kategori || '-'}</strong></div>
+        <div><span>Pengusul</span><strong>{rec.nama || '-'}</strong></div>
+        <div><span>Email record</span><strong>{rec.email || '— kosong —'}</strong></div>
+        <div><span>Masuk</span><strong>{formatTanggalId(String(rec.dibuat || '').slice(0, 10))}</strong></div>
+        <div><span>SK</span><strong>{rec.sk?.nomor ? rec.sk.nomor + (rec.sk.batch ? ' (' + rec.sk.batch + ')' : '') : 'belum terbit'}</strong></div>
+        <div><span>Keuangan</span><strong>{rec.keuangan ? 'Sudah di Keuangan ' + formatTanggalId(rec.keuangan.waktu) : 'belum'}</strong></div>
+      </div>
+      {isian.length > 0 && (
+        <dl className="hub-preview-isian">
+          {isian.map(([label, nilai]) => (
+            <div key={label}><dt>{label}</dt><dd>{nilai}</dd></div>
+          ))}
+        </dl>
+      )}
+      {riwayat.length > 0 && (
+        <div className="hub-preview-riwayat">
+          <strong>Riwayat terakhir</strong>
+          <ul>
+            {riwayat.map((r, i) => (
+              <li key={i}>
+                {formatTanggalId(String(r.waktu || '').slice(0, 10))} — {statusInfo(r.status)?.label || r.status}
+                {r.oleh ? ' oleh ' + r.oleh : ''}{r.catatan ? ': ' + r.catatan : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function PemilihAkun({ users, terpilih, onPilih }) {
   const [kata, setKata] = useState('')
   const hasil = useMemo(() => {
@@ -87,6 +144,8 @@ function PemilihAkun({ users, terpilih, onPilih }) {
 function BarisHubungkan({ rec, users, user, onSegar }) {
   const [akun, setAkun] = useState(null)
   const [proses, setProses] = useState(false)
+  const [tab, setTab] = useState('tanpa-akun')
+  const [previewId, setPreviewId] = useState(null)
   const saran = useMemo(() => saranAkun(rec, users), [rec, users])
 
   async function hubungkan() {
@@ -167,10 +226,10 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
   }
   const tampil = tanpaAkun.filter((u) => cocok(u, cari))
   const pg = usePaginasi(tampil, { awal: 10, kunciReset: cari })
-  const hasilCariEdit = useMemo(
-    () => (cariEdit.trim().length < 2 ? []
-      : usulan.filter((u) => u.status !== 'draft' && cocok(u, cariEdit)).slice(0, 8)),
+  const semuaKoreksi = useMemo(
+    () => usulan.filter((u) => u.status !== 'draft' && cocok(u, cariEdit)),
     [usulan, cariEdit])
+  const pgEdit = usePaginasi(semuaKoreksi, { awal: 10, kunciReset: cariEdit })
 
   function mulaiEdit(rec) {
     setRecEdit(rec)
@@ -212,7 +271,24 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
         dasar usulan. Setiap perubahan tercatat pada riwayat usulan.
       </p>
 
-      <h3 style={{ marginTop: 18 }}>
+      <div className="pa-tabs" role="tablist" aria-label="Bagian Hubungkan Usulan" style={{ marginTop: 14 }}>
+        <button type="button" role="tab" aria-selected={tab === 'tanpa-akun'}
+          className={'pa-tab' + (tab === 'tanpa-akun' ? ' aktif' : '')}
+          onClick={() => setTab('tanpa-akun')}>
+          Usulan Tanpa Akun Terhubung
+          <span className="pa-tab-angka">{memuat ? '…' : tanpaAkun.length}</span>
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'koreksi'}
+          className={'pa-tab' + (tab === 'koreksi' ? ' aktif' : '')}
+          onClick={() => setTab('koreksi')}>
+          Koreksi Data Usulan
+          <span className="pa-tab-angka">{usulan.filter((u) => u.status !== 'draft').length}</span>
+        </button>
+      </div>
+
+      {tab === 'tanpa-akun' && (
+      <section className="hub-seksi" aria-label="Usulan Tanpa Akun Terhubung">
+      <h3 className="hub-seksi-judul">
         Usulan Tanpa Akun Terhubung ({memuat ? '…' : tanpaAkun.length})
       </h3>
       {!memuat && (
@@ -245,7 +321,12 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
         </>
       )}
 
-      <h3 style={{ marginTop: 28 }}>Koreksi Data Usulan</h3>
+      </section>
+      )}
+
+      {tab === 'koreksi' && (
+      <section className="hub-seksi" aria-label="Koreksi Data Usulan">
+      <h3 className="hub-seksi-judul">Koreksi Data Usulan</h3>
       <p className="petunjuk">
         Cari usulan mana pun untuk mengoreksi nama pengusul, email, judul,
         jurusan, atau program studi — misalnya salah ketik dari impor spreadsheet.
@@ -256,25 +337,40 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
             <div className="field" style={{ flex: '1 1 280px' }}>
               <label htmlFor="edit-cari">Cari usulan (nomor, nama, judul, email)</label>
               <input id="edit-cari" type="search" value={cariEdit}
-                onChange={(e) => setCariEdit(e.target.value)} placeholder="Ketik minimal 2 huruf…" />
+                onChange={(e) => setCariEdit(e.target.value)} placeholder="Ketik kata kunci untuk menyaring…" />
             </div>
           </div>
-          {hasilCariEdit.map((rec) => (
-            <div className="usulan-item" key={rec.id}>
-              <h3>{rec.judul}</h3>
-              <div className="usulan-meta">
-                <span>No. {rec.nomor}</span>
-                <span>{rec.nama}</span>
-                <span>{rec.email || '— tanpa email —'}</span>
-                <span>{statusInfo(rec.status).label}</span>
-              </div>
-              <div className="aksi-row">
-                <button type="button" className="btn sekunder kecil" onClick={() => mulaiEdit(rec)}>
-                  Koreksi Data
-                </button>
-              </div>
-            </div>
-          ))}
+          {semuaKoreksi.length === 0 ? (
+            <Kosong judul="Tidak ada usulan yang cocok"
+              deskripsi="Tidak ada usulan yang cocok dengan pencarian. Coba kata kunci lain." />
+          ) : (
+            <>
+              {pgEdit.potong.map((rec) => (
+                <div className="usulan-item" key={rec.id}>
+                  <h3>{rec.judul}</h3>
+                  <div className="usulan-meta">
+                    <span>No. {rec.nomor}</span>
+                    <span>{rec.nama}</span>
+                    <span>{rec.email || '— tanpa email —'}</span>
+                    <span>{rec.kategori || '-'}</span>
+                    <span>{statusInfo(rec.status).label}</span>
+                  </div>
+                  {previewId === rec.id && <PreviewDetail rec={rec} />}
+                  <div className="aksi-row">
+                    <button type="button" className="btn sekunder kecil"
+                      aria-expanded={previewId === rec.id}
+                      onClick={() => setPreviewId(previewId === rec.id ? null : rec.id)}>
+                      {previewId === rec.id ? 'Tutup Detail' : 'Lihat Detail'}
+                    </button>
+                    <button type="button" className="btn primer kecil" onClick={() => mulaiEdit(rec)}>
+                      Koreksi Data
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <Paginasi pg={pgEdit} />
+            </>
+          )}
         </>
       )}
       {recEdit && (
@@ -316,8 +412,7 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
           {!emailFormTerdaftar && (
             <p className="petunjuk" style={{ color: '#92400E' }}>
               Perhatian: email ini belum terdaftar sebagai akun, sehingga usulan
-              belum akan terlihat oleh pemiliknya. Gunakan bagian Hubungkan di
-              atas untuk memilih akun yang benar.
+              belum akan terlihat oleh pemiliknya. Gunakan tab Usulan Tanpa Akun Terhubung untuk memilih akun yang benar.
             </p>
           )}
           <div className="aksi-row">
@@ -329,6 +424,8 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
             </button>
           </div>
         </div>
+      )}
+      </section>
       )}
     </div>
   )

@@ -1230,3 +1230,16 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .side-item .side-ikon { display: inline-flex; flex: none; opacity: .85; }
 .side-item .side-label { flex: 1; }
 .side-item.sub { padding-left: 34px; }
+
+/* Hubungkan Usulan: section berbingkai per tab + preview detail */
+.hub-seksi { border: 1px solid var(--border, #d7dee8); border-radius: 14px; padding: 16px 18px 8px; margin-top: 4px; background: #fcfdfe; }
+.hub-seksi-judul { margin: 0 0 8px; font-size: 16px; color: var(--navy, #0f2a4a); }
+.hub-preview { border: 1px solid #dbe7dd; background: #f6fbf7; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.hub-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; }
+.hub-preview-grid span { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.hub-preview-grid strong { font-size: 13.5px; overflow-wrap: anywhere; }
+.hub-preview-isian { margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px; }
+.hub-preview-isian dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.hub-preview-isian dd { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.hub-preview-riwayat { margin-top: 12px; font-size: 13px; }
+.hub-preview-riwayat ul { margin: 6px 0 0; padding-left: 18px; color: #334155; }
