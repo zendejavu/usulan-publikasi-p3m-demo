@@ -144,8 +144,6 @@ function PemilihAkun({ users, terpilih, onPilih }) {
 function BarisHubungkan({ rec, users, user, onSegar }) {
   const [akun, setAkun] = useState(null)
   const [proses, setProses] = useState(false)
-  const [tab, setTab] = useState('tanpa-akun')
-  const [previewId, setPreviewId] = useState(null)
   const saran = useMemo(() => saranAkun(rec, users), [rec, users])
 
   async function hubungkan() {
@@ -200,6 +198,8 @@ export default function HubungkanUsulanPage({ usulan, user, onSegar }) {
   const [recEdit, setRecEdit] = useState(null)
   const [form, setForm] = useState({ nama: '', email: '', judul: '', jurusan: '', programStudi: '' })
   const [proses, setProses] = useState(false)
+  const [tab, setTab] = useState('tanpa-akun')
+  const [previewId, setPreviewId] = useState(null)
 
   useEffect(() => {
     let hidup = true
