@@ -30,6 +30,8 @@ export const MENU_SIDEBAR = {
     { id: 'keuangan', label: 'Proses Keuangan', ikon: 'keuangan', badgeKey: 'siapKeuangan' },
     { seksi: 'Laporan' },
     { id: 'rekap', label: 'Rekap & Laporan', ikon: 'rekap' },
+    { seksi: 'Agenda' },
+    { id: 'agenda-tahunan', label: 'Agenda Tahunan', ikon: 'waktu' },
     { seksi: 'Anggaran' },
     { id: 'anggaran', label: 'Anggaran Publikasi', ikon: 'anggaran' },
     { id: 'besaran', label: 'Besaran Nilai Bantuan', ikon: 'besaran' },

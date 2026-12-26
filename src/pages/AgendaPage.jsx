@@ -1,0 +1,291 @@
+import { useEffect, useMemo, useState } from 'react'
+import { ambilAgenda, simpanAgenda, hapusAgenda, kirimPengingatAgenda } from '../services/agendaService.js'
+import { formatTanggalId } from '../utils/format.js'
+import { toastSukses, toastGagal } from '../utils/toast.js'
+import Kosong from '../components/Kosong.jsx'
+
+// Menu Agenda Tahunan (Tim Publikasi Ilmiah, Fase 1): kalender dan
+// daftar agenda publikasi ilmiah setahun, agenda terdekat 30 hari,
+// kelola agenda, dan pengingat email manual ke dosen.
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+  'Agustus', 'September', 'Oktober', 'November', 'Desember']
+const FORM_AWAL = { judul: '', tahapan: '', waktuTeks: '', tanggalMulai: '',
+  tanggalSelesai: '', tautan: '', catatan: '' }
+
+function urutAgenda(a, b) {
+  const ka = a.tanggalMulai || '9999-99-99'
+  const kb = b.tanggalMulai || '9999-99-99'
+  return ka < kb ? -1 : ka > kb ? 1 : String(a.judul).localeCompare(String(b.judul))
+}
+
+function BarisAgenda({ a, aksi }) {
+  return (
+    <div className="usulan-item">
+      <h3>{a.judul}</h3>
+      <div className="usulan-meta">
+        {a.tahapan && <span>{a.tahapan}</span>}
+        <span>{a.waktuTeks || (a.tanggalMulai ? formatTanggalId(a.tanggalMulai) : 'tanggal belum ditetapkan')}</span>
+        {a.tanggalMulai && a.tanggalSelesai && a.tanggalSelesai !== a.tanggalMulai && (
+          <span>{formatTanggalId(a.tanggalMulai)} – {formatTanggalId(a.tanggalSelesai)}</span>
+        )}
+      </div>
+      {a.catatan && <p className="petunjuk" style={{ margin: '6px 0 0' }}>{a.catatan}</p>}
+      {a.tautan && (
+        <p className="petunjuk" style={{ margin: '6px 0 0' }}>
+          {a.tautan.split(';').map((t) => t.trim()).filter(Boolean).map((t, i) => (
+            t.startsWith('http')
+              ? <span key={i}><a href={t} target="_blank" rel="noreferrer">{t}</a>{' '}</span>
+              : <span key={i}>{t}{' '}</span>
+          ))}
+        </p>
+      )}
+      {aksi}
+    </div>
+  )
+}
+
+export default function AgendaPage({ user }) {
+  const [agenda, setAgenda] = useState([])
+  const [memuat, setMemuat] = useState(true)
+  const [tab, setTab] = useState('kalender')
+  const [tahun, setTahun] = useState(new Date().getFullYear())
+  const [form, setForm] = useState(null)
+  const [proses, setProses] = useState(false)
+  const [konfirmasiKirim, setKonfirmasiKirim] = useState(null)
+  const [konfirmasiHapus, setKonfirmasiHapus] = useState(null)
+
+  async function muat() {
+    try {
+      const d = await ambilAgenda()
+      setAgenda([...(d || [])].sort(urutAgenda))
+    } catch (e) {
+      toastGagal('Gagal memuat agenda: ' + (e?.message || 'terjadi kesalahan.'))
+    } finally {
+      setMemuat(false)
+    }
+  }
+  useEffect(() => { muat() }, [])
+
+  const tahunList = useMemo(() => {
+    const s = new Set(agenda.map((a) => String(a.tanggalMulai || '').slice(0, 4)).filter(Boolean))
+    s.add(String(new Date().getFullYear()))
+    return [...s].sort()
+  }, [agenda])
+
+  const agendaTahun = agenda.filter((a) =>
+    !a.tanggalMulai || String(a.tanggalMulai).startsWith(String(tahun)))
+  const tanpaTanggal = agendaTahun.filter((a) => !a.tanggalMulai)
+
+  const terdekat = useMemo(() => {
+    const kini = new Date(); kini.setHours(0, 0, 0, 0)
+    const batas = new Date(kini); batas.setDate(batas.getDate() + 30)
+    return agenda.filter((a) => {
+      if (!a.tanggalMulai) return false
+      const t = new Date(a.tanggalMulai + 'T00:00:00')
+      const s = a.tanggalSelesai ? new Date(a.tanggalSelesai + 'T00:00:00') : t
+      return s >= kini && t <= batas
+    })
+  }, [agenda])
+
+  async function simpan() {
+    if (!form.judul.trim() || proses) return
+    setProses(true)
+    try {
+      await simpanAgenda({ ...form, kategori: 'Publikasi Ilmiah' })
+      toastSukses('Agenda tersimpan.')
+      setForm(null)
+      await muat()
+    } catch (e) {
+      toastGagal('Gagal menyimpan: ' + (e?.message || 'terjadi kesalahan.'))
+    } finally {
+      setProses(false)
+    }
+  }
+
+  async function hapus(a) {
+    setProses(true)
+    try {
+      await hapusAgenda(a.id)
+      toastSukses('Agenda dihapus.')
+      setKonfirmasiHapus(null)
+      await muat()
+    } catch (e) {
+      toastGagal('Gagal menghapus: ' + (e?.message || 'terjadi kesalahan.'))
+    } finally {
+      setProses(false)
+    }
+  }
+
+  async function kirimPengingat(a) {
+    setProses(true)
+    try {
+      const r = await kirimPengingatAgenda(a.id)
+      toastSukses('Pengingat terkirim ke ' + r.terkirim + ' alamat email' +
+        (r.gagal ? ', ' + r.gagal + ' gagal (lihat Log Notifikasi Email)' : '') + '.')
+      setKonfirmasiKirim(null)
+    } catch (e) {
+      toastGagal('Gagal mengirim pengingat: ' + (e?.message || 'terjadi kesalahan.'))
+    } finally {
+      setProses(false)
+    }
+  }
+
+  const tombolKelola = (a) => (
+    <div className="aksi-row">
+      <button type="button" className="btn sekunder kecil"
+        onClick={() => setForm({ ...FORM_AWAL, ...a })}>Ubah</button>
+      {konfirmasiHapus === a.id ? (
+        <button type="button" className="btn primer kecil" disabled={proses}
+          onClick={() => hapus(a)}>Yakin, hapus</button>
+      ) : (
+        <button type="button" className="btn sekunder kecil"
+          onClick={() => setKonfirmasiHapus(a.id)}>Hapus</button>
+      )}
+      {konfirmasiKirim === a.id ? (
+        <button type="button" className="btn primer kecil" disabled={proses}
+          onClick={() => kirimPengingat(a)}>Yakin, kirim ke semua dosen</button>
+      ) : (
+        <button type="button" className="btn sekunder kecil"
+          onClick={() => setKonfirmasiKirim(a.id)}>Kirim Pengingat Email</button>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="card">
+      <h2>Agenda Tahunan Tim Publikasi Ilmiah</h2>
+      <p className="lead">
+        Kalender agenda kegiatan publikasi ilmiah P3M POLNES setahun dan
+        pengingatnya ke dosen. Data awal berasal dari worksheet Timeline
+        P3M 2026 (bagian Publikasi Ilmiah).
+      </p>
+      <div className="pa-tabs" role="tablist" aria-label="Bagian Agenda Tahunan" style={{ marginTop: 14 }}>
+        {[['kalender', 'Kalender Agenda'], ['daftar', 'Daftar Agenda'],
+          ['terdekat', 'Terdekat 30 Hari'], ['kelola', 'Kelola Agenda']].map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id}
+            className={'pa-tab' + (tab === id ? ' aktif' : '')} onClick={() => setTab(id)}>
+            {label}
+            {id === 'terdekat' && <span className="pa-tab-angka">{terdekat.length}</span>}
+            {id === 'daftar' && <span className="pa-tab-angka">{agenda.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {memuat ? <p className="petunjuk">Memuat agenda…</p> : (
+        <>
+          {tab === 'kalender' && (
+            <section className="hub-seksi" aria-label="Kalender Agenda">
+              <div className="rekap-filter" style={{ marginBottom: 8 }}>
+                <div className="field">
+                  <label htmlFor="agenda-tahun">Tahun</label>
+                  <select id="agenda-tahun" value={tahun}
+                    onChange={(e) => setTahun(Number(e.target.value))}>
+                    {tahunList.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+              </div>
+              {BULAN.map((nama, i) => {
+                const isi = agendaTahun.filter((a) =>
+                  a.tanggalMulai && Number(String(a.tanggalMulai).slice(5, 7)) === i + 1)
+                if (!isi.length) return null
+                return (
+                  <div key={nama}>
+                    <h3 className="hub-seksi-judul" style={{ marginTop: 14 }}>{nama} {tahun}</h3>
+                    {isi.map((a) => <BarisAgenda key={a.id} a={a} />)}
+                  </div>
+                )
+              })}
+              {tanpaTanggal.length > 0 && (
+                <div>
+                  <h3 className="hub-seksi-judul" style={{ marginTop: 14 }}>Tanggal Belum Ditetapkan</h3>
+                  {tanpaTanggal.map((a) => <BarisAgenda key={a.id} a={a} />)}
+                </div>
+              )}
+              {agendaTahun.length === 0 && (
+                <Kosong judul="Belum ada agenda" deskripsi="Belum ada agenda pada tahun ini." />
+              )}
+            </section>
+          )}
+
+          {tab === 'daftar' && (
+            <section className="hub-seksi" aria-label="Daftar Agenda">
+              {agenda.length === 0
+                ? <Kosong judul="Belum ada agenda" deskripsi="Tambahkan agenda lewat tab Kelola Agenda." />
+                : agenda.map((a) => <BarisAgenda key={a.id} a={a} />)}
+            </section>
+          )}
+
+          {tab === 'terdekat' && (
+            <section className="hub-seksi" aria-label="Agenda Terdekat 30 Hari">
+              {terdekat.length === 0
+                ? <Kosong judul="Tidak ada agenda terdekat"
+                    deskripsi="Tidak ada agenda dalam 30 hari ke depan." />
+                : terdekat.map((a) => <BarisAgenda key={a.id} a={a} />)}
+            </section>
+          )}
+
+          {tab === 'kelola' && (
+            <section className="hub-seksi" aria-label="Kelola Agenda">
+              {!form && (
+                <div className="aksi-row" style={{ marginBottom: 12 }}>
+                  <button type="button" className="btn primer kecil"
+                    onClick={() => setForm({ ...FORM_AWAL })}>Tambah Agenda</button>
+                </div>
+              )}
+              {form && (
+                <div className="usulan-item">
+                  <h3>{form.id ? 'Ubah Agenda' : 'Tambah Agenda'}</h3>
+                  <div className="sk-form" style={{ marginTop: 10 }}>
+                    <div className="field" style={{ gridColumn: '1 / -1' }}>
+                      <label htmlFor="ag-judul">Judul Agenda</label>
+                      <input id="ag-judul" type="text" value={form.judul}
+                        onChange={(e) => setForm({ ...form, judul: e.target.value })} />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="ag-tahapan">Tahapan</label>
+                      <input id="ag-tahapan" type="text" value={form.tahapan}
+                        onChange={(e) => setForm({ ...form, tahapan: e.target.value })} />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="ag-waktu">Waktu (teks tampil)</label>
+                      <input id="ag-waktu" type="text" value={form.waktuTeks}
+                        placeholder="mis. 10 Mei 2026 (pemeriksaan artikel)"
+                        onChange={(e) => setForm({ ...form, waktuTeks: e.target.value })} />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="ag-mulai">Tanggal Mulai</label>
+                      <input id="ag-mulai" type="date" value={form.tanggalMulai || ''}
+                        onChange={(e) => setForm({ ...form, tanggalMulai: e.target.value })} />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="ag-selesai">Tanggal Selesai</label>
+                      <input id="ag-selesai" type="date" value={form.tanggalSelesai || ''}
+                        onChange={(e) => setForm({ ...form, tanggalSelesai: e.target.value })} />
+                    </div>
+                    <div className="field" style={{ gridColumn: '1 / -1' }}>
+                      <label htmlFor="ag-tautan">Tautan</label>
+                      <input id="ag-tautan" type="text" value={form.tautan}
+                        onChange={(e) => setForm({ ...form, tautan: e.target.value })} />
+                    </div>
+                    <div className="field" style={{ gridColumn: '1 / -1' }}>
+                      <label htmlFor="ag-catatan">Catatan</label>
+                      <input id="ag-catatan" type="text" value={form.catatan}
+                        onChange={(e) => setForm({ ...form, catatan: e.target.value })} />
+                    </div>
+                  </div>
+                  <div className="aksi-row">
+                    <button type="button" className="btn primer kecil"
+                      disabled={proses || !form.judul.trim()} onClick={simpan}>Simpan Agenda</button>
+                    <button type="button" className="btn sekunder kecil"
+                      onClick={() => setForm(null)}>Batal</button>
+                  </div>
+                </div>
+              )}
+              {agenda.map((a) => <BarisAgenda key={a.id} a={a} aksi={tombolKelola(a)} />)}
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  )
+}

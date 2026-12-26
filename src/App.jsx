@@ -26,6 +26,7 @@ import KeuanganPage from './pages/KeuanganPage.jsx'
 import AnggaranPage from './pages/AnggaranPage.jsx'
 import BesaranPage from './pages/BesaranPage.jsx'
 import PanduanPage from './pages/PanduanPage.jsx'
+import AgendaPage from './pages/AgendaPage.jsx'
 import { hapusBerkasRecord } from './utils/berkasStore.js'
 import AdminUsulanPage from './pages/AdminUsulanPage.jsx'
 import PeriksaPage from './pages/PeriksaPage.jsx'
@@ -266,6 +267,8 @@ export default function App() {
               <MasterProdiPage />
             ) : halaman === 'waktu' ? (
               <AturWaktuPage />
+            ) : halaman === 'agenda-tahunan' ? (
+              <AgendaPage user={user} />
             ) : halaman === 'rekap' ? (
               <RekapPage usulan={daftar} />
             ) : (
