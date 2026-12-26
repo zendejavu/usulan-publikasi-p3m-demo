@@ -1265,3 +1265,23 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .kal-chip { font-size: 10px; padding: 1px 4px; }
   .kal-judul { min-width: 130px; font-size: 16px; }
 }
+
+/* Perbaikan responsif Kalender Agenda: grid tidak boleh meluber */
+.hub-seksi { overflow: hidden; }
+.kal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; }
+.kal-sel { min-width: 0; overflow: hidden; }
+.kal-chip { max-width: 100%; }
+@media (max-width: 1024px) {
+  .kal-sel { min-height: 78px; }
+  .kal-chip { font-size: 10.5px; }
+}
+@media (max-width: 700px) {
+  .kal-grid { gap: 3px; }
+  .kal-sel { min-height: 54px; border-radius: 8px; }
+  .kal-tanggal { width: 22px; height: 22px; font-size: 12px; }
+  .kal-chip { font-size: 0; padding: 3px; border-left-width: 0; border-radius: 999px; }
+  .kal-chip-lebih { font-size: 9px; padding: 1px 4px; }
+  .kal-hari-nama { font-size: 10px; }
+  .kal-kepala { align-items: center; }
+  .kal-tahun { min-width: 100px; }
+}
