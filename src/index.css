@@ -1243,3 +1243,25 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .hub-preview-isian dd { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
 .hub-preview-riwayat { margin-top: 12px; font-size: 13px; }
 .hub-preview-riwayat ul { margin: 6px 0 0; padding-left: 18px; color: #334155; }
+
+/* Kalender Agenda Tahunan */
+.kal-kepala { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.kal-nav { display: flex; align-items: center; gap: 8px; }
+.kal-judul { margin: 0 4px; font-size: 19px; color: var(--navy, #0f2a4a); min-width: 170px; text-align: center; }
+.kal-tahun { min-width: 120px; }
+.kal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.kal-hari-nama { text-align: center; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #64748b; padding: 4px 0; }
+.kal-sel { min-height: 92px; text-align: left; vertical-align: top; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.kal-sel:hover { border-color: #059669; box-shadow: 0 4px 14px rgba(6, 95, 70, .10); }
+.kal-sel-kosong { background: transparent; border-color: transparent; cursor: default; box-shadow: none; }
+.kal-tanggal { font-size: 13.5px; font-weight: 600; color: #334155; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
+.kal-minggu .kal-tanggal { color: #dc2626; }
+.kal-hari-ini .kal-tanggal { background: #059669; color: #fff; }
+.kal-terpilih { border-color: #059669; box-shadow: 0 0 0 2px rgba(5, 150, 105, .35); }
+.kal-chip { display: block; background: #d1fae5; color: #065f46; border-left: 3px solid #059669; border-radius: 6px; padding: 2px 6px; font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kal-chip-lebih { background: #f1f5f9; color: #475569; border-left-color: #94a3b8; }
+@media (max-width: 700px) {
+  .kal-sel { min-height: 64px; padding: 4px; }
+  .kal-chip { font-size: 10px; padding: 1px 4px; }
+  .kal-judul { min-width: 130px; font-size: 16px; }
+}

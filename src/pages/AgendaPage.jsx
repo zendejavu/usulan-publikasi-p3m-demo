@@ -44,6 +44,114 @@ function BarisAgenda({ a, aksi }) {
   )
 }
 
+
+const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+
+function kunciTanggal(t) {
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') +
+    '-' + String(t.getDate()).padStart(2, '0')
+}
+
+// Kalender bulan profesional: grid 7 kolom (Senin–Minggu), chip agenda
+// pada tanggalnya (rentang multi-hari tampil di tiap tanggal), penanda
+// hari ini, navigasi bulan, dan detail agenda hari terpilih di bawah.
+function KalenderBulan({ agenda, tahun, setTahun, tahunList }) {
+  const kini = new Date()
+  const [bulan, setBulan] = useState(kini.getMonth())
+  const [hariPilih, setHariPilih] = useState(kunciTanggal(kini))
+
+  const agendaPada = (kunci) => agenda.filter((a) =>
+    a.tanggalMulai && a.tanggalMulai <= kunci &&
+    (a.tanggalSelesai || a.tanggalMulai) >= kunci)
+
+  const awalBulan = new Date(tahun, bulan, 1)
+  const geser = (awalBulan.getDay() + 6) % 7 // Senin = kolom pertama
+  const jumlahHari = new Date(tahun, bulan + 1, 0).getDate()
+  const sel = []
+  for (let i = 0; i < geser; i++) sel.push(null)
+  for (let d = 1; d <= jumlahHari; d++) sel.push(new Date(tahun, bulan, d))
+  while (sel.length % 7) sel.push(null)
+
+  function pindahBulan(delta) {
+    const t = new Date(tahun, bulan + delta, 1)
+    setTahun(t.getFullYear())
+    setBulan(t.getMonth())
+  }
+  function keHariIni() {
+    setTahun(kini.getFullYear())
+    setBulan(kini.getMonth())
+    setHariPilih(kunciTanggal(kini))
+  }
+
+  const agendaHariPilih = agendaPada(hariPilih)
+  const tanpaTanggal = agenda.filter((a) => !a.tanggalMulai)
+
+  return (
+    <div>
+      <div className="kal-kepala">
+        <div className="kal-nav">
+          <button type="button" className="btn sekunder kecil" aria-label="Bulan sebelumnya"
+            onClick={() => pindahBulan(-1)}>‹</button>
+          <h3 className="kal-judul">{BULAN[bulan]} {tahun}</h3>
+          <button type="button" className="btn sekunder kecil" aria-label="Bulan berikutnya"
+            onClick={() => pindahBulan(1)}>›</button>
+          <button type="button" className="btn sekunder kecil" onClick={keHariIni}>Hari Ini</button>
+        </div>
+        <div className="field kal-tahun">
+          <label htmlFor="agenda-tahun">Tahun</label>
+          <select id="agenda-tahun" value={tahun}
+            onChange={(e) => setTahun(Number(e.target.value))}>
+            {tahunList.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div className="kal-grid" role="grid" aria-label={'Kalender ' + BULAN[bulan] + ' ' + tahun}>
+        {HARI.map((h) => <div key={h} className="kal-hari-nama">{h.slice(0, 3)}</div>)}
+        {sel.map((t, i) => {
+          if (!t) return <div key={'kosong-' + i} className="kal-sel kal-sel-kosong" />
+          const kunci = kunciTanggal(t)
+          const isi = agendaPada(kunci)
+          const kelas = 'kal-sel' +
+            (kunci === kunciTanggal(kini) ? ' kal-hari-ini' : '') +
+            (kunci === hariPilih ? ' kal-terpilih' : '') +
+            (t.getDay() === 0 ? ' kal-minggu' : '')
+          return (
+            <button key={kunci} type="button" className={kelas}
+              aria-label={formatTanggalId(kunci) + (isi.length ? ', ' + isi.length + ' agenda' : '')}
+              aria-pressed={kunci === hariPilih}
+              onClick={() => setHariPilih(kunci)}>
+              <span className="kal-tanggal">{t.getDate()}</span>
+              {isi.slice(0, 2).map((a) => (
+                <span key={a.id} className="kal-chip" title={a.judul}>{a.judul}</span>
+              ))}
+              {isi.length > 2 && <span className="kal-chip kal-chip-lebih">+{isi.length - 2} agenda lagi</span>}
+            </button>
+          )
+        })}
+      </div>
+      <p className="petunjuk" style={{ marginTop: 8 }}>
+        Klik tanggal untuk melihat agenda pada hari itu. Chip hijau adalah
+        agenda Tim Publikasi Ilmiah; lingkaran penanda adalah hari ini.
+      </p>
+
+      <h3 className="hub-seksi-judul" style={{ marginTop: 16 }}>
+        Agenda {formatTanggalId(hariPilih)}
+      </h3>
+      {agendaHariPilih.length === 0
+        ? <p className="petunjuk">Tidak ada agenda pada tanggal ini.</p>
+        : agendaHariPilih.map((a) => <BarisAgenda key={a.id} a={a} />)}
+
+      {tanpaTanggal.length > 0 && (
+        <div>
+          <h3 className="hub-seksi-judul" style={{ marginTop: 16 }}>Tanggal Belum Ditetapkan</h3>
+          {tanpaTanggal.map((a) => <BarisAgenda key={a.id} a={a} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function AgendaPage({ user }) {
   const [agenda, setAgenda] = useState([])
   const [memuat, setMemuat] = useState(true)
@@ -175,35 +283,8 @@ export default function AgendaPage({ user }) {
         <>
           {tab === 'kalender' && (
             <section className="hub-seksi" aria-label="Kalender Agenda">
-              <div className="rekap-filter" style={{ marginBottom: 8 }}>
-                <div className="field">
-                  <label htmlFor="agenda-tahun">Tahun</label>
-                  <select id="agenda-tahun" value={tahun}
-                    onChange={(e) => setTahun(Number(e.target.value))}>
-                    {tahunList.map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-              </div>
-              {BULAN.map((nama, i) => {
-                const isi = agendaTahun.filter((a) =>
-                  a.tanggalMulai && Number(String(a.tanggalMulai).slice(5, 7)) === i + 1)
-                if (!isi.length) return null
-                return (
-                  <div key={nama}>
-                    <h3 className="hub-seksi-judul" style={{ marginTop: 14 }}>{nama} {tahun}</h3>
-                    {isi.map((a) => <BarisAgenda key={a.id} a={a} />)}
-                  </div>
-                )
-              })}
-              {tanpaTanggal.length > 0 && (
-                <div>
-                  <h3 className="hub-seksi-judul" style={{ marginTop: 14 }}>Tanggal Belum Ditetapkan</h3>
-                  {tanpaTanggal.map((a) => <BarisAgenda key={a.id} a={a} />)}
-                </div>
-              )}
-              {agendaTahun.length === 0 && (
-                <Kosong judul="Belum ada agenda" deskripsi="Belum ada agenda pada tahun ini." />
-              )}
+              <KalenderBulan agenda={agenda} tahun={tahun} setTahun={setTahun}
+                tahunList={tahunList} />
             </section>
           )}
 
