@@ -1296,3 +1296,8 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .kal-tahun { min-width: 0; }
   .hub-seksi { padding-left: 12px; padding-right: 12px; }
 }
+
+/* Input Penerbitan SK seragam: tinggi 44px, lebar penuh sel grid */
+.sk-form .field input, .sk-form .field select { width: 100%; height: 44px; box-sizing: border-box; }
+.sk-form .field { min-width: 0; }
+@media (max-width: 700px) { .sk-form { grid-template-columns: 1fr; } }

@@ -190,6 +190,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
   const [nomorSk, setNomorSk] = useState('')
   const [tanggalSk, setTanggalSk] = useState(() => new Date().toISOString().slice(0, 10))
   const [namaBatch, setNamaBatch] = useState(() => 'Batch ' + (batchList.length + 1))
+  const [tabSk, setTabSk] = useState('siap')
   const [filterKategori, setFilterKategori] = useState('semua')
   const [cariKandidat, setCariKandidat] = useState('')
 
@@ -261,7 +262,19 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         Rekap batch yang terbit siap dicetak sebagai tabel lampiran SK.
       </p>
 
-      <h2>Siap Terbit SK</h2>
+      <div className="pa-tabs" role="tablist" aria-label="Penerbitan SK">
+        {[['siap', 'Siap Terbit SK', kandidat.length],
+          ['batch', 'Batch SK Sudah Terbit', batchList.length]].map(([id, label, jml]) => (
+          <button key={id} type="button" role="tab" aria-selected={tabSk === id}
+            className={'pa-tab' + (tabSk === id ? ' aktif' : '')}
+            onClick={() => setTabSk(id)}>
+            {label}<span className="pa-tab-angka">{jml}</span>
+          </button>
+        ))}
+      </div>
+
+      {tabSk === 'siap' && (
+      <section className="hub-seksi" aria-label="Siap Terbit SK">
       {kandidat.length === 0 ? (
         <p className="petunjuk">Belum ada usulan yang siap diterbitkan SK-nya. Usulan muncul di sini setelah diterima Admin dan disetujui Ketua P3M.</p>
       ) : (
@@ -293,9 +306,13 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
           <p className="petunjuk" style={{ marginTop: 8 }}>
             Kelengkapan penerbitan: Nomor SK {nomorSk.trim() ? 'terisi ✓' : 'belum diisi'} · Tanggal SK {tanggalSk ? 'terisi ✓' : 'belum diisi'} · Nama Batch {namaBatch.trim() ? 'terisi ✓' : 'belum diisi'} · Pilihan {idsTerpilih.length} usulan.
           </p>
-          <div className="rekap-filter" style={{ marginTop: 4 }}>
-            <input type="search" value={cariKandidat} onChange={(e) => setCariKandidat(e.target.value)}
-              placeholder="Cari kandidat: nomor registrasi, nama pengusul, atau judul…" aria-label="Cari kandidat SK" />
+          <div className="sk-form" style={{ marginTop: 4 }}>
+            <div className="field" style={{ gridColumn: '1 / -1' }}>
+              <label htmlFor="sk-cari">Cari Kandidat</label>
+              <input id="sk-cari" type="search" value={cariKandidat}
+                onChange={(e) => setCariKandidat(e.target.value)}
+                placeholder="Nomor registrasi, nama pengusul, atau judul…" />
+            </div>
           </div>
           {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidat.length} kandidat sesuai pencarian.</p>}
           {grupKandidat.length === 0 && <Kosong ringkas ikon="sk" judul="Tidak ada kandidat yang cocok" deskripsi="Tidak ada kandidat yang cocok dengan pencarian/kategori saat ini." />}
@@ -320,12 +337,15 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
             Nominal terisi awal dari estimasi plafon (SK 046/2026 + ketetapan 2 Des 2026
             untuk Scopus Q4, Sinta 1, dan Sinta 6; klaim Pengelola OJS tidak memiliki
             estimasi — isi nominalnya secara manual).
-            Setelah ditandai terbit, usulan berpindah ke daftar Batch SK Sudah Terbit di bawah.
+            Setelah ditandai terbit, usulan berpindah ke tab Batch SK Sudah Terbit.
           </p>
         </>
       )}
+      </section>
+      )}
 
-      <h2>Batch SK Sudah Terbit</h2>
+      {tabSk === 'batch' && (
+      <section className="hub-seksi" aria-label="Batch SK Sudah Terbit">
       {batchList.length === 0 ? (
         <Kosong ikon="sk" judul="Belum ada batch SK" deskripsi="Batch SK yang diterbitkan akan tampil di sini beserta rekapnya." />
       ) : (
@@ -348,6 +368,8 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         ))}
           <Paginasi pg={pgBatch} satuan="batch" />
         </>
+      )}
+      </section>
       )}
     </div>
   )
