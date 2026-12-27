@@ -17,6 +17,8 @@ export const MENU_SIDEBAR = {
     { id: 'saya', label: 'Usulan Saya', ikon: 'daftar' },
     { id: 'draft', label: 'Draft Usulan', ikon: 'draft', badgeKey: 'draftSaya' },
     { id: 'perbaiki', label: 'Perbaiki Usulan', ikon: 'perbaiki', badgeKey: 'perbaikiSaya' },
+    { seksi: 'Agenda' },
+    { id: 'agenda-publikasi', label: 'Agenda Publikasi', ikon: 'waktu' },
     { seksi: 'Bantuan' },
     { id: 'panduan', label: 'Panduan Penggunaan', ikon: 'panduan' },
   ],

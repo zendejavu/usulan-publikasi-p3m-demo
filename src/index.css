@@ -1287,3 +1287,12 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 }
 
 .modal-agenda { width: min(720px, 100%); }
+
+/* Kepala Kalender Agenda di smartphone: membungkus, tidak terpotong */
+@media (max-width: 700px) {
+  .kal-kepala { flex-direction: column; align-items: stretch; }
+  .kal-nav { flex-wrap: wrap; width: 100%; }
+  .kal-judul { min-width: 0; flex: 1 1 110px; }
+  .kal-tahun { min-width: 0; }
+  .hub-seksi { padding-left: 12px; padding-right: 12px; }
+}

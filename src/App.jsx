@@ -269,6 +269,8 @@ export default function App() {
               <AturWaktuPage />
             ) : halaman === 'agenda-tahunan' ? (
               <AgendaPage user={user} />
+            ) : halaman === 'agenda-publikasi' ? (
+              <AgendaPage user={user} bacaSaja />
             ) : halaman === 'rekap' ? (
               <RekapPage usulan={daftar} />
             ) : (

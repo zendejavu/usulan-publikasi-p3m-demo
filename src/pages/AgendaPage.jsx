@@ -9,7 +9,7 @@ import Kosong from '../components/Kosong.jsx'
 // kelola agenda, dan pengingat email manual ke dosen.
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
   'Agustus', 'September', 'Oktober', 'November', 'Desember']
-const FORM_AWAL = { judul: '', tahapan: '', waktuTeks: '', tanggalMulai: '',
+const FORM_AWAL = { judul: '', tahapan: '', waktuTeks: '', tanggalMulai: '', pengingatOtomatis: true,
   tanggalSelesai: '', tautan: '', catatan: '' }
 
 function urutAgenda(a, b) {
@@ -152,7 +152,7 @@ function KalenderBulan({ agenda, tahun, setTahun, tahunList }) {
   )
 }
 
-export default function AgendaPage({ user }) {
+export default function AgendaPage({ user, bacaSaja = false }) {
   const [agenda, setAgenda] = useState([])
   const [memuat, setMemuat] = useState(true)
   const [tab, setTab] = useState('kalender')
@@ -266,7 +266,7 @@ export default function AgendaPage({ user }) {
 
   return (
     <div className="card">
-      <h2>Agenda Tahunan Tim Publikasi Ilmiah</h2>
+      <h2>{bacaSaja ? 'Agenda Publikasi Ilmiah P3M POLNES' : 'Agenda Tahunan Tim Publikasi Ilmiah'}</h2>
       <p className="lead">
         Kalender agenda kegiatan publikasi ilmiah P3M POLNES setahun dan
         pengingatnya ke dosen. Data awal berasal dari worksheet Timeline
@@ -274,7 +274,8 @@ export default function AgendaPage({ user }) {
       </p>
       <div className="pa-tabs" role="tablist" aria-label="Bagian Agenda Tahunan" style={{ marginTop: 14 }}>
         {[['kalender', 'Kalender Agenda'], ['daftar', 'Daftar Agenda'],
-          ['terdekat', 'Terdekat 30 Hari'], ['kelola', 'Kelola Agenda']].map(([id, label]) => (
+          ['terdekat', 'Terdekat 30 Hari'],
+          ...(bacaSaja ? [] : [['kelola', 'Kelola Agenda']])].map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id}
             className={'pa-tab' + (tab === id ? ' aktif' : '')} onClick={() => setTab(id)}>
             {label}
@@ -296,7 +297,7 @@ export default function AgendaPage({ user }) {
           {tab === 'daftar' && (
             <section className="hub-seksi" aria-label="Daftar Agenda">
               {agenda.length === 0
-                ? <Kosong judul="Belum ada agenda" deskripsi="Tambahkan agenda lewat tab Kelola Agenda." />
+                ? <Kosong judul="Belum ada agenda" deskripsi={bacaSaja ? "Agenda akan tampil di sini setelah ditetapkan Tim Publikasi Ilmiah." : "Tambahkan agenda lewat tab Kelola Agenda."} />
                 : agenda.map((a) => <BarisAgenda key={a.id} a={a} />)}
             </section>
           )}
@@ -318,7 +319,16 @@ export default function AgendaPage({ user }) {
                   Tambah Agenda
                 </button>
               </div>
-              {agenda.map((a) => <BarisAgenda key={a.id} a={a} aksi={tombolKelola(a)} />)}
+              {agenda.map((a) => (
+                <div key={a.id}>
+                  <BarisAgenda a={a} aksi={tombolKelola(a)} />
+                  <p className="petunjuk" style={{ margin: '0 0 10px' }}>
+                    Pengingat otomatis H-7/H-3/H-1: {a.pengingatOtomatis === false ? 'nonaktif' : 'aktif'}
+                    {(a.pengingatTerkirim || []).length > 0 &&
+                      ' · sudah terkirim: ' + a.pengingatTerkirim.map((t) => 'H-' + t.h).join(', ')}
+                  </p>
+                </div>
+              ))}
             </section>
           )}
         </>
@@ -381,6 +391,13 @@ export default function AgendaPage({ user }) {
                     <label htmlFor="ag-tautan">Tautan</label>
                     <input id="ag-tautan" type="text" value={form.tautan}
                       onChange={(e) => setForm({ ...form, tautan: e.target.value })} />
+                  </div>
+                  <div className="field" style={{ gridColumn: '1 / -1' }}>
+                    <label>
+                      <input type="checkbox" checked={form.pengingatOtomatis !== false}
+                        onChange={(e) => setForm({ ...form, pengingatOtomatis: e.target.checked })} />
+                      {' '}Kirim pengingat email otomatis H-7, H-3, dan H-1 ke semua dosen aktif
+                    </label>
                   </div>
                   <div className="field" style={{ gridColumn: '1 / -1' }}>
                     <label htmlFor="ag-catatan">Catatan</label>
