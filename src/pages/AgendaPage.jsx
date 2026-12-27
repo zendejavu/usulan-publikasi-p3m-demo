@@ -159,8 +159,14 @@ export default function AgendaPage({ user }) {
   const [tahun, setTahun] = useState(new Date().getFullYear())
   const [form, setForm] = useState(null)
   const [proses, setProses] = useState(false)
-  const [konfirmasiKirim, setKonfirmasiKirim] = useState(null)
-  const [konfirmasiHapus, setKonfirmasiHapus] = useState(null)
+  const [modalAgenda, setModalAgenda] = useState(null) // {jenis:'form'|'hapus'|'kirim', agenda?}
+
+  useEffect(() => {
+    if (!modalAgenda) return
+    const tutup = (e) => { if (e.key === 'Escape' && !proses) { setModalAgenda(null); setForm(null) } }
+    document.addEventListener('keydown', tutup)
+    return () => document.removeEventListener('keydown', tutup)
+  }, [modalAgenda, proses])
 
   async function muat() {
     try {
@@ -202,6 +208,7 @@ export default function AgendaPage({ user }) {
       await simpanAgenda({ ...form, kategori: 'Publikasi Ilmiah' })
       toastSukses('Agenda tersimpan.')
       setForm(null)
+      setModalAgenda(null)
       await muat()
     } catch (e) {
       toastGagal('Gagal menyimpan: ' + (e?.message || 'terjadi kesalahan.'))
@@ -215,7 +222,7 @@ export default function AgendaPage({ user }) {
     try {
       await hapusAgenda(a.id)
       toastSukses('Agenda dihapus.')
-      setKonfirmasiHapus(null)
+      setModalAgenda(null)
       await muat()
     } catch (e) {
       toastGagal('Gagal menghapus: ' + (e?.message || 'terjadi kesalahan.'))
@@ -230,7 +237,7 @@ export default function AgendaPage({ user }) {
       const r = await kirimPengingatAgenda(a.id)
       toastSukses('Pengingat terkirim ke ' + r.terkirim + ' alamat email' +
         (r.gagal ? ', ' + r.gagal + ' gagal (lihat Log Notifikasi Email)' : '') + '.')
-      setKonfirmasiKirim(null)
+      setModalAgenda(null)
     } catch (e) {
       toastGagal('Gagal mengirim pengingat: ' + (e?.message || 'terjadi kesalahan.'))
     } finally {
@@ -241,23 +248,21 @@ export default function AgendaPage({ user }) {
   const tombolKelola = (a) => (
     <div className="aksi-row">
       <button type="button" className="btn sekunder kecil"
-        onClick={() => setForm({ ...FORM_AWAL, ...a })}>Ubah</button>
-      {konfirmasiHapus === a.id ? (
-        <button type="button" className="btn primer kecil" disabled={proses}
-          onClick={() => hapus(a)}>Yakin, hapus</button>
-      ) : (
-        <button type="button" className="btn sekunder kecil"
-          onClick={() => setKonfirmasiHapus(a.id)}>Hapus</button>
-      )}
-      {konfirmasiKirim === a.id ? (
-        <button type="button" className="btn primer kecil" disabled={proses}
-          onClick={() => kirimPengingat(a)}>Yakin, kirim ke semua dosen</button>
-      ) : (
-        <button type="button" className="btn sekunder kecil"
-          onClick={() => setKonfirmasiKirim(a.id)}>Kirim Pengingat Email</button>
-      )}
+        onClick={() => { setForm({ ...FORM_AWAL, ...a }); setModalAgenda({ jenis: 'form', agenda: a }) }}>
+        Ubah
+      </button>
+      <button type="button" className="btn sekunder kecil"
+        onClick={() => setModalAgenda({ jenis: 'hapus', agenda: a })}>
+        Hapus
+      </button>
+      <button type="button" className="btn sekunder kecil"
+        onClick={() => setModalAgenda({ jenis: 'kirim', agenda: a })}>
+        Kirim Pengingat Email
+      </button>
     </div>
   )
+
+  const tutupModal = () => { if (!proses) { setModalAgenda(null); setForm(null) } }
 
   return (
     <div className="card">
@@ -307,65 +312,120 @@ export default function AgendaPage({ user }) {
 
           {tab === 'kelola' && (
             <section className="hub-seksi" aria-label="Kelola Agenda">
-              {!form && (
-                <div className="aksi-row" style={{ marginBottom: 12 }}>
-                  <button type="button" className="btn primer kecil"
-                    onClick={() => setForm({ ...FORM_AWAL })}>Tambah Agenda</button>
-                </div>
-              )}
-              {form && (
-                <div className="usulan-item">
-                  <h3>{form.id ? 'Ubah Agenda' : 'Tambah Agenda'}</h3>
-                  <div className="sk-form" style={{ marginTop: 10 }}>
-                    <div className="field" style={{ gridColumn: '1 / -1' }}>
-                      <label htmlFor="ag-judul">Judul Agenda</label>
-                      <input id="ag-judul" type="text" value={form.judul}
-                        onChange={(e) => setForm({ ...form, judul: e.target.value })} />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="ag-tahapan">Tahapan</label>
-                      <input id="ag-tahapan" type="text" value={form.tahapan}
-                        onChange={(e) => setForm({ ...form, tahapan: e.target.value })} />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="ag-waktu">Waktu (teks tampil)</label>
-                      <input id="ag-waktu" type="text" value={form.waktuTeks}
-                        placeholder="mis. 10 Mei 2026 (pemeriksaan artikel)"
-                        onChange={(e) => setForm({ ...form, waktuTeks: e.target.value })} />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="ag-mulai">Tanggal Mulai</label>
-                      <input id="ag-mulai" type="date" value={form.tanggalMulai || ''}
-                        onChange={(e) => setForm({ ...form, tanggalMulai: e.target.value })} />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="ag-selesai">Tanggal Selesai</label>
-                      <input id="ag-selesai" type="date" value={form.tanggalSelesai || ''}
-                        onChange={(e) => setForm({ ...form, tanggalSelesai: e.target.value })} />
-                    </div>
-                    <div className="field" style={{ gridColumn: '1 / -1' }}>
-                      <label htmlFor="ag-tautan">Tautan</label>
-                      <input id="ag-tautan" type="text" value={form.tautan}
-                        onChange={(e) => setForm({ ...form, tautan: e.target.value })} />
-                    </div>
-                    <div className="field" style={{ gridColumn: '1 / -1' }}>
-                      <label htmlFor="ag-catatan">Catatan</label>
-                      <input id="ag-catatan" type="text" value={form.catatan}
-                        onChange={(e) => setForm({ ...form, catatan: e.target.value })} />
-                    </div>
-                  </div>
-                  <div className="aksi-row">
-                    <button type="button" className="btn primer kecil"
-                      disabled={proses || !form.judul.trim()} onClick={simpan}>Simpan Agenda</button>
-                    <button type="button" className="btn sekunder kecil"
-                      onClick={() => setForm(null)}>Batal</button>
-                  </div>
-                </div>
-              )}
+              <div className="aksi-row" style={{ marginBottom: 12 }}>
+                <button type="button" className="btn primer kecil"
+                  onClick={() => { setForm({ ...FORM_AWAL }); setModalAgenda({ jenis: 'form' }) }}>
+                  Tambah Agenda
+                </button>
+              </div>
               {agenda.map((a) => <BarisAgenda key={a.id} a={a} aksi={tombolKelola(a)} />)}
             </section>
           )}
         </>
+      )}
+
+      {modalAgenda && (
+        <div className="modal-latar" onClick={tutupModal}>
+          <div className="modal-kategori modal-agenda" role="dialog" aria-modal="true"
+            aria-label={modalAgenda.jenis === 'form' ? 'Formulir agenda'
+              : modalAgenda.jenis === 'hapus' ? 'Konfirmasi hapus agenda'
+              : 'Konfirmasi kirim pengingat email'}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="modal-kategori-head">
+              <div style={{ flex: 1 }}>
+                <h2>{modalAgenda.jenis === 'form'
+                  ? (form?.id ? 'Ubah Agenda' : 'Tambah Agenda')
+                  : modalAgenda.jenis === 'hapus' ? 'Hapus Agenda?'
+                  : 'Kirim Pengingat Email?'}</h2>
+                <p className="petunjuk">
+                  {modalAgenda.jenis === 'form'
+                    ? 'Isi data agenda Tim Publikasi Ilmiah. Tanggal boleh dikosongkan bila belum ditetapkan.'
+                    : modalAgenda.jenis === 'hapus'
+                      ? 'Agenda berikut akan dihapus permanen dari kalender.'
+                      : 'Pengingat agenda berikut akan dikirim ke seluruh akun dosen aktif (deduplikasi per email) dari p3m@polnes.ac.id dan tercatat di Log Notifikasi Email.'}
+                </p>
+              </div>
+              <button type="button" className="modal-x" onClick={tutupModal}
+                aria-label="Tutup" autoFocus>×</button>
+            </div>
+            <div className="modal-kategori-isi">
+              {modalAgenda.jenis === 'form' && form && (
+                <div className="sk-form">
+                  <div className="field" style={{ gridColumn: '1 / -1' }}>
+                    <label htmlFor="ag-judul">Judul Agenda</label>
+                    <input id="ag-judul" type="text" value={form.judul} autoFocus
+                      onChange={(e) => setForm({ ...form, judul: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="ag-tahapan">Tahapan</label>
+                    <input id="ag-tahapan" type="text" value={form.tahapan}
+                      onChange={(e) => setForm({ ...form, tahapan: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="ag-waktu">Waktu (teks tampil)</label>
+                    <input id="ag-waktu" type="text" value={form.waktuTeks}
+                      placeholder="mis. 10 Mei 2026 (pemeriksaan artikel)"
+                      onChange={(e) => setForm({ ...form, waktuTeks: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="ag-mulai">Tanggal Mulai</label>
+                    <input id="ag-mulai" type="date" value={form.tanggalMulai || ''}
+                      onChange={(e) => setForm({ ...form, tanggalMulai: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="ag-selesai">Tanggal Selesai</label>
+                    <input id="ag-selesai" type="date" value={form.tanggalSelesai || ''}
+                      onChange={(e) => setForm({ ...form, tanggalSelesai: e.target.value })} />
+                  </div>
+                  <div className="field" style={{ gridColumn: '1 / -1' }}>
+                    <label htmlFor="ag-tautan">Tautan</label>
+                    <input id="ag-tautan" type="text" value={form.tautan}
+                      onChange={(e) => setForm({ ...form, tautan: e.target.value })} />
+                  </div>
+                  <div className="field" style={{ gridColumn: '1 / -1' }}>
+                    <label htmlFor="ag-catatan">Catatan</label>
+                    <input id="ag-catatan" type="text" value={form.catatan}
+                      onChange={(e) => setForm({ ...form, catatan: e.target.value })} />
+                  </div>
+                </div>
+              )}
+              {modalAgenda.jenis !== 'form' && modalAgenda.agenda && (
+                <BarisAgenda a={modalAgenda.agenda} />
+              )}
+            </div>
+            <div className="modal-kategori-kaki">
+              <p className="petunjuk">
+                {modalAgenda.jenis === 'kirim'
+                  ? 'Pastikan judul dan tanggal agenda sudah benar sebelum mengirim.'
+                  : modalAgenda.jenis === 'hapus'
+                    ? 'Tindakan ini tidak dapat dibatalkan.'
+                    : 'Perubahan langsung tampil di kalender dan daftar agenda.'}
+              </p>
+              <div className="aksi-row" style={{ margin: 0 }}>
+                <button type="button" className="btn sekunder kecil" disabled={proses}
+                  onClick={tutupModal}>Batal</button>
+                {modalAgenda.jenis === 'form' && (
+                  <button type="button" className="btn primer kecil"
+                    disabled={proses || !form?.judul.trim()} onClick={simpan}>
+                    {proses ? 'Menyimpan…' : 'Simpan Agenda'}
+                  </button>
+                )}
+                {modalAgenda.jenis === 'hapus' && (
+                  <button type="button" className="btn primer kecil" disabled={proses}
+                    onClick={() => hapus(modalAgenda.agenda)}>
+                    {proses ? 'Menghapus…' : 'Yakin, Hapus'}
+                  </button>
+                )}
+                {modalAgenda.jenis === 'kirim' && (
+                  <button type="button" className="btn primer kecil" disabled={proses}
+                    onClick={() => kirimPengingat(modalAgenda.agenda)}>
+                    {proses ? 'Mengirim…' : 'Yakin, Kirim ke Semua Dosen'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

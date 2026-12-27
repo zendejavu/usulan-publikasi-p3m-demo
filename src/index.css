@@ -1285,3 +1285,5 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .kal-kepala { align-items: center; }
   .kal-tahun { min-width: 100px; }
 }
+
+.modal-agenda { width: min(720px, 100%); }
