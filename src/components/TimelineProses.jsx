@@ -33,6 +33,7 @@ function labelRiwayat(status) {
   if (status === 'keuangan') return 'Sudah di Keuangan / Pencairan'
   if (status === 'keuangan-batal') return 'Tanda Keuangan Dibatalkan'
   if (status === 'koreksi-data') return 'Koreksi Data Administrasi'
+  if (status === 'iku6') return 'Field IKU 6 Diperbarui'
   if (status === 'draft') return 'Draft Disimpan'
   if (status === 'terkirim') return 'Usulan Dikirim'
   return statusInfo(status).label

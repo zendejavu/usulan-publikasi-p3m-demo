@@ -536,3 +536,16 @@ export function hapusUsulan(id) {
   cerminkanUsulan(rec)
   void catatOperasi('usulan', 'delete', { ...rec }, { entitasId: rec.id, versiBasis: rec.version - 1 })
 }
+
+// Menyimpan 7 field IKU 6 satu usulan (menu khusus Tim Publikasi
+// Ilmiah / Ketua P3M). Tidak mengubah status, tanpa notifikasi.
+export async function simpanIku6(id, iku6, oleh) {
+  const records = bacaSemua()
+  const rec = records.find((r) => r.id === id)
+  if (!rec) return null
+  rec.iku6 = { ...iku6, oleh: oleh || 'Tim Publikasi Ilmiah', diperbarui: new Date().toISOString() }
+  rec.diubah = new Date().toISOString()
+  tambahRiwayat(rec, 'iku6', oleh || 'Tim Publikasi Ilmiah', 'Field IKU 6 diperbarui.')
+  tulisSemua(records)
+  return rec
+}

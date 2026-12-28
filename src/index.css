@@ -1301,3 +1301,26 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .sk-form .field input, .sk-form .field select { width: 100%; height: 44px; box-sizing: border-box; }
 .sk-form .field { min-width: 0; }
 @media (max-width: 700px) { .sk-form { grid-template-columns: 1fr; } }
+/* Menu khusus IKU 6 (Tim Publikasi Ilmiah & Ketua P3M) */
+.iku6-ringkasan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.iku6-kartu { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; min-width: 0; }
+.iku6-kartu strong { display: block; font-size: 26px; color: var(--navy); line-height: 1.15; overflow-wrap: anywhere; }
+.iku6-kartu span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.iku6-saring { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
+.iku6-saring input[type="search"] { flex: 1 1 240px; min-width: 0; }
+.iku6-saring select { flex: 0 1 260px; min-width: 0; }
+.iku6-saring input, .iku6-saring select, .iku6-field input, .iku6-field select {
+  font: inherit; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: #fff; color: var(--teks); width: 100%; box-sizing: border-box;
+}
+.iku6-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.iku6-field { display: block; min-width: 0; }
+.iku6-field > span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; overflow-wrap: anywhere; }
+.iku6-aksi { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .iku6-ringkasan { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .iku6-form { grid-template-columns: 1fr; }
+  .iku6-saring select { flex: 1 1 100%; }
+}

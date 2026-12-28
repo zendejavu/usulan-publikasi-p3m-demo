@@ -27,6 +27,7 @@ import AnggaranPage from './pages/AnggaranPage.jsx'
 import BesaranPage from './pages/BesaranPage.jsx'
 import PanduanPage from './pages/PanduanPage.jsx'
 import AgendaPage from './pages/AgendaPage.jsx'
+import Iku6Page from './pages/Iku6Page.jsx'
 import { hapusBerkasRecord } from './utils/berkasStore.js'
 import AdminUsulanPage from './pages/AdminUsulanPage.jsx'
 import PeriksaPage from './pages/PeriksaPage.jsx'
@@ -271,6 +272,8 @@ export default function App() {
               <AgendaPage user={user} />
             ) : halaman === 'agenda-publikasi' ? (
               <AgendaPage user={user} bacaSaja />
+            ) : halaman === 'iku6' && (peran === 'admin' || peran === 'ketua') ? (
+              <Iku6Page usulan={daftar} user={user} onSegar={segar} />
             ) : halaman === 'rekap' ? (
               <RekapPage usulan={daftar} />
             ) : (
