@@ -8,6 +8,7 @@ import { usePaginasi } from '../utils/paginasi.js'
 import Paginasi from '../components/Paginasi.jsx'
 import Ikon from '../components/Ikon.jsx'
 import Kosong from '../components/Kosong.jsx'
+import { JENIS_BANTUAN, jenisBantuanDariUsulan } from '../services/anggaranService.js'
 import InputRupiah from '../components/InputRupiah.jsx'
 
 // Menu Penerbitan SK Direktur (Tim Publikasi Ilmiah): memilih usulan yang telah
@@ -191,7 +192,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
   const [tanggalSk, setTanggalSk] = useState(() => new Date().toISOString().slice(0, 10))
   const [namaBatch, setNamaBatch] = useState(() => 'Batch ' + (batchList.length + 1))
   const [tabSk, setTabSk] = useState('siap')
-  const [filterKategori, setFilterKategori] = useState('semua')
+  const [subTabJenis, setSubTabJenis] = useState('semua')
   const [cariKandidat, setCariKandidat] = useState('')
 
   const nilaiNominal = (u) => {
@@ -203,12 +204,21 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     const n = parseInt(String(nilaiNominal(u)).replace(/\D/g, ''), 10)
     return Number.isFinite(n) ? n : 0
   }
+  const hitungJenis = (id) => kandidat.filter((u) => (jenisBantuanDariUsulan(u) || '__lainnya') === id).length
+  const subTabList = [
+    { id: 'semua', label: 'Semua Jenis Bantuan', jumlah: kandidat.length },
+    ...JENIS_BANTUAN.map((j) => ({ id: j.id, label: j.label, jumlah: hitungJenis(j.id) })),
+    ...(hitungJenis('__lainnya') > 0 ? [{ id: '__lainnya', label: 'Tidak Terklasifikasi', jumlah: hitungJenis('__lainnya') }] : []),
+  ]
+  const kandidatJenis = subTabJenis === 'semua'
+    ? kandidat
+    : kandidat.filter((u) => (jenisBantuanDariUsulan(u) || '__lainnya') === subTabJenis)
   const kandidatTampil = cariKandidat
-    ? kandidat.filter((u) => [u.nomor, u.nama, u.judul].some((v) => String(v || '').toLowerCase().includes(cariKandidat.toLowerCase())))
-    : kandidat
+    ? kandidatJenis.filter((u) => [u.nomor, u.nama, u.judul].some((v) => String(v || '').toLowerCase().includes(cariKandidat.toLowerCase())))
+    : kandidatJenis
   const grupKandidat = KATEGORI
     .map((k) => ({ kategori: k, baris: kandidatTampil.filter((u) => u.kategoriId === k.id) }))
-    .filter((g) => g.baris.length > 0 && (filterKategori === 'semua' || g.kategori.id === filterKategori))
+    .filter((g) => g.baris.length > 0)
   const idsTerpilih = kandidat.filter((u) => terpilih[u.id]).map((u) => u.id)
   const totalTerpilih = kandidat.filter((u) => terpilih[u.id]).reduce((s, u) => s + nominalAngka(u), 0)
   const nolTerpilih = kandidat.filter((u) => terpilih[u.id] && nominalAngka(u) === 0).length
@@ -294,18 +304,20 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
               <input id="sk-batch" type="text" value={namaBatch} onChange={(e) => setNamaBatch(e.target.value)}
                 placeholder="Contoh: Batch 1" />
             </div>
-            <div className="field">
-              <label htmlFor="sk-filter">Tampilkan Kategori</label>
-              <select id="sk-filter" value={filterKategori} onChange={(e) => setFilterKategori(e.target.value)}>
-                <option value="semua">Semua Kategori</option>
-                {KATEGORI.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
-              </select>
-            </div>
           </div>
 
           <p className="petunjuk" style={{ marginTop: 8 }}>
             Kelengkapan penerbitan: Nomor SK {nomorSk.trim() ? 'terisi ✓' : 'belum diisi'} · Tanggal SK {tanggalSk ? 'terisi ✓' : 'belum diisi'} · Nama Batch {namaBatch.trim() ? 'terisi ✓' : 'belum diisi'} · Pilihan {idsTerpilih.length} usulan.
           </p>
+          <div className="chip-row" role="tablist" aria-label="Sub tab Jenis Bantuan" style={{ marginTop: 12 }}>
+            {subTabList.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={subTabJenis === t.id}
+                className={'chip' + (subTabJenis === t.id ? ' aktif' : '')}
+                onClick={() => setSubTabJenis(t.id)}>
+                {t.label} ({t.jumlah})
+              </button>
+            ))}
+          </div>
           <div className="sk-form" style={{ marginTop: 4 }}>
             <div className="field" style={{ gridColumn: '1 / -1' }}>
               <label htmlFor="sk-cari">Cari Kandidat</label>
@@ -314,8 +326,8 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
                 placeholder="Nomor registrasi, nama pengusul, atau judul…" />
             </div>
           </div>
-          {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidat.length} kandidat sesuai pencarian.</p>}
-          {grupKandidat.length === 0 && <Kosong ringkas ikon="sk" judul="Tidak ada kandidat yang cocok" deskripsi="Tidak ada kandidat yang cocok dengan pencarian/kategori saat ini." />}
+          {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidatJenis.length} kandidat pada sub tab ini sesuai pencarian.</p>}
+          {grupKandidat.length === 0 && <Kosong ringkas ikon="sk" judul="Tidak ada kandidat yang cocok" deskripsi="Tidak ada kandidat yang cocok dengan pencarian/jenis bantuan saat ini." />}
 
           {grupKandidat.map((g) => (
             <GrupKandidatSk key={g.kategori.id} g={g} terpilih={terpilih} alihkan={alihkan}
