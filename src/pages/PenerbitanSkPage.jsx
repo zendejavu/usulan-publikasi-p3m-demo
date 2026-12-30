@@ -270,6 +270,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
       String(b.records[0]?.sk?.waktu || '').localeCompare(String(a.records[0]?.sk?.waktu || '')))
   }, [usulan])
   const [cariBatch, setCariBatch] = useState('')
+  const [urutBatch, setUrutBatch] = useState('terbaru')
   const [modalBatch, setModalBatch] = useState(null)
   const [prosesBatch, setProsesBatch] = useState(false)
   const batchTampil = cariBatch
@@ -277,7 +278,14 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         ...b.records.flatMap((u) => [u.nomor, u.nama, u.judul])]
         .some((v) => String(v || '').toLowerCase().includes(cariBatch.toLowerCase())))
     : batchList
-  const pgBatch = usePaginasi(batchTampil, { awal: 10, kunciReset: cariBatch })
+  const totalBatch = (b) => b.records.reduce((x, u) => x + (Number(u.sk?.nominal) || 0), 0)
+  const batchUrut = [...batchTampil].sort((a, b) => {
+    if (urutBatch === 'terlama') return String(a.tanggal || '').localeCompare(String(b.tanggal || ''))
+    if (urutBatch === 'total') return totalBatch(b) - totalBatch(a)
+    if (urutBatch === 'nama') return String(a.batch).localeCompare(String(b.batch), 'id')
+    return String(b.tanggal || '').localeCompare(String(a.tanggal || ''))
+  })
+  const pgBatch = usePaginasi(batchUrut, { awal: 10, kunciReset: cariBatch + '|' + urutBatch })
 
   const [terpilih, setTerpilih] = useState({})
   const [nominal, setNominal] = useState({})
@@ -473,15 +481,34 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
 
       {tabSk === 'batch' && (
       <section className="hub-seksi" aria-label="Batch SK Sudah Terbit">
+      <div className="sk-batch-ringkas" aria-label="Ringkasan batch SK">
+        <div className="kotak"><div className="angka">{batchList.length}</div><div className="label">Batch SK Terbit</div></div>
+        <div className="kotak"><div className="angka">{batchList.reduce((x, b) => x + b.records.length, 0)}</div><div className="label">Usulan Ber-SK</div></div>
+        <div className="kotak"><div className="angka">{formatRp(batchList.reduce((x, b) => x + totalBatch(b), 0))}</div><div className="label">Total Nilai Bantuan</div></div>
+        <div className="kotak"><div className="angka">{batchList.reduce((x, b) => x + b.records.filter((u) => u.keuangan).length, 0)}</div><div className="label">Sudah di Keuangan</div></div>
+      </div>
       <div className="sk-form" style={{ marginTop: 0 }}>
-        <div className="field" style={{ gridColumn: '1 / -1' }}>
+        <div className="field" style={{ gridColumn: 'span 2' }}>
           <label htmlFor="sk-cari-batch">Pencarian Batch SK</label>
           <input id="sk-cari-batch" type="search" value={cariBatch}
             onChange={(e) => setCariBatch(e.target.value)}
             placeholder="Nama batch, nomor SK, tanggal, nomor registrasi, nama pengusul, atau judul…" />
         </div>
+        <div className="field">
+          <label htmlFor="sk-urut-batch">Urutkan</label>
+          <select id="sk-urut-batch" value={urutBatch} onChange={(e) => setUrutBatch(e.target.value)}>
+            <option value="terbaru">Tanggal SK Terbaru</option>
+            <option value="terlama">Tanggal SK Terlama</option>
+            <option value="total">Total Nilai Terbesar</option>
+            <option value="nama">Nama Batch (A–Z)</option>
+          </select>
+        </div>
       </div>
-      {cariBatch && <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchList.length} batch sesuai pencarian.</p>}
+      {cariBatch && (
+        <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchList.length} batch sesuai pencarian.{' '}
+          <button type="button" className="btn sekunder kecil" onClick={() => setCariBatch('')}>Atur Ulang Pencarian</button>
+        </p>
+      )}
       {batchTampil.length === 0 ? (
         <Kosong ikon="sk"
           judul={batchList.length === 0 ? 'Belum ada batch SK' : 'Tidak ada batch yang cocok'}
@@ -490,30 +517,51 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
             : 'Tidak ada batch SK yang cocok dengan pencarian saat ini.'} />
       ) : (
         <>
-        {pgBatch.potong.map((b) => (
-          <div key={b.kunci} className="sk-batch-item">
-            <div>
-              <strong>{b.batch}</strong> — Nomor SK {b.nomor}
-              <div className="usulan-meta">
-                <span>Tanggal SK {b.tanggal ? formatTanggalId(b.tanggal) : '-'}</span>
-                <span>{b.records.length} usulan</span>
-                <span>Total {formatRp(b.records.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0))}</span>
+        {pgBatch.potong.map((b) => {
+          const jenisHitung = {}
+          for (const u of b.records) {
+            const j = JENIS_BANTUAN.find((x) => x.id === jenisBantuanDariUsulan(u))
+            const label = j ? j.label : 'Tidak Terklasifikasi'
+            jenisHitung[label] = (jenisHitung[label] || 0) + 1
+          }
+          const berkeuangan = b.records.filter((u) => u.keuangan).length
+          return (
+          <article key={b.kunci} className="sk-batch-kartu">
+            <div className="sk-batch-kepala">
+              <div>
+                <h3 className="sk-batch-judul">{b.batch}</h3>
+                <div className="sk-batch-nomor">Nomor SK Direktur: <strong>{b.nomor}</strong></div>
               </div>
+              <span className={'pa-pill ' + (berkeuangan === b.records.length ? 'pa-hijau' : berkeuangan > 0 ? 'pa-amber' : 'pa-abu')}>
+                {berkeuangan === b.records.length ? 'Semua Sudah di Keuangan' : berkeuangan > 0 ? berkeuangan + ' dari ' + b.records.length + ' di Keuangan' : 'Belum di Keuangan'}
+              </span>
             </div>
-            <div className="aksi-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <div className="sk-batch-meta">
+              <div><div className="label">Tanggal SK</div><div className="nilai">{b.tanggal ? formatTanggalId(b.tanggal) : '-'}</div></div>
+              <div><div className="label">Jumlah Usulan</div><div className="nilai">{b.records.length} usulan</div></div>
+              <div><div className="label">Total Nilai Bantuan</div><div className="nilai">{formatRp(totalBatch(b))}</div></div>
+            </div>
+            <div className="sk-batch-jenis">
+              {Object.entries(jenisHitung).map(([label, jml]) => (
+                <span key={label} className="pa-pill pa-abu">{label}: {jml}</span>
+              ))}
+            </div>
+            <div className="sk-batch-aksi">
               <button type="button" className="btn sekunder kecil"
                 onClick={() => setModalBatch({ mode: 'preview', batch: b })}>Preview</button>
               <button type="button" className="btn sekunder kecil"
                 onClick={() => setModalBatch({ mode: 'update', batch: b })}>Update</button>
-              <button type="button" className="btn sekunder kecil"
+              <button type="button" className="btn bahaya kecil"
                 onClick={() => setModalBatch({ mode: 'hapus', batch: b })}>Hapus</button>
+              <span style={{ flex: 1 }} />
               <button type="button" className="btn primer kecil"
                 onClick={() => cetakHtml(bangunHtmlRekap(b.records, b))}>
                 <Ikon nama="cetak" /> Cetak Rekap SK
               </button>
             </div>
-          </div>
-        ))}
+          </article>
+          )
+        })}
           <Paginasi pg={pgBatch} satuan="batch" />
         </>
       )}
