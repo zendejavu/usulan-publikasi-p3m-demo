@@ -6,6 +6,7 @@ import Paginasi from '../components/Paginasi.jsx'
 import Kosong from '../components/Kosong.jsx'
 import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastGagal } from '../utils/toast.js'
+import FilterUsulan, { saringUsulan } from '../components/FilterUsulan.jsx'
 
 // Halaman Ketua P3M: persetujuan akhir atas usulan yang sudah
 // dinyatakan Diterima oleh Tim Publikasi Ilmiah. Usulan yang disetujui Ketua
@@ -44,13 +45,24 @@ function BarisPersetujuan({ u, onSetujui, onTolak, onDetail }) {
 }
 
 export default function PersetujuanPage({ usulan, onSetujui, onTolak, onDetail }) {
-  const pg = usePaginasi(usulan, { awal: 5 })
+  const [cari, setCari] = useState('')
+  const [tahun, setTahun] = useState('semua')
+  const [jenis, setJenis] = useState('semua')
+  const tampil = saringUsulan(usulan, { cari, tahun, jenis })
+  const pg = usePaginasi(tampil, { awal: 5, kunciReset: cari + '|' + tahun + '|' + jenis })
   return (
     <div className="card">
       <h1>Persetujuan Usulan</h1>
       <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Tim Publikasi Ilmiah dan menunggu persetujuan akhir Ketua P3M.</p>
-      {usulan.length === 0 ? (
-        <Kosong ikon="setuju" judul="Belum ada yang menunggu persetujuan" deskripsi="Usulan berstatus Diterima dari Tim Publikasi Ilmiah akan muncul di sini untuk disetujui." />
+      <FilterUsulan daftar={usulan} cari={cari} setCari={setCari}
+        tahun={tahun} setTahun={setTahun} jenis={jenis} setJenis={setJenis}
+        jumlahTampil={tampil.length} />
+      {tampil.length === 0 ? (
+        <Kosong ikon="setuju"
+          judul={usulan.length === 0 ? 'Belum ada yang menunggu persetujuan' : 'Tidak ada usulan yang cocok dengan pencarian/filter'}
+          deskripsi={usulan.length === 0
+            ? 'Usulan berstatus Diterima dari Tim Publikasi Ilmiah akan muncul di sini untuk disetujui.'
+            : 'Coba ubah kata pencarian, tahun, atau jenis bantuan yang dipilih.'} />
       ) : (
         <>
           {pg.potong.map((u) => <BarisPersetujuan key={u.id} u={u} onSetujui={onSetujui} onTolak={onTolak} onDetail={onDetail} />)}
