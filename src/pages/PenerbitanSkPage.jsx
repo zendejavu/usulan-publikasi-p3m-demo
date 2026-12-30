@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { KATEGORI } from '../data/skema.js'
 import { formatTanggalId } from '../utils/format.js'
-import { terbitkanSk } from '../services/usulanService.js'
+import { terbitkanSk, updateSkBatch, hapusSkBatch } from '../services/usulanService.js'
 import { estimasiNominal, formatRp } from './AdminUsulanPage.jsx'
 import { toastSukses, toastGagal } from '../utils/toast.js'
 import { usePaginasi } from '../utils/paginasi.js'
@@ -168,6 +168,91 @@ function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNo
   )
 }
 
+
+// Modal Preview/Update/Hapus satu batch SK Direktur.
+function ModalBatchSk({ mode, batch, onTutup, onSimpanUpdate, onKonfirmasiHapus, proses }) {
+  const [nomor, setNomor] = useState(batch.nomor === '-' ? '' : batch.nomor)
+  const [tanggal, setTanggal] = useState(batch.tanggal || '')
+  const [namaBatch, setNamaBatch] = useState(batch.batch === '-' ? '' : batch.batch)
+  const [nominalMap, setNominalMap] = useState(() =>
+    Object.fromEntries(batch.records.map((u) => [u.id, Number(u.sk?.nominal) || 0])))
+  const total = batch.records.reduce((s, u) => s + (mode === 'update' ? (Number(nominalMap[u.id]) || 0) : (Number(u.sk?.nominal) || 0)), 0)
+  const berkeuangan = batch.records.filter((u) => u.keuangan).length
+  const judul = mode === 'preview' ? 'Preview SK Direktur' : mode === 'update' ? 'Update SK Direktur' : 'Hapus SK Direktur'
+  return (
+    <div className="modal-latar" onClick={proses ? undefined : onTutup}>
+      <div className="modal-kategori modal-agenda" role="dialog" aria-modal="true" aria-label={judul}
+        onClick={(e) => e.stopPropagation()}>
+        <div className="modal-kategori-head">
+          <div style={{ flex: 1 }}>
+            <h2 className="filter-jenis-judul">{judul}</h2>
+            <p className="petunjuk">{batch.batch} — Nomor SK {batch.nomor} · {batch.records.length} usulan · Total {formatRp(total)}</p>
+          </div>
+          <button type="button" className="modal-x" onClick={onTutup} aria-label="Tutup" autoFocus disabled={proses}>×</button>
+        </div>
+        {mode === 'update' && (
+          <div className="sk-form" style={{ marginTop: 0 }}>
+            <div className="field"><label htmlFor="upd-sk-nomor">Nomor SK Direktur</label>
+              <input id="upd-sk-nomor" type="text" value={nomor} onChange={(e) => setNomor(e.target.value)} /></div>
+            <div className="field"><label htmlFor="upd-sk-tanggal">Tanggal SK</label>
+              <input id="upd-sk-tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /></div>
+            <div className="field"><label htmlFor="upd-sk-batch">Nama Batch Usulan</label>
+              <input id="upd-sk-batch" type="text" value={namaBatch} onChange={(e) => setNamaBatch(e.target.value)} /></div>
+          </div>
+        )}
+        {mode === 'hapus' && (
+          <p className="petunjuk" style={{ marginTop: 0 }}>
+            Tanda SK pada {batch.records.length} usulan batch ini akan dihapus dan usulannya kembali ke tab
+            Siap Terbit SK. Riwayat penghapusan tetap tercatat pada tiap usulan.
+            {berkeuangan > 0 && <><br /><strong>{berkeuangan} usulan sudah ditandai Sudah di Keuangan</strong> — penghapusan akan ditolak sampai tanda keuangannya dibatalkan.</>}
+          </p>
+        )}
+        <div className="tabel-wrap" style={{ maxHeight: 320, overflowY: 'auto' }}>
+          <table className="tabel tabel-kartu">
+            <thead><tr><th>No. Registrasi</th><th>Judul</th><th>Nama Pengusul</th><th>Nominal Bantuan (Rp)</th></tr></thead>
+            <tbody>
+              {batch.records.map((u) => (
+                <tr key={u.id}>
+                  <td data-label="No. Registrasi">{u.nomor}</td>
+                  <td data-label="Judul"><strong>{u.judul}</strong>
+                    {keterangan(u) && <div className="usulan-meta"><span>{keterangan(u)}</span></div>}</td>
+                  <td data-label="Nama Pengusul">{u.nama}</td>
+                  <td data-label="Nominal (Rp)">
+                    {mode === 'update'
+                      ? <InputRupiah className="sk-nominal" value={nominalMap[u.id]}
+                          onChange={(n) => setNominalMap((s) => ({ ...s, [u.id]: n }))}
+                          ariaLabel={'Nominal bantuan ' + u.judul} />
+                      : formatRp(Number(u.sk?.nominal) || 0)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="aksi-row" style={{ marginTop: 14, gap: 10, flexWrap: 'wrap' }}>
+          {mode === 'preview' && (
+            <button type="button" className="btn primer kecil" onClick={() => cetakHtml(bangunHtmlRekap(batch.records, batch))}>
+              <Ikon nama="cetak" /> Cetak Rekap SK
+            </button>
+          )}
+          {mode === 'update' && (
+            <button type="button" className="btn primer kecil" disabled={proses}
+              onClick={() => onSimpanUpdate({ nomor: nomor.trim(), tanggal, batch: namaBatch.trim(), nominal: nominalMap })}>
+              {proses ? 'Menyimpan…' : 'Simpan Update SK'}
+            </button>
+          )}
+          {mode === 'hapus' && (
+            <button type="button" className="btn primer kecil" disabled={proses} onClick={onKonfirmasiHapus}>
+              {proses ? 'Menghapus…' : 'Ya, Hapus SK Batch Ini'}
+            </button>
+          )}
+          <button type="button" className="btn sekunder kecil" onClick={onTutup} disabled={proses}>Tutup</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function PenerbitanSkPage({ usulan, user, onSegar }) {
   const kandidat = useMemo(
     () => usulan.filter((u) => u.status === 'diterima' && u.disetujuiKetua && !u.sk),
@@ -184,7 +269,15 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     return [...peta.values()].sort((a, b) =>
       String(b.records[0]?.sk?.waktu || '').localeCompare(String(a.records[0]?.sk?.waktu || '')))
   }, [usulan])
-  const pgBatch = usePaginasi(batchList, { awal: 10 })
+  const [cariBatch, setCariBatch] = useState('')
+  const [modalBatch, setModalBatch] = useState(null)
+  const [prosesBatch, setProsesBatch] = useState(false)
+  const batchTampil = cariBatch
+    ? batchList.filter((b) => [b.batch, b.nomor, b.tanggal,
+        ...b.records.flatMap((u) => [u.nomor, u.nama, u.judul])]
+        .some((v) => String(v || '').toLowerCase().includes(cariBatch.toLowerCase())))
+    : batchList
+  const pgBatch = usePaginasi(batchTampil, { awal: 10, kunciReset: cariBatch })
 
   const [terpilih, setTerpilih] = useState({})
   const [nominal, setNominal] = useState({})
@@ -261,6 +354,28 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     const records = kandidat.filter((u) => terpilih[u.id])
       .map((u) => ({ ...u, sk: { nominal: nominalAngka(u) } }))
     cetakHtml(bangunHtmlRekap(records, { nomor: nomorSk.trim(), tanggal: tanggalSk, batch: namaBatch.trim() }))
+  }
+
+  async function simpanUpdateBatch(info) {
+    if (!info.nomor || !info.tanggal || !info.batch) {
+      toastGagal('Nomor SK, tanggal SK, dan nama batch wajib diisi.'); return
+    }
+    setProsesBatch(true)
+    try {
+      const n = await updateSkBatch(modalBatch.batch.records.map((u) => u.id), info, user?.nama || 'Tim Publikasi Ilmiah')
+      toastSukses(n + ' usulan pada batch SK berhasil diperbarui.')
+      setModalBatch(null); onSegar && onSegar()
+    } catch (e) { toastGagal(e?.message || 'Gagal memperbarui SK.') }
+    setProsesBatch(false)
+  }
+  async function konfirmasiHapusBatch() {
+    setProsesBatch(true)
+    try {
+      const n = await hapusSkBatch(modalBatch.batch.records.map((u) => u.id), user?.nama || 'Tim Publikasi Ilmiah')
+      toastSukses('Tanda SK dihapus dari ' + n + ' usulan; usulan kembali ke tab Siap Terbit SK.')
+      setModalBatch(null); onSegar && onSegar()
+    } catch (e) { toastGagal(e?.message || 'Gagal menghapus SK.') }
+    setProsesBatch(false)
   }
 
   return (
@@ -358,8 +473,21 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
 
       {tabSk === 'batch' && (
       <section className="hub-seksi" aria-label="Batch SK Sudah Terbit">
-      {batchList.length === 0 ? (
-        <Kosong ikon="sk" judul="Belum ada batch SK" deskripsi="Batch SK yang diterbitkan akan tampil di sini beserta rekapnya." />
+      <div className="sk-form" style={{ marginTop: 0 }}>
+        <div className="field" style={{ gridColumn: '1 / -1' }}>
+          <label htmlFor="sk-cari-batch">Pencarian Batch SK</label>
+          <input id="sk-cari-batch" type="search" value={cariBatch}
+            onChange={(e) => setCariBatch(e.target.value)}
+            placeholder="Nama batch, nomor SK, tanggal, nomor registrasi, nama pengusul, atau judul…" />
+        </div>
+      </div>
+      {cariBatch && <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchList.length} batch sesuai pencarian.</p>}
+      {batchTampil.length === 0 ? (
+        <Kosong ikon="sk"
+          judul={batchList.length === 0 ? 'Belum ada batch SK' : 'Tidak ada batch yang cocok'}
+          deskripsi={batchList.length === 0
+            ? 'Batch SK yang diterbitkan akan tampil di sini beserta rekapnya.'
+            : 'Tidak ada batch SK yang cocok dengan pencarian saat ini.'} />
       ) : (
         <>
         {pgBatch.potong.map((b) => (
@@ -372,16 +500,31 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
                 <span>Total {formatRp(b.records.reduce((s, u) => s + (Number(u.sk?.nominal) || 0), 0))}</span>
               </div>
             </div>
-            <button type="button" className="btn primer kecil"
-              onClick={() => cetakHtml(bangunHtmlRekap(b.records, b))}>
-              <Ikon nama="cetak" /> Cetak Rekap SK
-            </button>
+            <div className="aksi-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="btn sekunder kecil"
+                onClick={() => setModalBatch({ mode: 'preview', batch: b })}>Preview</button>
+              <button type="button" className="btn sekunder kecil"
+                onClick={() => setModalBatch({ mode: 'update', batch: b })}>Update</button>
+              <button type="button" className="btn sekunder kecil"
+                onClick={() => setModalBatch({ mode: 'hapus', batch: b })}>Hapus</button>
+              <button type="button" className="btn primer kecil"
+                onClick={() => cetakHtml(bangunHtmlRekap(b.records, b))}>
+                <Ikon nama="cetak" /> Cetak Rekap SK
+              </button>
+            </div>
           </div>
         ))}
           <Paginasi pg={pgBatch} satuan="batch" />
         </>
       )}
       </section>
+      )}
+      {modalBatch && (
+        <ModalBatchSk mode={modalBatch.mode} batch={modalBatch.batch}
+          onTutup={() => setModalBatch(null)}
+          onSimpanUpdate={simpanUpdateBatch}
+          onKonfirmasiHapus={konfirmasiHapusBatch}
+          proses={prosesBatch} />
       )}
     </div>
   )

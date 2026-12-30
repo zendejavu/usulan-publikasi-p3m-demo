@@ -549,3 +549,29 @@ export async function simpanIku6(id, iku6, oleh) {
   tulisSemua(records)
   return rec
 }
+
+export function updateSkBatch(ids, info, oleh) {
+  const records = bacaSemua(); let n = 0
+  for (const rec of records) {
+    if (!ids.includes(rec.id) || !rec.sk) continue
+    const nom = Number(info.nominal?.[rec.id]) || 0
+    rec.sk = { ...rec.sk, nomor: info.nomor || rec.sk.nomor, tanggal: info.tanggal || rec.sk.tanggal, batch: info.batch || rec.sk.batch, nominal: nom > 0 ? nom : rec.sk.nominal }
+    rec.diubah = new Date().toISOString()
+    tambahRiwayat(rec, 'koreksi-data', oleh || 'Tim Publikasi Ilmiah', 'Data SK Direktur diperbarui: ' + rec.sk.nomor + ' (' + rec.sk.batch + ').')
+    rec.version = (rec.version || 1) + 1; cerminkanUsulan(rec); n++
+  }
+  tulisSemua(records); return n
+}
+
+export function hapusSkBatch(ids, oleh) {
+  const records = bacaSemua()
+  const target = records.filter((r) => ids.includes(r.id) && r.sk)
+  if (target.some((r) => r.keuangan)) throw new Error('Ada usulan batch ini yang sudah ditandai Sudah di Keuangan; batalkan tanda keuangan terlebih dahulu.')
+  let n = 0
+  for (const rec of target) {
+    tambahRiwayat(rec, 'koreksi-data', oleh || 'Tim Publikasi Ilmiah', 'Tanda SK Direktur dihapus: ' + (rec.sk.nomor || '-') + ' (' + (rec.sk.batch || '-') + '). Usulan kembali siap terbit SK.')
+    delete rec.sk; rec.diubah = new Date().toISOString()
+    rec.version = (rec.version || 1) + 1; cerminkanUsulan(rec); n++
+  }
+  tulisSemua(records); return n
+}
