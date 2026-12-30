@@ -246,7 +246,7 @@ export default function App() {
                 onPeriksa={(id) => { setAsalPeriksa('verifikasi'); setPeriksaId(id) }}
                 onUbahStatus={(id, s, c) => { ubahStatusUsulan(id, s, c, user.nama); segar(); toastSukses('Hasil verifikasi berhasil disimpan.') }} />
             ) : halaman === 'persetujuan' ? (
-              <PersetujuanPage usulan={daftar.filter((u) => u.status === 'diterima')}
+              <PersetujuanPage usulan={daftar.filter((u) => u.status !== 'draft')}
                 onDetail={(u) => setDetailId(u.id)}
                 onSetujui={(id) => { setujuiUsulanKetua(id, user.nama); segar(); toastSukses('Usulan disetujui Ketua P3M.') }}
                 onTolak={(id, c) => { tolakUsulanKetua(id, c, user.nama); segar(); toastSukses('Usulan ditolak Ketua P3M dan dikembalikan dengan catatan.') }} />

@@ -25,7 +25,7 @@ function BarisPersetujuan({ u, onSetujui, onTolak, onDetail }) {
         {est ? <span>Estimasi bantuan {formatRp(est)}</span> : null}
       </div>
       <StatusBadge status={u.status} disetujuiKetua={u.disetujuiKetua} tanggalKetua={u.tanggalKetua} />
-      {!u.disetujuiKetua && (
+      {u.status === 'diterima' && !u.disetujuiKetua && (
         <div className="verif-kontrol" style={{ marginTop: 10 }}>
           <button type="button" className="btn sekunder kecil" onClick={() => onDetail && onDetail(u)}>Lihat Detail</button>
           <button type="button" className="btn primer kecil" onClick={() => onSetujui(u.id)}>Setujui</button>
@@ -40,28 +40,67 @@ function BarisPersetujuan({ u, onSetujui, onTolak, onDetail }) {
           Disetujui Ketua P3M pada {formatTanggalId(u.tanggalKetua)} - siap diproses ke penerbitan SK Direktur.
         </p>
       )}
+      {u.status === 'ditolak' && (
+        <p className="petunjuk" style={{ marginTop: 8 }}>
+          Ditolak Ketua P3M{u.catatan ? ' — ' + u.catatan : '.'}
+        </p>
+      )}
     </div>
   )
 }
 
+// Tab status persetujuan Ketua, sejajar tab status Antrean Verifikasi.
+// Lingkup halaman: usulan Diterima Tim Publikasi (menunggu/disetujui
+// Ketua) dan usulan yang ditolak Ketua P3M (riwayat penolakan oleh
+// Ketua), bukan penolakan pada tahap verifikasi.
+const TAB_PERSETUJUAN = [
+  { id: 'semua', label: 'Semua' },
+  { id: 'menunggu', label: 'Menunggu Persetujuan' },
+  { id: 'disetujui', label: 'Usulan Disetujui' },
+  { id: 'ditolak', label: 'Usulan Ditolak' },
+]
+function ditolakKetua(u) {
+  if (u.status !== 'ditolak') return false
+  const riwayat = Array.isArray(u.riwayat) ? u.riwayat : []
+  const terakhir = [...riwayat].reverse().find((r) => r.status === 'ditolak')
+  const oleh = String(terakhir?.oleh || '')
+  return /ketua|amiril/i.test(oleh) || /ketua p3m/i.test(String(u.catatan || ''))
+}
+function kelompokPersetujuan(u) {
+  if (u.status === 'diterima' && u.disetujuiKetua) return 'disetujui'
+  if (u.status === 'diterima') return 'menunggu'
+  if (ditolakKetua(u)) return 'ditolak'
+  return null
+}
+
 export default function PersetujuanPage({ usulan, onSetujui, onTolak, onDetail }) {
+  const [tab, setTab] = useState('menunggu')
   const [cari, setCari] = useState('')
   const [tahun, setTahun] = useState('semua')
   const [jenis, setJenis] = useState('semua')
-  const tampil = saringUsulan(usulan, { cari, tahun, jenis })
-  const pg = usePaginasi(tampil, { awal: 5, kunciReset: cari + '|' + tahun + '|' + jenis })
+  const lingkup = usulan.filter((u) => kelompokPersetujuan(u) !== null)
+  const usulanTab = tab === 'semua' ? lingkup : lingkup.filter((u) => kelompokPersetujuan(u) === tab)
+  const tampil = saringUsulan(usulanTab, { cari, tahun, jenis })
+  const pg = usePaginasi(tampil, { awal: 5, kunciReset: tab + '|' + cari + '|' + tahun + '|' + jenis })
   return (
     <div className="card">
       <h1>Persetujuan Usulan</h1>
-      <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Tim Publikasi Ilmiah dan menunggu persetujuan akhir Ketua P3M.</p>
-      <FilterUsulan daftar={usulan} cari={cari} setCari={setCari}
+      <p className="lead">Usulan berikut telah dinyatakan <strong>Diterima</strong> oleh Tim Publikasi Ilmiah dan menunggu persetujuan akhir Ketua P3M. Tab lain menampilkan usulan yang sudah disetujui atau ditolak Ketua P3M.</p>
+      <div className="chip-row">
+        {TAB_PERSETUJUAN.map((t) => (
+          <button key={t.id} type="button" className={'chip' + (tab === t.id ? ' aktif' : '')} onClick={() => setTab(t.id)}>
+            {t.label} ({t.id === 'semua' ? lingkup.length : lingkup.filter((u) => kelompokPersetujuan(u) === t.id).length})
+          </button>
+        ))}
+      </div>
+      <FilterUsulan daftar={usulanTab} cari={cari} setCari={setCari}
         tahun={tahun} setTahun={setTahun} jenis={jenis} setJenis={setJenis}
         jumlahTampil={tampil.length} />
       {tampil.length === 0 ? (
         <Kosong ikon="setuju"
-          judul={usulan.length === 0 ? 'Belum ada yang menunggu persetujuan' : 'Tidak ada usulan yang cocok dengan pencarian/filter'}
-          deskripsi={usulan.length === 0
-            ? 'Usulan berstatus Diterima dari Tim Publikasi Ilmiah akan muncul di sini untuk disetujui.'
+          judul={usulanTab.length === 0 ? 'Tidak ada usulan pada tab ini' : 'Tidak ada usulan yang cocok dengan pencarian/filter'}
+          deskripsi={usulanTab.length === 0
+            ? 'Usulan berstatus Diterima dari Tim Publikasi Ilmiah akan muncul di sini untuk disetujui Ketua P3M.'
             : 'Coba ubah kata pencarian, tahun, atau jenis bantuan yang dipilih.'} />
       ) : (
         <>
