@@ -1351,3 +1351,33 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
 .btn.bahaya{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
 .btn.bahaya:hover{background:#FEE2E2}
 @media(max-width:560px){.sk-batch-aksi .btn{flex:1 1 40%;justify-content:center}}
+
+/* Modal Preview/Update/Hapus Batch SK: desktop, tablet, smartphone */
+.modal-sk{width:min(920px,100%)}
+.modal-sk-bahaya{border-top:4px solid #DC2626}
+.modal-sk-ringkas{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:0 0 14px}
+.modal-sk-ringkas .angka{font-size:15.5px}
+.modal-sk-form{margin:0 0 14px}
+.modal-sk-peringatan{display:flex;flex-direction:column;gap:4px;border:1px solid #FECACA;background:#FEF2F2;color:#7F1D1D;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-bottom:14px}
+.modal-sk-tabel{max-height:46vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px}
+.modal-sk-tabel table{margin:0}
+.modal-sk-kaki{align-items:center}
+.modal-sk-aksi{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn.bahaya-kuat{background:#DC2626;border:1px solid #DC2626;color:#fff}
+.btn.bahaya-kuat:hover{background:#B91C1C}
+@media(max-width:900px){
+  .modal-sk{width:min(760px,100%)}
+  .modal-sk-ringkas{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .modal-sk-tabel{max-height:42vh}
+}
+@media(max-width:560px){
+  .modal-latar{align-items:flex-end;padding:0}
+  .modal-sk{width:100%;max-height:94dvh;border-radius:16px 16px 0 0}
+  .modal-sk-ringkas{grid-template-columns:1fr 1fr}
+  .modal-sk-form{grid-template-columns:1fr}
+  .modal-sk-tabel{max-height:none;overflow:visible;border:0}
+  .modal-sk-kaki{flex-direction:column;align-items:stretch}
+  .modal-sk-kaki .petunjuk{text-align:center}
+  .modal-sk-aksi{flex-direction:column-reverse}
+  .modal-sk-aksi .btn{width:100%;justify-content:center;min-height:44px}
+}

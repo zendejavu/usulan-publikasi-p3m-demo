@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { KATEGORI } from '../data/skema.js'
 import { formatTanggalId } from '../utils/format.js'
 import { terbitkanSk, updateSkBatch, hapusSkBatch } from '../services/usulanService.js'
@@ -169,7 +169,8 @@ function GrupKandidatSk({ g, terpilih, alihkan, alihkanGrup, nilaiNominal, setNo
 }
 
 
-// Modal Preview/Update/Hapus satu batch SK Direktur.
+// Modal Preview/Update/Hapus satu batch SK Direktur: kepala tetap,
+// isi bergulir, kaki aksi tetap terlihat di semua ukuran layar.
 function ModalBatchSk({ mode, batch, onTutup, onSimpanUpdate, onKonfirmasiHapus, proses }) {
   const [nomor, setNomor] = useState(batch.nomor === '-' ? '' : batch.nomor)
   const [tanggal, setTanggal] = useState(batch.tanggal || '')
@@ -179,74 +180,104 @@ function ModalBatchSk({ mode, batch, onTutup, onSimpanUpdate, onKonfirmasiHapus,
   const total = batch.records.reduce((s, u) => s + (mode === 'update' ? (Number(nominalMap[u.id]) || 0) : (Number(u.sk?.nominal) || 0)), 0)
   const berkeuangan = batch.records.filter((u) => u.keuangan).length
   const judul = mode === 'preview' ? 'Preview SK Direktur' : mode === 'update' ? 'Update SK Direktur' : 'Hapus SK Direktur'
+  const subjudul = mode === 'preview'
+    ? 'Pratinjau isi batch sebelum dicetak sebagai rekap lampiran SK.'
+    : mode === 'update'
+      ? 'Ubah nomor, tanggal, nama batch, dan nominal. Perubahan tercatat di riwayat tiap usulan.'
+      : 'Periksa isi batch sebelum tanda SK dihapus dari seluruh usulannya.'
+  useEffect(() => {
+    function onKey(e) { if (e.key === 'Escape' && !proses) onTutup() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onTutup, proses])
   return (
     <div className="modal-latar" onClick={proses ? undefined : onTutup}>
-      <div className="modal-kategori modal-agenda" role="dialog" aria-modal="true" aria-label={judul}
-        onClick={(e) => e.stopPropagation()}>
+      <div className={'modal-kategori modal-sk' + (mode === 'hapus' ? ' modal-sk-bahaya' : '')}
+        role="dialog" aria-modal="true" aria-label={judul} onClick={(e) => e.stopPropagation()}>
         <div className="modal-kategori-head">
-          <div style={{ flex: 1 }}>
-            <h2 className="filter-jenis-judul">{judul}</h2>
-            <p className="petunjuk">{batch.batch} — Nomor SK {batch.nomor} · {batch.records.length} usulan · Total {formatRp(total)}</p>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h2>{judul}</h2>
+            <p className="petunjuk">{subjudul}</p>
           </div>
           <button type="button" className="modal-x" onClick={onTutup} aria-label="Tutup" autoFocus disabled={proses}>×</button>
         </div>
-        {mode === 'update' && (
-          <div className="sk-form" style={{ marginTop: 0 }}>
-            <div className="field"><label htmlFor="upd-sk-nomor">Nomor SK Direktur</label>
-              <input id="upd-sk-nomor" type="text" value={nomor} onChange={(e) => setNomor(e.target.value)} /></div>
-            <div className="field"><label htmlFor="upd-sk-tanggal">Tanggal SK</label>
-              <input id="upd-sk-tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /></div>
-            <div className="field"><label htmlFor="upd-sk-batch">Nama Batch Usulan</label>
-              <input id="upd-sk-batch" type="text" value={namaBatch} onChange={(e) => setNamaBatch(e.target.value)} /></div>
+        <div className="modal-kategori-isi">
+          <div className="sk-batch-ringkas modal-sk-ringkas" aria-label="Ringkasan batch SK">
+            <div className="kotak"><div className="angka">{batch.batch}</div><div className="label">Nama Batch</div></div>
+            <div className="kotak"><div className="angka">{batch.nomor}</div><div className="label">Nomor SK Direktur</div></div>
+            <div className="kotak"><div className="angka">{batch.tanggal ? formatTanggalId(batch.tanggal) : '-'}</div><div className="label">Tanggal SK</div></div>
+            <div className="kotak"><div className="angka">{batch.records.length} usulan</div><div className="label">Isi Batch</div></div>
+            <div className="kotak"><div className="angka">{formatRp(total)}</div><div className="label">Total Nilai Bantuan</div></div>
           </div>
-        )}
-        {mode === 'hapus' && (
-          <p className="petunjuk" style={{ marginTop: 0 }}>
-            Tanda SK pada {batch.records.length} usulan batch ini akan dihapus dan usulannya kembali ke tab
-            Siap Terbit SK. Riwayat penghapusan tetap tercatat pada tiap usulan.
-            {berkeuangan > 0 && <><br /><strong>{berkeuangan} usulan sudah ditandai Sudah di Keuangan</strong> — penghapusan akan ditolak sampai tanda keuangannya dibatalkan.</>}
-          </p>
-        )}
-        <div className="tabel-wrap" style={{ maxHeight: 320, overflowY: 'auto' }}>
-          <table className="tabel tabel-kartu">
-            <thead><tr><th>No. Registrasi</th><th>Judul</th><th>Nama Pengusul</th><th>Nominal Bantuan (Rp)</th></tr></thead>
-            <tbody>
-              {batch.records.map((u) => (
-                <tr key={u.id}>
-                  <td data-label="No. Registrasi">{u.nomor}</td>
-                  <td data-label="Judul"><strong>{u.judul}</strong>
-                    {keterangan(u) && <div className="usulan-meta"><span>{keterangan(u)}</span></div>}</td>
-                  <td data-label="Nama Pengusul">{u.nama}</td>
-                  <td data-label="Nominal (Rp)">
-                    {mode === 'update'
-                      ? <InputRupiah className="sk-nominal" value={nominalMap[u.id]}
-                          onChange={(n) => setNominalMap((s) => ({ ...s, [u.id]: n }))}
-                          ariaLabel={'Nominal bantuan ' + u.judul} />
-                      : formatRp(Number(u.sk?.nominal) || 0)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="aksi-row" style={{ marginTop: 14, gap: 10, flexWrap: 'wrap' }}>
-          {mode === 'preview' && (
-            <button type="button" className="btn primer kecil" onClick={() => cetakHtml(bangunHtmlRekap(batch.records, batch))}>
-              <Ikon nama="cetak" /> Cetak Rekap SK
-            </button>
-          )}
           {mode === 'update' && (
-            <button type="button" className="btn primer kecil" disabled={proses}
-              onClick={() => onSimpanUpdate({ nomor: nomor.trim(), tanggal, batch: namaBatch.trim(), nominal: nominalMap })}>
-              {proses ? 'Menyimpan…' : 'Simpan Update SK'}
-            </button>
+            <div className="sk-form modal-sk-form">
+              <div className="field"><label htmlFor="upd-sk-nomor">Nomor SK Direktur</label>
+                <input id="upd-sk-nomor" type="text" value={nomor} onChange={(e) => setNomor(e.target.value)} /></div>
+              <div className="field"><label htmlFor="upd-sk-tanggal">Tanggal SK</label>
+                <input id="upd-sk-tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /></div>
+              <div className="field"><label htmlFor="upd-sk-batch">Nama Batch Usulan</label>
+                <input id="upd-sk-batch" type="text" value={namaBatch} onChange={(e) => setNamaBatch(e.target.value)} /></div>
+            </div>
           )}
           {mode === 'hapus' && (
-            <button type="button" className="btn primer kecil" disabled={proses} onClick={onKonfirmasiHapus}>
-              {proses ? 'Menghapus…' : 'Ya, Hapus SK Batch Ini'}
-            </button>
+            <div className="modal-sk-peringatan" role="alert">
+              <strong>Tindakan ini mengembalikan {batch.records.length} usulan ke tab Siap Terbit SK.</strong>
+              <span>Tanda SK dihapus dari seluruh usulan batch ini; riwayat penghapusan tetap tercatat pada tiap usulan.</span>
+              {berkeuangan > 0 && (
+                <span><strong>{berkeuangan} usulan sudah ditandai Sudah di Keuangan</strong> — penghapusan akan ditolak sampai tanda keuangannya dibatalkan di menu Proses Keuangan.</span>
+              )}
+            </div>
           )}
-          <button type="button" className="btn sekunder kecil" onClick={onTutup} disabled={proses}>Tutup</button>
+          <div className="tabel-wrap modal-sk-tabel">
+            <table className="tabel tabel-kartu">
+              <thead><tr><th>No. Registrasi</th><th>Judul</th><th>Nama Pengusul</th><th>Nominal Bantuan (Rp)</th></tr></thead>
+              <tbody>
+                {batch.records.map((u) => (
+                  <tr key={u.id}>
+                    <td data-label="No. Registrasi">{u.nomor}</td>
+                    <td data-label="Judul"><strong>{u.judul}</strong>
+                      {keterangan(u) && <div className="usulan-meta"><span>{keterangan(u)}</span></div>}</td>
+                    <td data-label="Nama Pengusul">{u.nama}</td>
+                    <td data-label="Nominal (Rp)">
+                      {mode === 'update'
+                        ? <InputRupiah className="sk-nominal" value={nominalMap[u.id]}
+                            onChange={(n) => setNominalMap((s) => ({ ...s, [u.id]: n }))}
+                            ariaLabel={'Nominal bantuan ' + u.judul} />
+                        : formatRp(Number(u.sk?.nominal) || 0)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan="3" style={{ textAlign: 'right' }}><strong>Total Nilai Bantuan</strong></td>
+                  <td data-label="Total"><strong>{formatRp(total)}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <div className="modal-kategori-kaki modal-sk-kaki">
+          <span className="petunjuk">{batch.records.length} usulan · Total {formatRp(total)}</span>
+          <div className="modal-sk-aksi">
+            <button type="button" className="btn sekunder kecil" onClick={onTutup} disabled={proses}>Tutup</button>
+            {mode === 'preview' && (
+              <button type="button" className="btn primer kecil" onClick={() => cetakHtml(bangunHtmlRekap(batch.records, batch))}>
+                <Ikon nama="cetak" /> Cetak Rekap SK
+              </button>
+            )}
+            {mode === 'update' && (
+              <button type="button" className="btn primer kecil" disabled={proses}
+                onClick={() => onSimpanUpdate({ nomor: nomor.trim(), tanggal, batch: namaBatch.trim(), nominal: nominalMap })}>
+                {proses ? 'Menyimpan…' : 'Simpan Update SK'}
+              </button>
+            )}
+            {mode === 'hapus' && (
+              <button type="button" className="btn bahaya-kuat kecil" disabled={proses} onClick={onKonfirmasiHapus}>
+                {proses ? 'Menghapus…' : 'Ya, Hapus SK Batch Ini'}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
