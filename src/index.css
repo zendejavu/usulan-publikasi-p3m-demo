@@ -1381,3 +1381,13 @@ a.tombol-ikon { display: inline-flex; align-items: center; justify-content: cent
   .modal-sk-aksi{flex-direction:column-reverse}
   .modal-sk-aksi .btn{width:100%;justify-content:center;min-height:44px}
 }
+
+/* Perbaikan kaki modal SK: isi mengisi ruang, kaki ringkas menempel bawah */
+.modal-sk .modal-kategori-isi{flex:1 1 auto;min-height:0}
+.modal-sk-kaki{flex:0 0 auto}
+.modal-sk-kaki .petunjuk{flex:0 1 auto}
+@media(max-width:560px){
+  .modal-sk-kaki{gap:8px;padding-top:10px;padding-bottom:12px}
+  .modal-sk-kaki .petunjuk{flex:none;font-size:13px}
+  .modal-sk-aksi{gap:8px}
+}
