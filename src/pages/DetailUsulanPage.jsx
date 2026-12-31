@@ -9,6 +9,7 @@ import { ambilBerkas } from '../utils/berkasCache.js'
 import { ambilBerkasRecord, daftarFieldTersimpan } from '../utils/berkasStore.js'
 import { adalahTautanBukti, urlPratinjauDrive } from '../utils/buktiDukung.js'
 import TombolIkon from '../components/TombolIkon.jsx'
+import ModalPratinjauBukti from '../components/ModalPratinjauBukti.jsx'
 
 // Halaman Detail Usulan (hanya-baca) — dibuka dari menu Usulan Saya
 // untuk SEMUA status, termasuk "Menunggu Verifikasi" yang tidak dapat
@@ -191,7 +192,7 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit, peran }) {
       <div className="fu-seksi">
         <h3 className="fu-seksi-judul"><span className="fu-seksi-no">4</span> Bukti Dukung ({infoKategori?.label || 'Kategori'})</h3>
         <p className="petunjuk">
-          Dokumen berbentuk berkas dapat dilihat (pratinjau di halaman ini), dicetak, atau
+          Dokumen berbentuk berkas dapat dilihat melalui ikon mata (pratinjau modal), dicetak, atau
           diunduh bila isinya tersimpan pada peramban ini. Dokumen berbentuk tautan dibuka
           melalui tombol Buka Tautan atau dipratinjau sematan bila penyedianya mengizinkan.
         </p>
@@ -210,13 +211,13 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit, peran }) {
                 {tautan ? (
                   <span className="dt-aksi-dok">
                     <TombolIkon ikon="tautan" varian="primer" label="Buka Tautan" href={nama} />
-                    <TombolIkon ikon="detail" label={lihat === f.name ? 'Tutup Pratinjau' : 'Pratinjau Tautan'}
-                      onClick={() => setLihat(lihat === f.name ? '' : f.name)} />
+                    <TombolIkon ikon="detail" label="Pratinjau Bukti Dukung"
+                      onClick={() => setLihat(f.name)} />
                   </span>
                 ) : (
                   <span className="dt-aksi-dok">
-                    <TombolIkon ikon="detail" label={lihat === f.name ? 'Tutup' : 'Lihat'} disabled={!ada}
-                      onClick={() => setLihat(lihat === f.name ? '' : f.name)} />
+                    <TombolIkon ikon="detail" label="Pratinjau Bukti Dukung" disabled={!ada}
+                      onClick={() => setLihat(f.name)} />
                     <TombolIkon ikon="cetak" label="Cetak" disabled={!ada} onClick={() => cetakDokumen(f.name)} />
                     <TombolIkon ikon="unduh" label="Unduh" disabled={!ada} onClick={() => unduhDokumen(f.name)} />
                   </span>
@@ -226,34 +227,15 @@ export default function DetailUsulanPage({ rec, onKembali, onEdit, peran }) {
           })}
         </ul>
         {lihat && (
-          <div className="pv-panel">
-            <div className="pv-panel-head">
-              <strong>Pratinjau: {fieldLihat ? tanpaPrefiks(fieldLihat.label) : lihat}</strong>
-              <button type="button" className="btn sekunder kecil" onClick={() => setLihat('')}>Tutup</button>
-            </div>
-            {fieldLihat && adalahTautanBukti(data[lihat], data[lihat + '_mode']) ? (
-              <div className="pv-link">
-                <p className="petunjuk">Bukti dukung ini berbentuk tautan: <strong>{data[lihat]}</strong></p>
-                <p><a className="btn primer kecil" href={data[lihat]} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a></p>
-                {urlPratinjauDrive(data[lihat])
-                  ? <iframe title={'Pratinjau tautan ' + (data[lihat] || '')} src={urlPratinjauDrive(data[lihat])} className="pv-frame" />
-                  : <p className="petunjuk">Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan di atas.</p>}
-              </div>
-            ) : muatPanel ? (
-              <p className="petunjuk">Memuat berkas…</p>
-            ) : filePanel ? (
-              filePanel.type === 'application/pdf'
-                ? <iframe title={'Pratinjau ' + (data[lihat] || '')} src={urlPanel} className="pv-frame" />
-                : filePanel.type.startsWith('image/')
-                  ? <img src={urlPanel} alt={'Pratinjau ' + (data[lihat] || '')} className="pv-img" />
-                  : <p className="petunjuk">Pratinjau tidak tersedia untuk jenis berkas ini. Gunakan tombol Cetak atau Unduh. Nama berkas: <strong>{data[lihat]}</strong></p>
-            ) : (
-              <p className="petunjuk">
-                Isi berkas <strong>{data[lihat]}</strong> tidak tersimpan di peramban ini, sehingga tidak
-                dapat dipratinjau. Nama berkas tercatat: <strong>{data[lihat]}</strong>
-              </p>
-            )}
-          </div>
+          <ModalPratinjauBukti
+            judul={fieldLihat ? tanpaPrefiks(fieldLihat.label) : lihat}
+            namaBerkas={data[lihat]}
+            tautan={fieldLihat && adalahTautanBukti(data[lihat], data[lihat + '_mode']) ? data[lihat] : ''}
+            file={filePanel} urlFile={urlPanel} muat={muatPanel}
+            pesanKosong={'Isi berkas ' + data[lihat] + ' tidak tersimpan di peramban ini, sehingga tidak dapat dipratinjau.'}
+            onTutup={() => setLihat('')}
+            onCetak={() => cetakDokumen(lihat)}
+            onUnduh={() => unduhDokumen(lihat)} />
         )}
       </div>
 

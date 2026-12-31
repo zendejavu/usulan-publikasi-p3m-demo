@@ -5,6 +5,7 @@ import ModalKategori from '../components/ModalKategori.jsx'
 import FieldInput from '../components/FieldInput.jsx'
 import { adalahTautanBukti, tautanValid, urlPratinjauDrive } from '../utils/buktiDukung.js'
 import TombolIkon from '../components/TombolIkon.jsx'
+import ModalPratinjauBukti from '../components/ModalPratinjauBukti.jsx'
 import { KATEGORI, FIELD_IDENTITAS, FIELD_PER_KATEGORI, FIELD_UMUM, LANGKAH } from '../data/skema.js'
 import { PERAN_LABEL } from '../data/akses.js'
 import { kirimUsulan } from '../services/usulanService.js'
@@ -345,7 +346,7 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
 
       {step === 2 && (
         <section>
-          {kepalaLangkah('Pratinjau dan Kirim Usulan', 'Periksa kembali seluruh isian Anda: identitas pengusul, pilihan kategori, detail publikasi, dan bukti dukung. Klik tombol Lihat Bukti Dukung untuk mempratinjau isi berkas di halaman ini juga. Terakhir, lengkapi Pernyataan pada section akhir lalu klik Kirim Usulan.')}
+          {kepalaLangkah('Pratinjau dan Kirim Usulan', 'Periksa kembali seluruh isian Anda: identitas pengusul, pilihan kategori, detail publikasi, dan bukti dukung. Klik ikon mata untuk mempratinjau isi berkas dalam modal. Terakhir, lengkapi Pernyataan pada section akhir lalu klik Kirim Usulan.')}
           <div className="fu-seksi">
             <h3 className="fu-seksi-judul"><span className="fu-seksi-no">1</span> Identitas Pengusul</h3>
             <div className="pv-kv">
@@ -391,42 +392,20 @@ export default function FormUsulanPage({ user, onSukses, dataAwal, idUsulan, onS
                       <small>{terisi || 'Belum dilengkapi'}</small>
                     </span>
                     <TombolIkon ikon="detail" disabled={!terisi}
-                      label={lihat === f.name ? 'Tutup Pratinjau' : tautan ? 'Pratinjau Tautan' : 'Lihat Bukti Dukung'}
-                      onClick={() => setLihat(lihat === f.name ? '' : f.name)} />
+                      label="Pratinjau Bukti Dukung"
+                      onClick={() => setLihat(f.name)} />
                   </li>
                 )
               })}
             </ul>
             {lihat && (
-              <div className="pv-panel">
-                <div className="pv-panel-head">
-                  <strong>Pratinjau: {fieldLihat ? tanpaPrefiks(fieldLihat.label) : lihat}</strong>
-                  <button type="button" className="btn sekunder kecil" onClick={() => setLihat('')}>Tutup</button>
-                </div>
-                {fieldLihat && adalahTautanBukti(data[lihat], data[lihat + '_mode']) ? (
-                  <div className="pv-link">
-                    <p className="petunjuk">Bukti dukung ini berbentuk tautan: <strong>{data[lihat]}</strong></p>
-                    <p><a className="btn primer kecil" href={data[lihat]} target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a></p>
-                    {urlPratinjauDrive(data[lihat])
-                      ? <iframe title={'Pratinjau tautan ' + (data[lihat] || '')} src={urlPratinjauDrive(data[lihat])} className="pv-frame" />
-                      : <p className="petunjuk">Pratinjau sematan tidak tersedia untuk tautan ini — gunakan tombol Buka Tautan di atas. Pastikan izin tautan disetel publik agar Tim Publikasi Ilmiah dapat memverifikasi.</p>}
-                  </div>
-                ) : muatLihat ? (
-                  <p className="petunjuk">Memuat berkas…</p>
-                ) : fileLihat ? (
-                  fileLihat.type === 'application/pdf'
-                    ? <iframe title={'Pratinjau ' + (data[lihat] || '')} src={urlLihat} className="pv-frame" />
-                    : fileLihat.type.startsWith('image/')
-                      ? <img src={urlLihat} alt={'Pratinjau ' + (data[lihat] || '')} className="pv-img" />
-                      : <p className="petunjuk">Pratinjau tidak tersedia untuk jenis berkas ini. Nama berkas: <strong>{fileLihat.name}</strong></p>
-                ) : (
-                  <p className="petunjuk">
-                    Isi berkas <strong>{data[lihat]}</strong> tidak ditemukan di penyimpanan peramban ini.
-                    Berkas tersimpan pada peramban yang sama saat diunggah dan usulan disimpan/dikirim.
-                    Nama berkas tercatat: <strong>{data[lihat]}</strong>
-                  </p>
-                )}
-              </div>
+              <ModalPratinjauBukti
+                judul={fieldLihat ? tanpaPrefiks(fieldLihat.label) : lihat}
+                namaBerkas={data[lihat]}
+                tautan={fieldLihat && adalahTautanBukti(data[lihat], data[lihat + '_mode']) ? data[lihat] : ''}
+                file={fileLihat} urlFile={urlLihat} muat={muatLihat}
+                pesanKosong={'Isi berkas ' + data[lihat] + ' tidak ditemukan di penyimpanan peramban ini. Berkas tersimpan pada peramban yang sama saat diunggah dan usulan disimpan/dikirim.'}
+                onTutup={() => setLihat('')} />
             )}
           </div>
           <div className="fu-seksi">
