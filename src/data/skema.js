@@ -101,7 +101,6 @@ export const FIELD_PER_KATEGORI = {
     { name: 'alamatUrlBuku', label: 'Alamat URL Buku / Penerbit', type: 'text' },
     { name: 'cakupanBidangIlmuBuku', label: 'Cakupan Bidang Ilmu', type: 'text', required: true },
     { name: 'fileCoverBuku', label: 'Cover Buku, Halaman ISBN, dan Daftar Isi', type: 'file', modeBukti: 'link', required: true },
-    { name: 'fileBuktiPerpusnas', label: 'Bukti Terbit di Laman Perpusnas ISBN', type: 'file', modeBukti: 'link', required: true },
     { name: 'fileTurnitinBuku', label: 'Bukti Cek Turnitin / iThenticate', type: 'file', modeBukti: 'link', required: true },
     { name: 'fileBayarBuku', label: 'Bukti Bayar Biaya Penerbitan', type: 'file', modeBukti: 'link', required: true, help: 'Lampirkan Invoice dan Bukti Transfer.' },
   ],
