@@ -302,13 +302,24 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
   }, [usulan])
   const [cariBatch, setCariBatch] = useState('')
   const [urutBatch, setUrutBatch] = useState('terbaru')
+  const [subTabJenisBatch, setSubTabJenisBatch] = useState('semua')
   const [modalBatch, setModalBatch] = useState(null)
   const [prosesBatch, setProsesBatch] = useState(false)
+  const hitungJenisBatch = (id) => batchList.reduce((x, b) =>
+    x + b.records.filter((u) => (jenisBantuanDariUsulan(u) || '__lainnya') === id).length, 0)
+  const subTabBatchList = [
+    { id: 'semua', label: 'Semua Jenis Bantuan', jumlah: batchList.reduce((x, b) => x + b.records.length, 0) },
+    ...JENIS_BANTUAN.map((j) => ({ id: j.id, label: j.label, jumlah: hitungJenisBatch(j.id) })),
+    ...(hitungJenisBatch('__lainnya') > 0 ? [{ id: '__lainnya', label: 'Tidak Terklasifikasi', jumlah: hitungJenisBatch('__lainnya') }] : []),
+  ]
+  const batchJenis = subTabJenisBatch === 'semua'
+    ? batchList
+    : batchList.filter((b) => b.records.some((u) => (jenisBantuanDariUsulan(u) || '__lainnya') === subTabJenisBatch))
   const batchTampil = cariBatch
-    ? batchList.filter((b) => [b.batch, b.nomor, b.tanggal,
+    ? batchJenis.filter((b) => [b.batch, b.nomor, b.tanggal,
         ...b.records.flatMap((u) => [u.nomor, u.nama, u.judul])]
         .some((v) => String(v || '').toLowerCase().includes(cariBatch.toLowerCase())))
-    : batchList
+    : batchJenis
   const totalBatch = (b) => b.records.reduce((x, u) => x + (Number(u.sk?.nominal) || 0), 0)
   const batchUrut = [...batchTampil].sort((a, b) => {
     if (urutBatch === 'terlama') return String(a.tanggal || '').localeCompare(String(b.tanggal || ''))
@@ -316,7 +327,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
     if (urutBatch === 'nama') return String(a.batch).localeCompare(String(b.batch), 'id')
     return String(b.tanggal || '').localeCompare(String(a.tanggal || ''))
   })
-  const pgBatch = usePaginasi(batchUrut, { awal: 10, kunciReset: cariBatch + '|' + urutBatch })
+  const pgBatch = usePaginasi(batchUrut, { awal: 10, kunciReset: cariBatch + '|' + urutBatch + '|' + subTabJenisBatch })
 
   const [terpilih, setTerpilih] = useState({})
   const [nominal, setNominal] = useState({})
@@ -518,6 +529,18 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         <div className="kotak"><div className="angka">{formatRp(batchList.reduce((x, b) => x + totalBatch(b), 0))}</div><div className="label">Total Nilai Bantuan</div></div>
         <div className="kotak"><div className="angka">{batchList.reduce((x, b) => x + b.records.filter((u) => u.keuangan).length, 0)}</div><div className="label">Sudah di Keuangan</div></div>
       </div>
+      <div className="chip-row" role="tablist" aria-label="Sub tab Jenis Bantuan batch SK">
+        {subTabBatchList.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={subTabJenisBatch === t.id}
+            className={'chip' + (subTabJenisBatch === t.id ? ' aktif' : '')}
+            onClick={() => setSubTabJenisBatch(t.id)}>
+            {t.label} ({t.jumlah})
+          </button>
+        ))}
+      </div>
+      {subTabJenisBatch !== 'semua' && (
+        <p className="petunjuk">Menampilkan batch yang memuat jenis bantuan ini; angka pada sub tab adalah jumlah usulan. Preview, Update, dan Hapus tetap berlaku untuk seluruh isi batch.</p>
+      )}
       <div className="sk-form" style={{ marginTop: 0 }}>
         <div className="field" style={{ gridColumn: 'span 2' }}>
           <label htmlFor="sk-cari-batch">Pencarian Batch SK</label>
@@ -536,7 +559,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         </div>
       </div>
       {cariBatch && (
-        <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchList.length} batch sesuai pencarian.{' '}
+        <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchJenis.length} batch pada sub tab ini sesuai pencarian.{' '}
           <button type="button" className="btn sekunder kecil" onClick={() => setCariBatch('')}>Atur Ulang Pencarian</button>
         </p>
       )}
@@ -545,7 +568,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
           judul={batchList.length === 0 ? 'Belum ada batch SK' : 'Tidak ada batch yang cocok'}
           deskripsi={batchList.length === 0
             ? 'Batch SK yang diterbitkan akan tampil di sini beserta rekapnya.'
-            : 'Tidak ada batch SK yang cocok dengan pencarian saat ini.'} />
+            : 'Tidak ada batch SK yang cocok dengan jenis bantuan/pencarian saat ini.'} />
       ) : (
         <>
         {pgBatch.potong.map((b) => {
