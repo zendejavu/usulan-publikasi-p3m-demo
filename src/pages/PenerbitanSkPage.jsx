@@ -474,24 +474,23 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
           <p className="petunjuk" style={{ marginTop: 8 }}>
             Kelengkapan penerbitan: Nomor SK {nomorSk.trim() ? 'terisi ✓' : 'belum diisi'} · Tanggal SK {tanggalSk ? 'terisi ✓' : 'belum diisi'} · Nama Batch {namaBatch.trim() ? 'terisi ✓' : 'belum diisi'} · Pilihan {idsTerpilih.length} usulan.
           </p>
-          <div className="chip-row" role="tablist" aria-label="Sub tab Jenis Bantuan" style={{ marginTop: 12 }}>
-            {subTabList.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={subTabJenis === t.id}
-                className={'chip' + (subTabJenis === t.id ? ' aktif' : '')}
-                onClick={() => setSubTabJenis(t.id)}>
-                {t.label} ({t.jumlah})
-              </button>
-            ))}
-          </div>
-          <div className="sk-form" style={{ marginTop: 4 }}>
-            <div className="field" style={{ gridColumn: '1 / -1' }}>
+          <div className="sk-form" style={{ marginTop: 12 }}>
+            <div className="field">
+              <label htmlFor="sk-jenis">Jenis Bantuan</label>
+              <select id="sk-jenis" value={subTabJenis} onChange={(e) => setSubTabJenis(e.target.value)}>
+                {subTabList.map((t) => (
+                  <option key={t.id} value={t.id}>{t.label} ({t.jumlah} usulan)</option>
+                ))}
+              </select>
+            </div>
+            <div className="field" style={{ gridColumn: 'span 2' }}>
               <label htmlFor="sk-cari">Cari Kandidat</label>
               <input id="sk-cari" type="search" value={cariKandidat}
                 onChange={(e) => setCariKandidat(e.target.value)}
                 placeholder="Nomor registrasi, nama pengusul, atau judul…" />
             </div>
           </div>
-          {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidatJenis.length} kandidat pada sub tab ini sesuai pencarian.</p>}
+          {cariKandidat && <p className="petunjuk">Menampilkan {kandidatTampil.length} dari {kandidatJenis.length} kandidat pada jenis bantuan ini sesuai pencarian.</p>}
           {grupKandidat.length === 0 && <Kosong ringkas ikon="sk" judul="Tidak ada kandidat yang cocok" deskripsi="Tidak ada kandidat yang cocok dengan pencarian/jenis bantuan saat ini." />}
 
           {grupKandidat.map((g) => (
@@ -529,20 +528,16 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         <div className="kotak"><div className="angka">{formatRp(batchList.reduce((x, b) => x + totalBatch(b), 0))}</div><div className="label">Total Nilai Bantuan</div></div>
         <div className="kotak"><div className="angka">{batchList.reduce((x, b) => x + b.records.filter((u) => u.keuangan).length, 0)}</div><div className="label">Sudah di Keuangan</div></div>
       </div>
-      <div className="chip-row" role="tablist" aria-label="Sub tab Jenis Bantuan batch SK">
-        {subTabBatchList.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={subTabJenisBatch === t.id}
-            className={'chip' + (subTabJenisBatch === t.id ? ' aktif' : '')}
-            onClick={() => setSubTabJenisBatch(t.id)}>
-            {t.label} ({t.jumlah})
-          </button>
-        ))}
-      </div>
-      {subTabJenisBatch !== 'semua' && (
-        <p className="petunjuk">Menampilkan batch yang memuat jenis bantuan ini; angka pada sub tab adalah jumlah usulan. Preview, Update, dan Hapus tetap berlaku untuk seluruh isi batch.</p>
-      )}
       <div className="sk-form" style={{ marginTop: 0 }}>
-        <div className="field" style={{ gridColumn: 'span 2' }}>
+        <div className="field">
+          <label htmlFor="sk-jenis-batch">Jenis Bantuan</label>
+          <select id="sk-jenis-batch" value={subTabJenisBatch} onChange={(e) => setSubTabJenisBatch(e.target.value)}>
+            {subTabBatchList.map((t) => (
+              <option key={t.id} value={t.id}>{t.label} ({t.jumlah} usulan)</option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
           <label htmlFor="sk-cari-batch">Pencarian Batch SK</label>
           <input id="sk-cari-batch" type="search" value={cariBatch}
             onChange={(e) => setCariBatch(e.target.value)}
@@ -559,7 +554,7 @@ export default function PenerbitanSkPage({ usulan, user, onSegar }) {
         </div>
       </div>
       {cariBatch && (
-        <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchJenis.length} batch pada sub tab ini sesuai pencarian.{' '}
+        <p className="petunjuk">Menampilkan {batchTampil.length} dari {batchJenis.length} batch pada jenis bantuan ini sesuai pencarian.{' '}
           <button type="button" className="btn sekunder kecil" onClick={() => setCariBatch('')}>Atur Ulang Pencarian</button>
         </p>
       )}
