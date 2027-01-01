@@ -8,7 +8,7 @@ import Paginasi from '../components/Paginasi.jsx'
 import Kosong from '../components/Kosong.jsx'
 import { DAFTAR_JURUSAN, JURUSAN_PRODI } from '../data/jurusanProdi.js'
 import TombolIkon from '../components/TombolIkon.jsx'
-import { ambilBesaran } from '../services/anggaranService.js'
+import { ambilBesaran, JENIS_BANTUAN, jenisBantuanDariUsulan } from '../services/anggaranService.js'
 
 // =============================================================
 // PORTAL ADMIN — Halaman 1: Dashboard & Daftar Usulan
@@ -60,31 +60,13 @@ export function estimasiNominal(u) {
 }
 export const formatRp = (n) => 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
-const OPSI_INDEKSASI = [
-  ['', 'Semua Kategori & Indeksasi'],
-  ['q1', 'Scopus Q1'], ['q2', 'Scopus Q2'], ['q3', 'Scopus Q3'], ['q4', 'Scopus Q4'],
-  ['sinta1', 'Sinta 1'], ['sinta2', 'Sinta 2'], ['sinta3', 'Sinta 3'],
-  ['sinta4', 'Sinta 4'], ['sinta5', 'Sinta 5'], ['sinta6', 'Sinta 6'],
-  ['ojs', 'Jurnal - Pengelola OJS'],
-  ['buku', 'Buku'],
-  ['prosiding-nasional', 'Prosiding Nasional'],
-  ['prosiding-internasional', 'Prosiding Internasional'],
-]
-function cocokIndeksasi(u, kunci) {
+// Filter Jenis Bantuan: 8 jenis resmi anggaran + Tidak Terklasifikasi
+// (usulan yang belum terpetakan ke jenis mana pun), selaras menu
+// Penerbitan SK dan Rekap. Jumlah per jenis ditampilkan pada label.
+function cocokJenisBantuan(u, kunci) {
   if (!kunci) return true
-  const d = u.data || {}
-  const peringkat = String(d.peringkatJurnal || '')
-  if (/^q\d$/.test(kunci)) return u.kategoriId === 'jurnal' && peringkat.includes('Scopus Q' + kunci[1])
-  if (/^sinta\d$/.test(kunci)) {
-    const label = 'Sinta ' + kunci[5]
-    return (u.kategoriId === 'jurnal' && peringkat.includes(label)) ||
-      (u.kategoriId === 'ojs' && d.akreditasiOjs === label)
-  }
-  if (kunci === 'ojs') return u.kategoriId === 'ojs'
-  if (kunci === 'buku') return u.kategoriId === 'buku'
-  if (kunci === 'prosiding-nasional') return u.kategoriId === 'seminar' && d.tingkatSeminar === 'Seminar Nasional'
-  if (kunci === 'prosiding-internasional') return u.kategoriId === 'seminar' && String(d.tingkatSeminar || '').includes('Internasional')
-  return true
+  const jenis = jenisBantuanDariUsulan(u)
+  return kunci === 'tidak-terklasifikasi' ? !jenis : jenis === kunci
 }
 
 const TAB_STATUS = [
@@ -135,7 +117,7 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
   const [cari, setCari] = useState('')
   const [tahun, setTahun] = useState('')
   const [unit, setUnit] = useState('')
-  const [indeksasi, setIndeksasi] = useState('')
+  const [jenisBantuan, setJenisBantuan] = useState('')
   const [pilihan, setPilihan] = useState(() => new Set())
   const [statusMassal, setStatusMassal] = useState('diterima')
 
@@ -161,16 +143,21 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
       if (tab !== 'semua' && u.status !== tab) return false
       if (tahun && !String(u.dibuat || '').startsWith(tahun)) return false
       if (unit && jurusanKanonik(u) !== unit) return false
-      if (!cocokIndeksasi(u, indeksasi)) return false
+      if (!cocokJenisBantuan(u, jenisBantuan)) return false
       if (q) {
         const gabung = [u.judul, u.nama, u.email, u.data?.doi, u.nomor].join(' ').toLowerCase()
         if (!gabung.includes(q)) return false
       }
       return true
     })
-  }, [usulan, tab, tahun, unit, indeksasi, cari])
+  }, [usulan, tab, tahun, unit, jenisBantuan, cari])
 
-  const pg = usePaginasi(tampil, { awal: 10, kunciReset: [tab, cari, tahun, unit, indeksasi].join('|') })
+  const hitungJenis = useMemo(() => {
+    const h = {}
+    for (const u of usulan) { const j = jenisBantuanDariUsulan(u) || 'tidak-terklasifikasi'; h[j] = (h[j] || 0) + 1 }
+    return h
+  }, [usulan])
+  const pg = usePaginasi(tampil, { awal: 10, kunciReset: [tab, cari, tahun, unit, jenisBantuan].join('|') })
 
   const semuaTerpilih = tampil.length > 0 && tampil.every((u) => pilihan.has(u.id))
   function toggle(id) {
@@ -264,8 +251,10 @@ export default function AdminUsulanPage({ usulan, user, onPeriksa, onSegar }) {
           <option value="">Semua Jurusan / Unit</option>
           {daftarUnit.map((j) => <option key={j} value={j}>{j}</option>)}
         </select>
-        <select value={indeksasi} onChange={(e) => setIndeksasi(e.target.value)} aria-label="Filter kategori dan indeksasi">
-          {OPSI_INDEKSASI.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        <select value={jenisBantuan} onChange={(e) => setJenisBantuan(e.target.value)} aria-label="Filter Jenis Bantuan" title="Saring berdasarkan Jenis Bantuan">
+          <option value="">Semua Jenis Bantuan ({usulan.length})</option>
+          {JENIS_BANTUAN.map((j) => <option key={j.id} value={j.id}>{j.label} ({hitungJenis[j.id] || 0})</option>)}
+          {(hitungJenis['tidak-terklasifikasi'] || 0) > 0 && <option value="tidak-terklasifikasi">Tidak Terklasifikasi ({hitungJenis['tidak-terklasifikasi']})</option>}
         </select>
       </div>
 
